@@ -8,3 +8,44 @@
                  } catch (final Throwable thr) {
                      LOGGER.error("Failed to close player inventory for player: " + player, thr);
                  }
+@@ -172,11 +_,12 @@
+             futures.add(future);
+         }
+ 
+-        // save pearls
++        // make sure the pearl map is fully set, so this can be picked
++        // up on the global data save later on during shutdown
++
+         final org.apache.commons.lang3.mutable.MutableInt savedPearlCount = new org.apache.commons.lang3.mutable.MutableInt(0);
+         final java.util.Map<ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>, List<com.mojang.datafixers.util.Pair<java.util.UUID, net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl>>>
+             region2Pearls = com.google.common.collect.Maps.newHashMap();
+-        final boolean removeDuplicatePearl = io.canvasmc.canvas.GlobalConfiguration.getInstance().vanillaFixes.pearlDuplication;
+ 
+         for (final ServerPlayer entityPlayer : MinecraftServer.getServer().getPlayerList().players) {
+             final java.util.UUID uuid = entityPlayer.getUUID();
+@@ -215,9 +_,13 @@
+                 center = region.getCenterChunk();
+                 for (final com.mojang.datafixers.util.Pair<java.util.UUID, net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl> pair : listOfPearls) {
+                     MinecraftServer.getServer().pearls.addPearl(pair.getFirst(), pair.getSecond());
+-                    if (removeDuplicatePearl) {
+-                        pair.getSecond().setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER, org.bukkit.event.entity.EntityRemoveEvent.Cause.PLAYER_QUIT);
+-                    }
++
++                    // remove the pearl or else we end up with a bug in our system
++                    // that causes the pearl to be retained in the set until the next
++                    // login, since the entity UUID exists so it just adds to the
++                    // pearl set and then never gets removed so it gets caught on save
++
++                    pair.getSecond().setRemoved(Entity.RemovalReason.UNLOADED_WITH_PLAYER, org.bukkit.event.entity.EntityRemoveEvent.Cause.PLAYER_QUIT);
+                     savedPearlCount.increment();
+                 }
+             } catch (Throwable thrown) {
+@@ -245,8 +_,6 @@
+             }
+         }
+ 
+-        // wait for pearl save, then wait for connection shutdown
+-        MinecraftServer.getServer().pearls.save(null).join();
+         MinecraftServer.getServer().getConnection().stop();
+     }
+     // Canvas end - region threading

@@ -1,5 +1,21 @@
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
+@@ -577,6 +_,7 @@
+         this.clockManager = this.getDataStorage().computeIfAbsent(ServerClockManager.TYPE);
+         this.clockManager.init(this);
+         this.customBossEvents = this.savedDataStorage.computeIfAbsent(CustomBossEvents.TYPE);
++        this.pearls = this.savedDataStorage.computeIfAbsent(io.canvasmc.canvas.world.entity.EnderPearls.TYPE); // Canvas - region threading
+         // Paper - per-level scheduledEvents
+         // CraftBukkit start
+         this.options = options;
+@@ -610,7 +_,6 @@
+         Runtime.getRuntime().addShutdownHook(new org.bukkit.craftbukkit.util.ServerShutdownThread(this));
+         // CraftBukkit end
+         this.paperConfigurations = services.paper().configurations(); // Paper - add paper configuration files
+-        this.pearls = io.canvasmc.canvas.world.entity.EnderPearls.read(storageSource.getLevelPath(LevelResource.DATA)); // Canvas - region threading
+     }
+ 
+     protected abstract boolean initServer() throws IOException;
 @@ -1358,11 +_,7 @@
                  LOGGER.info("*************************************************************************************");
              }

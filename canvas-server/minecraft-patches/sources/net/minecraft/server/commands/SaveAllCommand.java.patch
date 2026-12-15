@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/SaveAllCommand.java
 +++ b/net/minecraft/server/commands/SaveAllCommand.java
-@@ -25,45 +_,81 @@
+@@ -25,45 +_,71 @@
          MinecraftServer server = source.getServer();
  
          // Canvas start - region threading
@@ -56,16 +56,6 @@
 +
 +            io.papermc.paper.threadedregions.RegionizedServer.getInstance().autosaveSafeGlobalData(true, true);
 +            source.sendSuccess(() -> Component.literal("Saved global data"), true);
-+
-+            // pearl save rewrite
-+            MinecraftServer.getServer().pearls.save((result) -> {
-+                if (result) {
-+                    source.sendSuccess(() -> Component.literal("Saved pearl data"), true);
-+                }
-+                else {
-+                    source.sendFailure(Component.literal("Failed to save pearl data, check console for details"));
-+                }
-+            }).join(); // synchronize this
 +
 +            // regions next
 +            final java.util.concurrent.atomic.AtomicInteger count = new java.util.concurrent.atomic.AtomicInteger(0);

@@ -24,7 +24,13 @@
  
          // tick player ping sample
          this.tickPlayerSample();
-@@ -386,10 +_,55 @@
+@@ -380,16 +_,59 @@
+         MinecraftServer.getServer().getPlayerList().tick();
+         // Canvas start - region threading
+ 
+-        // ender pearls
+-        MinecraftServer.getServer().pearls.autosave();
+-
          // gui tick
          net.minecraft.server.gui.PlayerListComponent.tick();
  
@@ -67,7 +73,8 @@
 +
 +            java.util.concurrent.CompletableFuture<?> future = server.getDataStorage().saveSpecific(
 +                net.minecraft.world.scores.ScoreboardSaveData.class,
-+                net.minecraft.world.Stopwatches.class
++                net.minecraft.world.Stopwatches.class,
++                io.canvasmc.canvas.world.entity.EnderPearls.class
 +            );
 +
 +            // if sync we need to just join here. this shouldn't be done
