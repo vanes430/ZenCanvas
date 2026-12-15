@@ -377,6 +377,14 @@ public class GlobalConfiguration extends Part {
                     "helps to mitigate MSPT spiking issues during chunk generation"
                 );
             option("endBiomeCacheSize").greaterThan(0.0F);
+            option("chunkDataCacheSoftLimit")
+                .docs(
+                    "Soft limit for pending Moonrise chunk write tasks. When the backlog reaches this limit, chunk saves wait briefly for it to drain and are admitted anyway if it does not. DivineMC/C2ME limit, adapted"
+                ).greaterThan(0.0F);
+            option("chunkDataCacheLimit")
+                .docs(
+                    "Hard limit for pending Moonrise chunk write tasks. When the backlog reaches this limit, chunk saves are throttled until the backlog drops below 75% of chunkDataCacheSoftLimit. DivineMC/C2ME limit, adapted"
+                ).greaterThan(0.0F);
             option("structureOptimizations").docs(
                 "These options are ported from the mod StructureLayoutOptimizer, https://modrinth.com/mod/structure-layout-optimizer",
                 "which optimizes the generation of Jigsaw Structures and NBT pieces"
@@ -396,6 +404,8 @@ public class GlobalConfiguration extends Part {
         public boolean optimizeAquifer = false;
         public boolean useEndBiomeCache = false;
         public int endBiomeCacheSize = 1024;
+        public int chunkDataCacheSoftLimit = 8192;
+        public int chunkDataCacheLimit = 32678;
         public boolean optimizeBeardifier = false;
 
         public StructureGen structureOptimizations = new StructureGen();
