@@ -1,0 +1,29 @@
+# Why Choose ZenCanvas Over Stock Canvas 26.1.2 / Folia?
+
+> **Target:** Minecraft **26.1.2** · **Baseline:** Canvas `ver/26.1.2` (`abd7a65b`) · **Curated patches:** 9  
+> **Drop-in compatible** with your existing 26.1.2 worlds, configs, and Folia plugins — no Minecraft version upgrade required.
+
+**ZenCanvas** builds on top of **Canvas 26.1.2** (Folia) and selectively ports verified gameplay fixes, crash/dupe fixes, and performance optimizations from **Winds-Studio/Leaf**, **Paper**, and **BX-Team/DivineMC** — keeping every change atomic, region-thread-safe, and cleanly documented.
+
+---
+
+## Side-by-Side Comparison
+
+| Feature / Area | Stock Canvas 26.1.2 | ZenCanvas (`master`) |
+|---|---|---|
+| **Container & Block Dupes** | Vulnerable to Paper #13586 (cancelled block destruction container dupe) and Paper #13536 (cancelled rooted dirt hoe drop dupe) | **Fixed** — cancelled destruction propagates cleanly and rooted dirt drops are captured via `RegionizedWorldData` |
+| **Combat & Projectiles** | Cancelled `EntityShootBowEvent` still consumes arrows/ammo (Paper #12123); stale wind charge impact can cancel later fall damage (MC-270656) | **Fixed** — arrows are only consumed on non-cancelled shots, and stale wind charge impacts reset cleanly |
+| **Entities & World Gen** | Skeleton horse trap can throw NPE/CME during goal iteration; `NoAI` Ender Dragons desync on clients (MC-73719); End City ships can generate outside structure bounds (MC-152094) | **Fixed** — flag-toggled trap goal, `NoAI` dragon part positioning + snap packets, and bounds-checked End City ship placement |
+| **Villager AI & Sensors** | Nitwits/jobless villagers run full POI scans every retry; `AdultSensor` & `VillagerBabiesSensor` scan for adult entities that never use them | **Optimized** — skips `PoiType.NONE` job searches and short-circuits baby-only sensors on non-babies (Lithium) |
+| **Chunks & Memory** | Updates all four heightmaps in separate passes; keeps multi-bit storage for all-zero `PalettedContainer` reads | **Optimized** — single-pass combined heightmap updates (Lithium) and single-value bit-storage compaction on read (ModernFix) |
+| **Rails, Cactus & Custom Maps** | Recursive per-rail powered/activator signal updates; places then breaks invalid cactus growth; samples terrain every tick for custom image maps | **Optimized** — single-pass straight-lane powered rail propagation (`OptimizedPoweredRails`), cactus survival pre-check before placement, and `MapItem#update()` skip without `CraftMapRenderer` |
+
+---
+
+## Drop-In Install & Requirements
+
+- **Java:** **Java 25** required (JDK 25 / GraalVM 25 recommended).
+- **Download:** Grab `canvas-paperclip-26.1.2.build.<N>-stable.jar` from **GitHub Releases** (numbered `build-<N>` releases; the newest build carries the **Latest** badge).
+- **Upgrade:** Stop your server, back up your worlds and configs, swap the server JAR, and start normally.
+- **Plugin compatibility:** Requires **Folia-compatible** plugins (`folia-supported: true`).
+- **Full technical changelog:** See [BACKPORTS.md](BACKPORTS.md) for every ported commit, adaptation note, and license attribution.
