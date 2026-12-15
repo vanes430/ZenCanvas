@@ -182,8 +182,19 @@
  
                  for (ServerPlayer player : this.players) {
                      player.sendOverlayMessage(message);
-@@ -1401,14 +_,14 @@
+@@ -1288,6 +_,7 @@
+     }
+ 
+     public void advanceWeatherCycle() { // Folia - region threading - public
++        io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread("Cannot advance weather cycle async"); // Canvas - region threading
+         boolean wasRaining = this.isRaining();
+         if (this.canHaveWeather()) {
+             WeatherData weatherData = this.getWeatherData();
+@@ -1399,16 +_,17 @@
+ 
+     @VisibleForTesting
      public void resetWeatherCycle() {
++        io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread("Cannot reset weather cycle async"); // Canvas - region threading
          WeatherData weatherData = this.getWeatherData();
          // CraftBukkit start
 -        weatherData.setRaining(false, org.bukkit.event.weather.WeatherChangeEvent.Cause.SLEEP); // Paper - Add cause to Weather/ThunderChangeEvents

@@ -1,20 +1,20 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (16 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (17 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 15 |
+| Ported fixes | 16 |
 | Ported performance | 1 |
 | Deferred (temporary skip) | 10 |
-| Skipped (reason required) | 21 |
+| Skipped (reason required) | 23 |
 
 ---
 
-## Fixes (15)
+## Fixes (16)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -33,6 +33,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`f6b813f2`](https://github.com/CraftCanvasMC/Canvas/commit/f6b813f2) | `included` | `DONE (adapted)` | Enable autosave for `CustomBossEvents` under region threading |
 | [`039ccc02`](https://github.com/CraftCanvasMC/Canvas/commit/039ccc02) | `included` | `DONE (adapted)` | Make `ServerClockManager` clocks thread-safe on global tick and include clocks in global/per-world safe autosave |
 | [`159ce8f9`](https://github.com/CraftCanvasMC/Canvas/commit/159ce8f9) | `included` | `DONE` | Add access transformer entry for `ServerClockManager$ClockInstance#timeMarkers` |
+| [`b34c0499`](https://github.com/CraftCanvasMC/Canvas/commit/b34c0499) | `included` | `DONE (adapted)` | Enable `WeatherData` autosave, add global-tick weather guards, and use `TickGuard.ensureGlobalOrStartup` in `ServerClockManager#packState` |
 
 ---
 
@@ -61,10 +62,12 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (21)
+## Skipped (23)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
+| [`e56b0c88`](https://github.com/CraftCanvasMC/Canvas/commit/e56b0c88) | `SKIP` | Comment-only note about wandering traders; no code change. | Add note about wandering traders |
+| [`316db7eb`](https://github.com/CraftCanvasMC/Canvas/commit/316db7eb) | `SKIP` | Comment-only TODO removal; no code change. | Remove TODO on world clocks |
 | [`605253bf`](https://github.com/CraftCanvasMC/Canvas/commit/605253bf) | `ALREADY-PRESENT` | Already present in `ver/26.1.2` basis (`02195868` FancyNPCs `ClientboundUpdateAttributesPacket` fix). | Update upstream (ver/26.1.2) |
 | [`e637ef9a`](https://github.com/CraftCanvasMC/Canvas/commit/e637ef9a) | `SKIP` | 2-line javadoc-only fixup (`[ci-skip]`); no functional change. | [ci-skip] fixup javadoc for Util#getLevelName |
 | [`225439d7`](https://github.com/CraftCanvasMC/Canvas/commit/225439d7) | `SKIP` | Structural 26.2 Gradle source-set merge (`src/sources` → `src/main`); no functional fix or optimization. | [ci-skip] Merge source sets |

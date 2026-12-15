@@ -36,7 +36,7 @@
      }
  
      public PackedClockStates packState() {
-+        io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread("Cannot pack clocks async"); // Canvas - region threading
++        io.canvasmc.canvas.util.TickGuard.ensureGlobalOrStartup("Cannot pack clocks async"); // Canvas - region threading
          return new PackedClockStates(Util.mapValues(this.clocks, ServerClockManager.ClockInstance::packState));
      }
  

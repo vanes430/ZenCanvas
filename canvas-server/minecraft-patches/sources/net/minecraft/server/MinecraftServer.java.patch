@@ -69,3 +69,11 @@
      public boolean enforceSecureProfile() {
          return false;
      }
+@@ -2636,6 +_,7 @@
+ 
+     // Paper start - per-level WeatherData
+     public void setWeatherParameters(final ServerLevel level, final int clearTime, final int rainTime, final boolean raining, final boolean thundering) {
++        io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread("Cannot set weather params async"); // Canvas - region threading
+         WeatherData weatherData = level.getWeatherData();
+         // Paper end - per-level WeatherData
+         weatherData.setClearWeatherTime(clearTime);

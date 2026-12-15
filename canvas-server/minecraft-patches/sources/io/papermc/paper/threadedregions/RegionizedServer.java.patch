@@ -24,7 +24,7 @@
  
          // tick player ping sample
          this.tickPlayerSample();
-@@ -380,16 +_,142 @@
+@@ -380,16 +_,146 @@
          MinecraftServer.getServer().getPlayerList().tick();
          // Canvas start - region threading
  
@@ -152,7 +152,11 @@
 +                }
 +
 +                // TODO - world border
-+                // TODO - weather
++
++                // folia already only ticks this on the global tick and both canvas
++                // and folia have thread checks against modifying this data async, so this is fine
++                toSave.add(net.minecraft.world.level.saveddata.WeatherData.class);
++
 +                // TODO - raids
 +                // TODO - game rules
 +                // TODO - dragon fight
