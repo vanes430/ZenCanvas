@@ -1,0 +1,29 @@
+--- a/net/minecraft/world/entity/ai/behavior/PrepareRamNearestTarget.java
++++ b/net/minecraft/world/entity/ai/behavior/PrepareRamNearestTarget.java
+@@ -98,12 +_,23 @@
+ 
+     @Override
+     protected boolean canStillUse(final ServerLevel level, final PathfinderMob body, final long timestamp) {
+-        return this.ramCandidate.isPresent() && this.ramCandidate.get().getTarget().isAlive();
+-    }
++        return this.validateRamCandidate(body) && this.ramCandidate.get().getTarget().isAlive(); // Anonymous - Fix region threading with entity ai data access
++    }
++
++    // Anonymous start - Fix region threading with entity ai data access
++    private boolean validateRamCandidate(final PathfinderMob body) {
++        final RamCandidate candidate = this.ramCandidate.orElse(null);
++        if (candidate == null) {
++            return false;
++        }
++        return ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(candidate.target)
++            && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(body.level(), candidate.targetPosition);
++    }
++    // Anonymous end - Fix region threading with entity ai data access
+ 
+     @Override
+     protected void tick(final ServerLevel level, final E body, final long timestamp) {
+-        if (!this.ramCandidate.isEmpty()) {
++        if (this.validateRamCandidate(body)) { // Anonymous - Fix region threading with entity ai data access
+             body.getBrain().setMemory(MemoryModuleType.WALK_TARGET, new WalkTarget(this.ramCandidate.get().getStartPosition(), this.walkSpeed, 0));
+             body.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, new EntityTracker(this.ramCandidate.get().getTarget(), true));
+             boolean didTargetMove = !this.ramCandidate.get().getTarget().blockPosition().equals(this.ramCandidate.get().getTargetPosition());

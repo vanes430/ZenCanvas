@@ -1,0 +1,24 @@
+--- a/net/minecraft/world/entity/ai/behavior/AssignProfessionFromJobSite.java
++++ b/net/minecraft/world/entity/ai/behavior/AssignProfessionFromJobSite.java
+@@ -20,6 +_,13 @@
+                     i,
+                     (potentialJobSite, jobSite) -> (level, body, timestamp) -> {
+                         GlobalPos pos = i.get(potentialJobSite);
++                        // Anonymous start - Fix region threading with entity ai data access
++                        MinecraftServer server = level.getServer();
++                        net.minecraft.server.level.ServerLevel targetLevel = server.getLevel(pos.dimension());
++                        if (targetLevel == null || targetLevel != level || !ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, pos.pos())) {
++                            return false;
++                        }
++                        // Anonymous end - Fix region threading with entity ai data access
+                         if (!pos.pos().closerToCenterThan(body.position(), 2.0) && !body.assignProfessionWhenSpawned()) {
+                             return false;
+                         }
+@@ -31,7 +_,6 @@
+                             return true;
+                         }
+ 
+-                        MinecraftServer server = level.getServer();
+                         Optional.ofNullable(server.getLevel(pos.dimension()))
+                             .flatMap(l -> l.getPoiManager().getType(pos.pos()))
+                             .flatMap(

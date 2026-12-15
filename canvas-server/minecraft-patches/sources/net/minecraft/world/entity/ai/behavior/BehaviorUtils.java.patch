@@ -1,5 +1,14 @@
 --- a/net/minecraft/world/entity/ai/behavior/BehaviorUtils.java
 +++ b/net/minecraft/world/entity/ai/behavior/BehaviorUtils.java
+@@ -81,7 +_,7 @@
+     public static void setWalkAndLookTargetMemories(
+         final LivingEntity walker, final PositionTracker target, final float speedModifier, final int closeEnoughDistance
+     ) {
+-        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(walker.level(), target.currentBlockPosition())) return; // Canvas - region threading
++        if (!target.checkThread(walker.level())) return; // Canvas - region threading
+         WalkTarget walkTarget = new WalkTarget(target, speedModifier, closeEnoughDistance);
+         walker.getBrain().setMemory(MemoryModuleType.LOOK_TARGET, target);
+         walker.getBrain().setMemory(MemoryModuleType.WALK_TARGET, walkTarget);
 @@ -115,10 +_,33 @@
  
      public static SectionPos findSectionClosestToVillage(final ServerLevel level, final SectionPos center, final int radius) {
