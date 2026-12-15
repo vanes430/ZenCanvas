@@ -24,7 +24,7 @@
  
          // tick player ping sample
          this.tickPlayerSample();
-@@ -380,16 +_,59 @@
+@@ -380,16 +_,107 @@
          MinecraftServer.getServer().getPlayerList().tick();
          // Canvas start - region threading
  
@@ -44,12 +44,10 @@
 +
 +    private static final java.util.concurrent.atomic.AtomicLong LAST_GLOBAL_AUTOSAVE = new java.util.concurrent.atomic.AtomicLong(System.nanoTime());
 +
-+    // note: not everything is thread-safe, only a few things are thread-safe
-+    //       due to specific design of these reimplementations. those are:
-+    //  - scoreboards: from Canvas scoreboards rewrite
-+    //  - stopwatches: we made this SWMR fully, and only the global tick can
-+    //                 write to the backend map so this is safe to save here
-+    // note: this does not save maps at all, those are per-world
++    // note: not every saved data type is thread-safe, only a few things are thread-safe
++    //       due to specific design of these reimplementations. these are listed in the
++    //       respective methods themselves
++
 +    public void autosaveSafeGlobalData(final boolean force, final boolean sync) {
 +        ensureGlobalTickThread("Cannot save global data async");
 +
@@ -57,14 +55,18 @@
 +
 +        final int autoSavePeriod = server.autosavePeriod;
 +        if (autoSavePeriod <= 0 && !force) return;
-+        final long periodNanos = autoSavePeriod * io.papermc.paper.threadedregions.TickRegionScheduler.getTimeBetweenTicks();
++        final long periodNanos = autoSavePeriod * TickRegionScheduler.getTimeBetweenTicks();
 +        final long currTime = System.nanoTime();
 +        final long last = LAST_GLOBAL_AUTOSAVE.get();
 +
 +        if (force || ((currTime - last) > periodNanos && LAST_GLOBAL_AUTOSAVE.compareAndSet(last, currTime))) {
 +
-+            // these 2 are the only safe global data ones besides maps,
-+            // however those are per-world and saved in world global tick
++            // needs
++            // pearls - our rewrite
++            // scoreboards
++            // stopwatches
++            // custom boss events
++            // world clocks - TODO - GlobalConfiguration.get().time.affectsAllWorlds
 +
 +            // we have to do this for the scoreboard system or else the scoreboard
 +            // system won't actually save. see MinecraftServer#saveGlobalData
@@ -75,6 +77,52 @@
 +                net.minecraft.world.scores.ScoreboardSaveData.class,
 +                net.minecraft.world.Stopwatches.class,
 +                io.canvasmc.canvas.world.entity.EnderPearls.class
++                // TODO - custom boss events
++                // TODO - world clocks
++            );
++
++            // if sync we need to just join here. this shouldn't be done
++            // for autosave or every tick since this blocks waiting for completion
++
++            if (sync) {
++                future.join();
++            }
++        }
++    }
++
++    public void autosaveSafeWorldData(final boolean force, final boolean sync, final ServerLevel level) {
++        ensureGlobalTickThread("Cannot save global world data async");
++
++        final MinecraftServer server = MinecraftServer.getServer();
++
++        final int autoSavePeriod = server.autosavePeriod;
++        if (autoSavePeriod <= 0 && !force) return;
++        final long periodNanos = autoSavePeriod * TickRegionScheduler.getTimeBetweenTicks();
++        final long currTime = System.nanoTime();
++        final long last = level.lastMapAutoSave;
++
++        if (force || ((currTime - last) > periodNanos)) {
++            level.lastMapAutoSave = currTime;
++
++            // needs
++            // world clocks - TODO - GlobalConfiguration.get().time.affectsAllWorlds
++            // world border
++            // weather
++            // raids
++            // game rules
++            // dragon fight
++            // maps
++
++            java.util.concurrent.CompletableFuture<?> future = level.getDataStorage().saveSpecific(
++                // TODO - world clocks
++                // TODO - world border
++                // TODO - weather
++                // TODO - raids
++                // TODO - game rules
++                // TODO - dragon fight
++                // maps is represented in 2 data types, the index and the item
++                net.minecraft.world.level.saveddata.maps.MapItemSavedData.class,
++                net.minecraft.world.level.saveddata.maps.MapIndex.class
 +            );
 +
 +            // if sync we need to just join here. this shouldn't be done
@@ -98,3 +146,17 @@
  
          this.autoSaveMaps(world);
      }
+@@ -552,12 +_,7 @@
+     }
+ 
+     private void autoSaveMaps(final ServerLevel world) {
+-        final int autoSavePeriod = net.minecraft.server.MinecraftServer.getServer().autosavePeriod;
+-        final long currTime = System.nanoTime();
+-        if (autoSavePeriod > 0 && (currTime - world.lastMapAutoSave) > (java.util.concurrent.TimeUnit.SECONDS.toNanos((long)autoSavePeriod) / 20L)) {
+-            world.lastMapAutoSave = currTime;
+-            world.getDataStorage().saveMaps();
+-        }
++        autosaveSafeWorldData(false, false, world); // Canvas - region threading
+     }
+ 
+     public static final record WorldLevelData(ServerLevel world, long nonRedstoneGameTime) {

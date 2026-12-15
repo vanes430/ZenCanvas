@@ -1,20 +1,20 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (10 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (11 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 9 |
+| Ported fixes | 10 |
 | Ported performance | 1 |
 | Deferred (temporary skip) | 6 |
-| Skipped (reason required) | 20 |
+| Skipped (reason required) | 21 |
 
 ---
 
-## Fixes (9)
+## Fixes (10)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -27,6 +27,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`1ba18455`](https://github.com/CraftCanvasMC/Canvas/commit/1ba18455) | `included` | `DONE (adapted)` | Make per-world distance save data use `Optional` and `LockedReference` (preserving `3d5c3d14` null-safe handling) |
 | [`64dfd633`](https://github.com/CraftCanvasMC/Canvas/commit/64dfd633) | `included` | `DONE (adapted)` | Refactor ender pearl persistence to use Minecraft's `SavedDataStorage` and fix pearl duplication on shutdown |
 | [`af9b2857`](https://github.com/CraftCanvasMC/Canvas/commit/af9b2857) | `included` | `DONE` | Add `logEnderPearlRewriteActions` config and use class logger in `EnderPearls` |
+| [`d6e7ad4a`](https://github.com/CraftCanvasMC/Canvas/commit/d6e7ad4a) | `included` | `DONE (adapted)` | Lay groundwork for new global/per-world tick autosave format (`autosaveSafeWorldData` and generalized `SavedDataStorage#saveSpecific`) |
 
 ---
 
@@ -51,10 +52,11 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (20)
+## Skipped (21)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
+| [`605253bf`](https://github.com/CraftCanvasMC/Canvas/commit/605253bf) | `ALREADY-PRESENT` | Already present in `ver/26.1.2` basis (`02195868` FancyNPCs `ClientboundUpdateAttributesPacket` fix). | Update upstream (ver/26.1.2) |
 | [`e637ef9a`](https://github.com/CraftCanvasMC/Canvas/commit/e637ef9a) | `SKIP` | 2-line javadoc-only fixup (`[ci-skip]`); no functional change. | [ci-skip] fixup javadoc for Util#getLevelName |
 | [`225439d7`](https://github.com/CraftCanvasMC/Canvas/commit/225439d7) | `SKIP` | Structural 26.2 Gradle source-set merge (`src/sources` → `src/main`); no functional fix or optimization. | [ci-skip] Merge source sets |
 | [`2499b002`](https://github.com/CraftCanvasMC/Canvas/commit/2499b002) | `SKIP` | Patch-series regeneration commit (no standalone change). | rebuild patches |

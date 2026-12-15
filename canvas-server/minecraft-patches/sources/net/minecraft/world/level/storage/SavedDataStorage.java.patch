@@ -1,23 +1,28 @@
 --- a/net/minecraft/world/level/storage/SavedDataStorage.java
 +++ b/net/minecraft/world/level/storage/SavedDataStorage.java
-@@ -216,6 +_,52 @@
-         }
+@@ -183,7 +_,15 @@
      }
-     // Folia end - region threading
+ 
+     // Folia start - region threading
+-    public CompletableFuture<?> saveMaps() {
 +    // Canvas start - region threading
++
++    // completely change the old "saveMaps" function
++    // by using this we can be more specific on what
++    // we want to actually save
 +
 +    @SafeVarargs
 +    public final CompletableFuture<?> saveSpecific(final Class<? extends SavedData>... classTypes) {
-+        Map<SavedDataType<?>, CompoundTag> savedData = new HashMap<>();
-+        RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
-+        for (Map.Entry<SavedDataType<?>, Optional<SavedData>> entry : this.cache.entrySet()) {
-+            SavedDataType<?> key = entry.getKey();
-+            SavedData state = entry.getValue().orElse(null);
-+
-+            if (state == null || !state.isDirty()) {
-+                continue;
-+            }
-+
++    // Canvas end - region threading
+         Map<SavedDataType<?>, CompoundTag> savedData = new HashMap<>();
+         RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
+         for (Map.Entry<SavedDataType<?>, Optional<SavedData>> entry : this.cache.entrySet()) {
+@@ -194,7 +_,19 @@
+                 continue;
+             }
+ 
+-            if (!(state instanceof net.minecraft.world.level.saveddata.maps.MapItemSavedData || state instanceof net.minecraft.world.level.saveddata.maps.MapIndex)) {
++            // Canvas start - region threading
 +            // check if the type passes, since we only want specific data to pass through
 +            // similar to how Folia does the saveMaps function
 +
@@ -29,26 +34,15 @@
 +                }
 +            }
 +            if (!pass) {
-+                continue;
-+            }
-+
-+            state.setDirty(false);
-+
-+            savedData.put(key, this.encodeUnchecked(key, state, registryOps));
-+        }
-+
-+        if (savedData.isEmpty()) {
-+            return CompletableFuture.completedFuture(null);
-+        } else {
-+            this.pendingWriteFuture = this.pendingWriteFuture
-+                .thenCompose(
-+                    v -> CompletableFuture.allOf(
-+                        savedData.entrySet().stream().map(entry -> CompletableFuture.runAsync(() -> tryWrite(entry.getKey(), entry.getValue()), Util.DIMENSION_DATA_IO_POOL)).toArray(CompletableFuture[]::new)
-+                    )
-+                );
-+            return this.pendingWriteFuture;
-+        }
-+    }
++            // Canvas end - region threading
+                 continue;
+             }
+ 
+@@ -215,7 +_,7 @@
+             return this.pendingWriteFuture;
+         }
+     }
+-    // Folia end - region threading
 +    // Canvas end - region threading
  
      public CompletableFuture<?> scheduleSave() {

@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/SaveAllCommand.java
 +++ b/net/minecraft/server/commands/SaveAllCommand.java
-@@ -25,45 +_,71 @@
+@@ -25,45 +_,74 @@
          MinecraftServer server = source.getServer();
  
          // Canvas start - region threading
@@ -34,27 +34,36 @@
 -        });
 -
 -        // scoreboards
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            MinecraftServer.getServer().getScoreboard().storeToSaveDataIfDirty(
+-                MinecraftServer.getServer().getDataStorage().computeIfAbsent(net.minecraft.world.scores.ScoreboardSaveData.TYPE)
+-            );
+-        });
+-
+-        // if no regions loaded, run callback
+-        source.sendSuccess(() -> Component.literal("Saving " + totalCount.get() + " regions"), true);
+-        if (totalCount.get() == 0) callback.run();
 +
 +        // we are going to order this in a chain-like fashion:
 +        // - global data
 +        // - pearls
 +        // - regions
 +
-+        // scoreboards, stopwatches, maps
-         io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
--            MinecraftServer.getServer().getScoreboard().storeToSaveDataIfDirty(
--                MinecraftServer.getServer().getDataStorage().computeIfAbsent(net.minecraft.world.scores.ScoreboardSaveData.TYPE)
--            );
-+            // by setting the last map autosave to 0 we can just force an autosave to occur
-+            for (final net.minecraft.server.level.ServerLevel world : io.papermc.paper.threadedregions.RegionizedServer.getInstance().worlds) {
-+                world.lastMapAutoSave = 0;
++        final io.papermc.paper.threadedregions.RegionizedServer regionizedServer = io.papermc.paper.threadedregions.RegionizedServer.getInstance();
++
++        regionizedServer.scheduleToOrExecute(() -> {
++
++            // we need to autosave all global data first. we can't just save
++            // everything though since that's dangerous and unsafe, so we use
++            // the autosave methods and trigger a forced and sync save so
++            // everything that IS safe to save is saved properly
++
++            regionizedServer.autosaveSafeGlobalData(true, true);
++
++            for (final net.minecraft.server.level.ServerLevel world : regionizedServer.worlds) {
++                regionizedServer.autosaveSafeWorldData(true, true, world);
 +            }
 +
-+            // as for scoreboards and stopwatches, those can only be written to on the global tick
-+            // meaning we need to pack/save on the global tick too, but we can't save everything
-+            // because not everything is infact thread-safe, so we force a global data autosave
-+
-+            io.papermc.paper.threadedregions.RegionizedServer.getInstance().autosaveSafeGlobalData(true, true);
 +            source.sendSuccess(() -> Component.literal("Saved global data"), true);
 +
 +            // regions next
@@ -101,11 +110,7 @@
 +            else {
 +                source.sendSuccess(() -> Component.literal("Saving " + total.get() + " regions"), true);
 +            }
-         });
--
--        // if no regions loaded, run callback
--        source.sendSuccess(() -> Component.literal("Saving " + totalCount.get() + " regions"), true);
--        if (totalCount.get() == 0) callback.run();
++        });
          // Canvas end - region threading
          return 1;
      }
