@@ -1,19 +1,19 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (4 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (5 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 4 |
+| Ported fixes | 5 |
 | Ported performance | 0 |
-| Skipped (reason required) | 19 |
+| Skipped (reason required) | 21 |
 
 ---
 
-## Fixes (4)
+## Fixes (5)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -21,6 +21,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`932871ae`](https://github.com/CraftCanvasMC/Canvas/commit/932871ae) | `included` | `DONE (adapted)` | Don't store `RegionizedWorldData` in region bars (resolve via `TickRegionScheduler`; adapted `RegionizedWorldData` call sites) |
 | [`1771aead`](https://github.com/CraftCanvasMC/Canvas/commit/1771aead) | `included` | `DONE` | Fix MC-261810 (#265): prevent attached firework rockets from being discarded below the world while the rider is in the same tick region (`vanillaFixes.mc261810`) |
 | [`123c5a2a`](https://github.com/CraftCanvasMC/Canvas/commit/123c5a2a) | `included` | `DONE (adapted)` | Cleanup and improve Canvas commands, rewrite help command (`CanvasCommands`, `HelpCommand`, `SubCommand` refactor adapted for 26.1.2 `src/sources`) |
+| [`10be3ea5`](https://github.com/CraftCanvasMC/Canvas/commit/10be3ea5) | `included` | `DONE` | Improve "Go back" button in help command (use `ClickEvent.callback` with permission check to avoid operator confirmation prompt) |
 
 ---
 
@@ -31,10 +32,12 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (19)
+## Skipped (21)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
+| [`7aed2223`](https://github.com/CraftCanvasMC/Canvas/commit/7aed2223) | `SKIP` | Depends on skipped `b6d291de` (removes 1 unused import in `AbstractCommandExecution.java`). | Remove unused import |
+| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `SKIP` | Massive (~4,000-line) 26.2 command-execution framework rewrite across `0004-Fixup-Region-Threading.patch`; not a self-contained 26.1.2 backport. | Improve Vanilla command execution with region threading |
 | [`225439d7`](https://github.com/CraftCanvasMC/Canvas/commit/225439d7) | `SKIP` | Structural 26.2 Gradle source-set merge (`src/sources` → `src/main`); no functional fix or optimization. | [ci-skip] Merge source sets |
 | [`2499b002`](https://github.com/CraftCanvasMC/Canvas/commit/2499b002) | `SKIP` | Patch-series regeneration commit (no standalone change). | rebuild patches |
 | [`66f866e0`](https://github.com/CraftCanvasMC/Canvas/commit/66f866e0) | `SKIP` | Upstream GitHub Actions / CI workflow change only. | [ci-skip] check cached too |
