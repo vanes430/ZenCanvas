@@ -1,15 +1,15 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (5 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (6 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
 | Ported fixes | 5 |
-| Ported performance | 0 |
-| Skipped (reason required) | 21 |
+| Ported performance | 1 |
+| Skipped (reason required) | 24 |
 
 ---
 
@@ -25,19 +25,23 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Performance (0)
+## Performance (1)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
+| [`bf8f7378`](https://github.com/CraftCanvasMC/Canvas/commit/bf8f7378) | `included` | `DONE (adapted)` | Significantly improve autosave and `/save-all` command (async `SavedDataStorage#saveSpecific` for scoreboards/stopwatches and cleaner regionized save flow) |
 
 ---
 
-## Skipped (21)
+## Skipped (24)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
-| [`7aed2223`](https://github.com/CraftCanvasMC/Canvas/commit/7aed2223) | `SKIP` | Depends on skipped `b6d291de` (removes 1 unused import in `AbstractCommandExecution.java`). | Remove unused import |
-| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `SKIP` | Massive (~4,000-line) 26.2 command-execution framework rewrite across `0004-Fixup-Region-Threading.patch`; not a self-contained 26.1.2 backport. | Improve Vanilla command execution with region threading |
+| [`16768923`](https://github.com/CraftCanvasMC/Canvas/commit/16768923) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Fix typo |
+| [`5c11f22b`](https://github.com/CraftCanvasMC/Canvas/commit/5c11f22b) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Improve error handling in ACE API |
+| [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Use BlockPos.containing instead of casting x/z to integers |
+| [`7aed2223`](https://github.com/CraftCanvasMC/Canvas/commit/7aed2223) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Remove unused import |
+| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): large (~4,000-line) Vanilla command-execution rewrite across `0004-Fixup-Region-Threading.patch`; planned to adopt last. | Improve Vanilla command execution with region threading |
 | [`225439d7`](https://github.com/CraftCanvasMC/Canvas/commit/225439d7) | `SKIP` | Structural 26.2 Gradle source-set merge (`src/sources` → `src/main`); no functional fix or optimization. | [ci-skip] Merge source sets |
 | [`2499b002`](https://github.com/CraftCanvasMC/Canvas/commit/2499b002) | `SKIP` | Patch-series regeneration commit (no standalone change). | rebuild patches |
 | [`66f866e0`](https://github.com/CraftCanvasMC/Canvas/commit/66f866e0) | `SKIP` | Upstream GitHub Actions / CI workflow change only. | [ci-skip] check cached too |

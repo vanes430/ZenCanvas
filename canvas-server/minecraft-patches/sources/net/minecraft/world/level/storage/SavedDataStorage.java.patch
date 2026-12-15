@@ -1,0 +1,55 @@
+--- a/net/minecraft/world/level/storage/SavedDataStorage.java
++++ b/net/minecraft/world/level/storage/SavedDataStorage.java
+@@ -216,6 +_,52 @@
+         }
+     }
+     // Folia end - region threading
++    // Canvas start - region threading
++
++    @SafeVarargs
++    public final CompletableFuture<?> saveSpecific(final Class<? extends SavedData>... classTypes) {
++        Map<SavedDataType<?>, CompoundTag> savedData = new HashMap<>();
++        RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);
++        for (Map.Entry<SavedDataType<?>, Optional<SavedData>> entry : this.cache.entrySet()) {
++            SavedDataType<?> key = entry.getKey();
++            SavedData state = entry.getValue().orElse(null);
++
++            if (state == null || !state.isDirty()) {
++                continue;
++            }
++
++            // check if the type passes, since we only want specific data to pass through
++            // similar to how Folia does the saveMaps function
++
++            boolean pass = false;
++            for (final Class<? extends SavedData> classType : classTypes) {
++                if (classType.isInstance(state)) {
++                    pass = true;
++                    break;
++                }
++            }
++            if (!pass) {
++                continue;
++            }
++
++            state.setDirty(false);
++
++            savedData.put(key, this.encodeUnchecked(key, state, registryOps));
++        }
++
++        if (savedData.isEmpty()) {
++            return CompletableFuture.completedFuture(null);
++        } else {
++            this.pendingWriteFuture = this.pendingWriteFuture
++                .thenCompose(
++                    v -> CompletableFuture.allOf(
++                        savedData.entrySet().stream().map(entry -> CompletableFuture.runAsync(() -> tryWrite(entry.getKey(), entry.getValue()), Util.DIMENSION_DATA_IO_POOL)).toArray(CompletableFuture[]::new)
++                    )
++                );
++            return this.pendingWriteFuture;
++        }
++    }
++    // Canvas end - region threading
+ 
+     public CompletableFuture<?> scheduleSave() {
+         if (this.closed) {

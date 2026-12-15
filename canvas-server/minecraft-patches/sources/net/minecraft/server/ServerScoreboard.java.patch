@@ -1,0 +1,25 @@
+--- a/net/minecraft/server/ServerScoreboard.java
++++ b/net/minecraft/server/ServerScoreboard.java
+@@ -29,22 +_,6 @@
+     // Canvas start - region threading
+     private final Set<Objective> trackedObjectives = new java.util.concurrent.CopyOnWriteArraySet<>();
+     private final java.util.concurrent.atomic.AtomicBoolean dirty = new java.util.concurrent.atomic.AtomicBoolean(false);
+-
+-    private static final java.util.concurrent.atomic.AtomicLong LAST_AUTOSAVE = new java.util.concurrent.atomic.AtomicLong(System.nanoTime());
+-
+-    public void autosave() {
+-        ensureMainThread("Cannot autosave async");
+-        // autosave every minute if dirty
+-        final int autoSavePeriod = MinecraftServer.getServer().autosavePeriod;
+-        if (autoSavePeriod <= 0) return;
+-        final long periodNanos = autoSavePeriod * io.papermc.paper.threadedregions.TickRegionScheduler.getTimeBetweenTicks();
+-        final long currTime = System.nanoTime();
+-        final long last = LAST_AUTOSAVE.get();
+-        if ((currTime - last) > periodNanos && LAST_AUTOSAVE.compareAndSet(last, currTime) && dirty.compareAndExchange(true, false)) {
+-            MinecraftServer.getServer().getDataStorage().computeIfAbsent(ScoreboardSaveData.TYPE).setData(this.store());
+-            MinecraftServer.getServer().getDataStorage().scheduleSave();
+-        }
+-    }
+     // Canvas end - region threading
+ 
+     public ServerScoreboard(final MinecraftServer server) {
