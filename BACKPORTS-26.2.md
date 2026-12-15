@@ -1,14 +1,14 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (17 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (18 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
 | Ported fixes | 16 |
-| Ported performance | 1 |
+| Ported performance | 2 |
 | Deferred (temporary skip) | 10 |
 | Skipped (reason required) | 23 |
 
@@ -37,11 +37,12 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Performance (1)
+## Performance (2)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
 | [`bf8f7378`](https://github.com/CraftCanvasMC/Canvas/commit/bf8f7378) | `included` | `DONE (adapted)` | Significantly improve autosave and `/save-all` command (async `SavedDataStorage#saveSpecific` for scoreboards/stopwatches and cleaner regionized save flow) |
+| [`5d3c0856`](https://github.com/CraftCanvasMC/Canvas/commit/5d3c0856) | `included` | `DONE (adapted)` | Use Paper's cached `volatile locatorBarEnabled` flag in `RegionThreadingWaypointManager` instead of per-call gamerule lookups |
 
 ---
 
