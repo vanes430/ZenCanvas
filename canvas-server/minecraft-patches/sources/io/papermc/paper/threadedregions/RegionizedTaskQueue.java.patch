@@ -132,3 +132,12 @@
              } else {
                  throw new IllegalStateException("Negative reference count");
              }
+@@ -298,7 +_,7 @@
+ 
+             if (allowedChunkTasks > 0) {
+                 // if we executed chunk tasks, we should try to process ticket updates for full status changes
+-                this.worldRegionTaskData.world.moonrise$getChunkTaskScheduler().chunkHolderManager.processTicketUpdates();
++                this.worldRegionTaskData.world.moonrise$getChunkTaskScheduler().chunkHolderManager.processTicketUpdates(false); // Anonymous - Reduce conflict blocking for unnecessary situations
+             }
+         }
+ 
