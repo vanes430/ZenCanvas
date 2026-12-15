@@ -1,6 +1,6 @@
 # Why Choose ZenCanvas Over Stock Canvas 26.1.2 / Folia?
 
-> **Target:** Minecraft **26.1.2** · **Baseline:** Canvas `ver/26.1.2` (`abd7a65b`) · **Curated patches:** 15  
+> **Target:** Minecraft **26.1.2** · **Baseline:** Canvas `ver/26.1.2` (`abd7a65b`) · **Curated patches:** 22  
 > **Drop-in compatible** with your existing 26.1.2 worlds, configs, and Folia plugins — no Minecraft version upgrade required.
 
 **ZenCanvas** builds on top of **Canvas 26.1.2** (Folia) and selectively ports verified gameplay fixes, crash/dupe fixes, and performance optimizations from **Winds-Studio/Leaf**, **Paper**, and **BX-Team/DivineMC** — keeping every change atomic, region-thread-safe, and cleanly documented.
@@ -18,6 +18,7 @@
 | **Chunks & Memory** | Updates all four heightmaps in separate passes; keeps multi-bit storage for all-zero `PalettedContainer` reads | **Optimized** — single-pass combined heightmap updates (Lithium) and single-value bit-storage compaction on read (ModernFix) |
 | **Chunk Write Backlog** | Pending Moonrise chunk writes can accumulate without bound when saves outpace compression/IO, growing memory pressure | **Throttled** — `chunkSystem.chunkDataCacheSoftLimit` (8192) / `chunkDataCacheLimit` (32678) briefly pause chunk saves when the backlog exceeds the limits |
 | **Rails, Cactus & Custom Maps** | Recursive per-rail powered/activator signal updates; places then breaks invalid cactus growth; samples terrain every tick for custom image maps | **Optimized** — single-pass straight-lane powered rail propagation (`OptimizedPoweredRails`), cactus survival pre-check before placement, and `MapItem#update()` skip without `CraftMapRenderer` |
+| **Nether Portals & Region Tickets** | Duplicate chunk-load storms on portal farms; portal tickets can miss the found origin; periodic ticket drains block on contended locks; 7 unguarded off-region packet handlers | **Hardened & Coalesced** — shared in-flight portal search loads (`PortalSearchChunkLoadCoordinator`), exact `foundOrigin` portal tickets, non-blocking periodic ticket drains, corrected ticket lock bounds, and off-region packet guards (Lophine) |
 
 ---
 

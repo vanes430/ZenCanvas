@@ -1,0 +1,14 @@
+--- a/net/minecraft/world/entity/ai/behavior/EntityTracker.java
++++ b/net/minecraft/world/entity/ai/behavior/EntityTracker.java
+@@ -55,4 +_,11 @@
+     public String toString() {
+         return "EntityTracker for " + this.entity;
+     }
++
++    // Anonymous start - Fix region threading with entity ai data access
++    @Override
++    public boolean checkThread(final net.minecraft.world.level.Level currOwnedByLevel) {
++        return !this.entity.isRemoved() && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.entity);
++    }
++    // Anonymous end - Fix region threading with entity ai data access
+ }

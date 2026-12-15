@@ -1,0 +1,20 @@
+--- a/net/minecraft/world/level/block/entity/CreakingHeartBlockEntity.java
++++ b/net/minecraft/world/level/block/entity/CreakingHeartBlockEntity.java
+@@ -175,7 +_,7 @@
+ 
+         if (this.creakingInfo.left().isPresent()) {
+             Creaking creaking = this.creakingInfo.left().get();
+-            if (!creaking.isRemoved()) {
++            if (!creaking.isRemoved() && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(creaking)) { // Anonymous - Fix region threading with entity ai data access
+                 return Optional.of(creaking);
+             }
+ 
+@@ -184,7 +_,7 @@
+ 
+         if (this.level instanceof ServerLevel serverLevel && this.creakingInfo.right().isPresent()) {
+             UUID uuid = this.creakingInfo.right().get();
+-            if (serverLevel.getEntity(uuid) instanceof Creaking resolvedCreaking) {
++            if (serverLevel.getEntity(uuid) instanceof Creaking resolvedCreaking && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(resolvedCreaking)) { // Anonymous - Fix region threading with entity ai data access
+                 this.setCreakingInfo(resolvedCreaking);
+                 return Optional.of(resolvedCreaking);
+             } else {
