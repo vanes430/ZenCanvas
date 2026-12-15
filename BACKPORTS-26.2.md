@@ -1,19 +1,19 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (6 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (7 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 5 |
+| Ported fixes | 6 |
 | Ported performance | 1 |
 | Skipped (reason required) | 24 |
 
 ---
 
-## Fixes (5)
+## Fixes (6)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -22,6 +22,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`1771aead`](https://github.com/CraftCanvasMC/Canvas/commit/1771aead) | `included` | `DONE` | Fix MC-261810 (#265): prevent attached firework rockets from being discarded below the world while the rider is in the same tick region (`vanillaFixes.mc261810`) |
 | [`123c5a2a`](https://github.com/CraftCanvasMC/Canvas/commit/123c5a2a) | `included` | `DONE (adapted)` | Cleanup and improve Canvas commands, rewrite help command (`CanvasCommands`, `HelpCommand`, `SubCommand` refactor adapted for 26.1.2 `src/sources`) |
 | [`10be3ea5`](https://github.com/CraftCanvasMC/Canvas/commit/10be3ea5) | `included` | `DONE` | Improve "Go back" button in help command (use `ClickEvent.callback` with permission check to avoid operator confirmation prompt) |
+| [`94f88d5a`](https://github.com/CraftCanvasMC/Canvas/commit/94f88d5a) | `included` | `DONE` | Update Canvas HTTP Client (`io.canvasmc.httpclient:httpclient` `1.0.0` → `1.0.1` for improved debug logging) |
 
 ---
 
