@@ -1,0 +1,173 @@
+--- a/net/minecraft/server/bossevents/CustomBossEvent.java
++++ b/net/minecraft/server/bossevents/CustomBossEvent.java
+@@ -20,7 +_,7 @@
+ public class CustomBossEvent extends ServerBossEvent {
+     private static final int DEFAULT_MAX = 100;
+     private final Identifier customId;
+-    private final Set<UUID> players = Sets.newConcurrentHashSet(); // Canvas - fix commands with region threading - TODO - do better
++    private final Set<UUID> players = Sets.newHashSet();
+     private int value;
+     private int max = 100;
+     private final Runnable dirtyCallback;
+@@ -40,6 +_,7 @@
+         this.dirtyCallback = dirtyCallback;
+         this.customId = customId;
+         this.setProgress(0.0F);
++        getBukkitEntity(); // Canvas - init this early
+     }
+ 
+     public Identifier customId() {
+@@ -48,27 +_,33 @@
+ 
+     @Override
+     public void addPlayer(final ServerPlayer player) {
++        synchronized (playerLock) { // Canvas - region threading
+         super.addPlayer(player);
+         if (this.players.add(player.getUUID())) {
+             this.setDirty();
+         }
++        } // Canvas - region threading
+     }
+ 
+     @Override
+     public void removePlayer(final ServerPlayer player) {
++        synchronized (playerLock) { // Canvas - region threading
+         super.removePlayer(player);
+         if (this.players.remove(player.getUUID())) {
+             this.setDirty();
+         }
++        } // Canvas - region threading
+     }
+ 
+     @Override
+     public void removeAllPlayers() {
++        synchronized (playerLock) { // Canvas - region threading
+         super.removeAllPlayers();
+         if (!this.players.isEmpty()) {
+             this.players.clear();
+             this.setDirty();
+         }
++        } // Canvas - region threading
+     }
+ 
+     public int value() {
+@@ -80,15 +_,19 @@
+     }
+ 
+     public void setValue(final int value) {
++        synchronized (playerLock) { // Canvas - region threading
+         this.value = value;
+         this.setProgress(Mth.clamp((float)value / this.max, 0.0F, 1.0F));
+         this.setDirty();
++        } // Canvas - region threading
+     }
+ 
+     public void setMax(final int max) {
++        synchronized (playerLock) { // Canvas - region threading
+         this.max = max;
+         this.setProgress(Mth.clamp((float)this.value / max, 0.0F, 1.0F));
+         this.setDirty();
++        } // Canvas - region threading
+     }
+ 
+     public final Component getDisplayName() {
+@@ -101,60 +_,21 @@
+     }
+ 
+     public boolean setPlayers(final Collection<ServerPlayer> players) {
+-        Set<UUID> toRemove = Sets.newHashSet();
+-        Set<ServerPlayer> toAdd = Sets.newHashSet();
+-
+-        for (UUID uuid : this.players) {
+-            boolean found = false;
+-
+-            for (ServerPlayer player : players) {
+-                if (player.getUUID().equals(uuid)) {
+-                    found = true;
+-                    break;
+-                }
+-            }
+-
+-            if (!found) {
+-                toRemove.add(uuid);
+-            }
+-        }
+-
+-        for (ServerPlayer player : players) {
+-            boolean found = false;
+-
+-            for (UUID uuid : this.players) {
+-                if (player.getUUID().equals(uuid)) {
+-                    found = true;
+-                    break;
+-                }
+-            }
+-
+-            if (!found) {
+-                toAdd.add(player);
+-            }
+-        }
+-
+-        for (UUID uuid : toRemove) {
+-            for (ServerPlayer player : this.getPlayers()) {
+-                if (player.getUUID().equals(uuid)) {
+-                    this.removePlayer(player);
+-                    break;
+-                }
+-            }
+-
+-            this.players.remove(uuid);
+-        }
+-
+-        for (ServerPlayer player : toAdd) {
+-            this.addPlayer(player);
+-        }
+-
+-        boolean playersChanged = !toRemove.isEmpty() || !toAdd.isEmpty();
+-        if (playersChanged) {
+-            this.setDirty();
+-        }
+-
+-        return playersChanged;
++        // Canvas start - region threading
++
++        // to be completely blunt, this doesn't matter. if anything,
++        // when this function is executed, it will flicker the bossbar
++        // once for any players in both the before and after sets
++
++        synchronized (playerLock) {
++            this.removeAllPlayers();
++            for (final ServerPlayer player : players) {
++                addPlayer(player);
++            }
++        }
++
++        return true;
++        // Canvas end - region threading
+     }
+ 
+     public static CustomBossEvent load(final UUID id, final Identifier customId, final CustomBossEvent.Packed packed, final Runnable setDirty) {
+@@ -172,6 +_,7 @@
+     }
+ 
+     public CustomBossEvent.Packed pack() {
++        synchronized (playerLock) { // Canvas - region threading
+         return new CustomBossEvent.Packed(
+             this.getName(),
+             this.isVisible(),
+@@ -184,12 +_,15 @@
+             this.shouldCreateWorldFog(),
+             Set.copyOf(this.players)
+         );
++        } // Canvas - region threading
+     }
+ 
+     public void onPlayerConnect(final ServerPlayer player) {
++        synchronized (playerLock) { // Canvas - region threading
+         if (this.players.contains(player.getUUID())) {
+             this.addPlayer(player);
+         }
++        } // Canvas - region threading
+     }
+ 
+     public void onPlayerDisconnect(final ServerPlayer player) {

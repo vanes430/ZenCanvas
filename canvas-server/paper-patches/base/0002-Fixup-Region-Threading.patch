@@ -463,6 +463,60 @@ index 0eeef1e8ab14f25db5089e4d389ef7e49eed6d0f..e4fe4cbcf68daaa3a9dafc5fb915a15e
 +    }
 +    // Canvas end - region threading
  }
+diff --git a/src/main/java/org/bukkit/craftbukkit/boss/CraftBossBar.java b/src/main/java/org/bukkit/craftbukkit/boss/CraftBossBar.java
+index 3b2220d895a6231372595ccf0c249e1bb2b042f0..397c1c23356b53598975b3464327c426f6716970 100644
+--- a/src/main/java/org/bukkit/craftbukkit/boss/CraftBossBar.java
++++ b/src/main/java/org/bukkit/craftbukkit/boss/CraftBossBar.java
+@@ -86,34 +86,34 @@ public class CraftBossBar implements BossBar {
+ 
+     @Override
+     public String getTitle() {
+-        return CraftChatMessage.fromComponent(this.handle.name);
++        return CraftChatMessage.fromComponent(this.handle.getName()); // Canvas - region threading
+     }
+ 
+     @Override
+     public void setTitle(String title) {
+-        this.handle.name = CraftChatMessage.fromString(title, true)[0];
++        this.handle.setName(CraftChatMessage.fromString(title, true)[0]); // Canvas - region threading
+         this.handle.broadcast(ClientboundBossEventPacket::createUpdateNamePacket);
+     }
+ 
+     @Override
+     public BarColor getColor() {
+-        return this.convertColor(this.handle.color);
++        return this.convertColor(this.handle.getColor()); // Canvas - region threading
+     }
+ 
+     @Override
+     public void setColor(BarColor color) {
+-        this.handle.color = this.convertColor(color);
++        this.handle.setColor(this.convertColor(color)); // Canvas - region threading
+         this.handle.broadcast(ClientboundBossEventPacket::createUpdateStylePacket);
+     }
+ 
+     @Override
+     public BarStyle getStyle() {
+-        return this.convertStyle(this.handle.overlay);
++        return this.convertStyle(this.handle.getOverlay()); // Canvas - region threading
+     }
+ 
+     @Override
+     public void setStyle(BarStyle style) {
+-        this.handle.overlay = this.convertStyle(style);
++        this.handle.setOverlay(this.convertStyle(style)); // Canvas - region threading
+         this.handle.broadcast(ClientboundBossEventPacket::createUpdateStylePacket);
+     }
+ 
+@@ -184,7 +184,7 @@ public class CraftBossBar implements BossBar {
+ 
+     @Override
+     public boolean isVisible() {
+-        return this.handle.visible;
++        return this.handle.isVisible(); // Canvas - region threading
+     }
+ 
+     @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
 index 58d7cdd484b76cfbd7123f1f88e70eb2e51c87f9..9ec6b1f853f6ef9a4c9df48d129156154d18e146 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
