@@ -1,6 +1,6 @@
 # Why Choose ZenCanvas Over Stock Canvas 26.1.2 / Folia?
 
-> **Target:** Minecraft **26.1.2** · **Baseline:** Canvas `ver/26.1.2` (`abd7a65b`) · **Curated patches:** 21  
+> **Target:** Minecraft **26.1.2** · **Baseline:** Canvas `ver/26.1.2` (`abd7a65b`) · **Curated patches:** 22  
 > **Drop-in compatible** with your existing 26.1.2 worlds, configs, and Folia plugins — no Minecraft version upgrade required.
 
 **ZenCanvas** builds on top of **Canvas 26.1.2** (Folia) and selectively ports verified gameplay fixes, crash/dupe fixes, and performance optimizations from **Winds-Studio/Leaf**, **Paper**, and **BX-Team/DivineMC** — keeping every change atomic, region-thread-safe, and cleanly documented.
