@@ -25,7 +25,20 @@ public record PerWorldDistanceConfig(AtomicInteger viewDistance, AtomicInteger s
             )
             .apply(instance, PerWorldDistanceConfig::new)
     );
-    public static PerWorldDistanceConfig DEFAULT = new PerWorldDistanceConfig(DEFAULT_DISTANCE, DEFAULT_DISTANCE);
+    public static PerWorldDistanceConfig DEFAULT = new PerWorldDistanceConfig(new AtomicInteger(-1), new AtomicInteger(-1));
+
+    public PerWorldDistanceConfig {
+        // for backwards compat with old system. we used to store
+        // the -1 value, so this is a good way to clean this up
+        viewDistance = normalize(viewDistance);
+        simulationDistance = normalize(simulationDistance);
+    }
+
+    private static AtomicInteger normalize(final AtomicInteger distance) {
+        return distance == null || Integer.valueOf(-1).equals(distance.get())
+            ? new AtomicInteger(-1)
+            : distance;
+    }
 
     public int viewDistanceOrDefault() {
         return this.viewDistance.get() <= 0 ? ((DedicatedServer) MinecraftServer.getServer()).settings.getProperties().viewDistance.get() : this.viewDistance.get();
