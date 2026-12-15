@@ -24,7 +24,7 @@
  
          // tick player ping sample
          this.tickPlayerSample();
-@@ -380,16 +_,150 @@
+@@ -380,16 +_,151 @@
          MinecraftServer.getServer().getPlayerList().tick();
          // Canvas start - region threading
  
@@ -151,14 +151,15 @@
 +                    toSave.add(net.minecraft.world.clock.ServerClockManager.class);
 +                }
 +
-+                // TODO - world border
++                // TODO - world border - needs MASSIVE changes...
++                // TODO - raids - can we even do this?
 +
 +                // folia already only ticks this on the global tick and both canvas
 +                // and folia have thread checks against modifying this data async, so this is fine
 +                toSave.add(net.minecraft.world.level.saveddata.WeatherData.class);
-+
-+                // TODO - raids
-+                // TODO - game rules
++                // already made threadsafe from folia, just needed the codec adjusted to copy the
++                // backing map to prevent exceptions or torn read/write issues
++                toSave.add(net.minecraft.world.level.gamerules.GameRuleMap.class);
 +
 +                // note: the dragon fight is autosaved on the region owning the fight in question.
 +                //       this is because this is specific per-dimension and is also region-specific
