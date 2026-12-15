@@ -9,7 +9,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 |---|---:|
 | Ported fixes | 3 |
 | Ported performance | 0 |
-| Skipped (reason required) | 18 |
+| Skipped (reason required) | 19 |
 
 ---
 
@@ -30,10 +30,11 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (18)
+## Skipped (19)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
+| [`225439d7`](https://github.com/CraftCanvasMC/Canvas/commit/225439d7) | `SKIP` | Structural 26.2 Gradle source-set merge (`src/sources` → `src/main`); no functional fix or optimization. | [ci-skip] Merge source sets |
 | [`2499b002`](https://github.com/CraftCanvasMC/Canvas/commit/2499b002) | `SKIP` | Patch-series regeneration commit (no standalone change). | rebuild patches |
 | [`66f866e0`](https://github.com/CraftCanvasMC/Canvas/commit/66f866e0) | `SKIP` | Upstream GitHub Actions / CI workflow change only. | [ci-skip] check cached too |
 | [`6ed1328d`](https://github.com/CraftCanvasMC/Canvas/commit/6ed1328d) | `SKIP` | Upstream GitHub Actions / CI workflow change only. | [ci-skip] verify patches are properly rebuilt in test pr workflow |
