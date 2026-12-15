@@ -76,8 +76,8 @@
 +            java.util.concurrent.CompletableFuture<?> future = server.getDataStorage().saveSpecific(
 +                net.minecraft.world.scores.ScoreboardSaveData.class,
 +                net.minecraft.world.Stopwatches.class,
-+                io.canvasmc.canvas.world.entity.EnderPearls.class
-+                // TODO - custom boss events
++                io.canvasmc.canvas.world.entity.EnderPearls.class,
++                net.minecraft.server.bossevents.CustomBossEvents.class
 +                // TODO - world clocks
 +            );
 +

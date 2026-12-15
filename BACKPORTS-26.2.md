@@ -1,20 +1,20 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (13 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (14 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 12 |
+| Ported fixes | 13 |
 | Ported performance | 1 |
-| Deferred (temporary skip) | 8 |
+| Deferred (temporary skip) | 10 |
 | Skipped (reason required) | 21 |
 
 ---
 
-## Fixes (12)
+## Fixes (13)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -30,6 +30,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`d6e7ad4a`](https://github.com/CraftCanvasMC/Canvas/commit/d6e7ad4a) | `included` | `DONE (adapted)` | Lay groundwork for new global/per-world tick autosave format (`autosaveSafeWorldData` and generalized `SavedDataStorage#saveSpecific`) |
 | [`a008767c`](https://github.com/CraftCanvasMC/Canvas/commit/a008767c) | `included` | `DONE (adapted)` | Make bossbars (`BossEvent`, `ServerBossEvent`, `CustomBossEvent`, `CustomBossEvents`) fully thread-safe |
 | [`f3209ecb`](https://github.com/CraftCanvasMC/Canvas/commit/f3209ecb) | `included` | `DONE (adapted)` | Update Paper `CraftBossBar` API callers to use thread-safe bossbar accessors (folded with `a008767c`) |
+| [`f6b813f2`](https://github.com/CraftCanvasMC/Canvas/commit/f6b813f2) | `included` | `DONE (adapted)` | Enable autosave for `CustomBossEvents` under region threading |
 
 ---
 
@@ -41,10 +42,12 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Deferred (8)
+## Deferred (10)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
+| [`d64886d6`](https://github.com/CraftCanvasMC/Canvas/commit/d64886d6) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | If scheduling failed run callback |
+| [`66e05fb3`](https://github.com/CraftCanvasMC/Canvas/commit/66e05fb3) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Make CSEs not throw a runtime exception |
 | [`381a1757`](https://github.com/CraftCanvasMC/Canvas/commit/381a1757) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AdvancementCommands` `ExecutionCallbacks` variable rename); will be adopted together with `b6d291de`. | Change ac/pc var names to Vanilla varients |
 | [`60523c66`](https://github.com/CraftCanvasMC/Canvas/commit/60523c66) | `DEFERRED` | Temporarily skipped (deferred to end of stream): removes `ensureGlobalTickThread` guard in `BossBarCommands#getBossBar` introduced by `b6d291de` (not present in 26.1.2). | Remove bossbar fetch thread check |
 | [`ba7618ec`](https://github.com/CraftCanvasMC/Canvas/commit/ba7618ec) | `DEFERRED` | Temporarily skipped (deferred to end of stream): structural refactor renaming base patches (`0005`–`0009`) and moving fields to `CanvasRegionizedWorldData`. | Move our regionized data to CanvasRegionizedWorldData type |
