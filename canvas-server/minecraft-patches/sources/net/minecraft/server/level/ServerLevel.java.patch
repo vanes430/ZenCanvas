@@ -1,5 +1,13 @@
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
+@@ -218,6 +_,7 @@
+     private final StructureCheck structureCheck;
+     public final boolean tickTime; // Folia - region threading
+     private final LevelDebugSynchronizers debugSynchronizers = new LevelDebugSynchronizers(this);
++    public final io.canvasmc.canvas.util.PortalSearchChunkLoadCoordinator portalSearchChunkLoadCoordinator = new io.canvasmc.canvas.util.PortalSearchChunkLoadCoordinator(this); // Canvas - coalesce portal search area loads (backport Lophine 0027)
+ 
+     // CraftBukkit start
+     private final ResourceKey<LevelStem> typeKey;
 @@ -697,6 +_,13 @@
          // Paper end - rewrite chunk system
          this.getCraftServer().addWorld(this.getWorld()); // CraftBukkit
@@ -191,6 +199,34 @@
          // CraftBukkit start
          // If we stop due to everyone sleeping we should reset the weather duration to some other random value.
          // Not that everyone ever manages to get the whole server to sleep at the same time....
+@@ -1645,6 +_,27 @@
+     }
+ 
+     // Folia start - region threading
++    // Canvas start - region threading
++    public List<ServerPlayer> getLocalPlayers(final Predicate<? super ServerPlayer> selector) {
++        return this.getLocalPlayers(selector, Integer.MAX_VALUE);
++    }
++
++    // vanilla copy of above, getPlayers method, using getLocalPlayers from current world data
++    public List<ServerPlayer> getLocalPlayers(final Predicate<? super ServerPlayer> selector, final int maxResults) {
++        List<ServerPlayer> result = Lists.newArrayList();
++
++        for (ServerPlayer player : getCurrentWorldData().getLocalPlayers()) {
++            if (selector.test(player)) {
++                result.add(player);
++                if (result.size() >= maxResults) {
++                    return result;
++                }
++            }
++        }
++
++        return result;
++    }
++    // Canvas end - region threading
+     @Nullable
+     public ServerPlayer getRandomLocalPlayer() {
+         List<ServerPlayer> list = this.getLocalPlayers();
 @@ -1769,7 +_,7 @@
  
      public void unload(final LevelChunk levelChunk) {
@@ -200,6 +236,15 @@
              if (blockEntity instanceof net.minecraft.world.Container) {
                  // Paper start - this area looks like it can load chunks, change the behavior
                  // chests for example can apply physics to the world
+@@ -1824,7 +_,7 @@
+                 .callEvent();
+         }
+         // Paper end - Add BlockBreakProgressUpdateEvent
+-        for (ServerPlayer player : this.server.getPlayerList().getPlayers()) {
++        for (ServerPlayer player : getLocalPlayers()) { // Canvas - use getLocalPlayers - if they are out of region, who the fuck cares
+             if (player.level() == this && player.getId() != id) {
+                 double xd = blockPos.getX() - player.getX();
+                 double yd = blockPos.getY() - player.getY();
 @@ -2647,6 +_,7 @@
  
          for (TickingBlockEntity ticker : (Iterable<? extends net.minecraft.world.level.block.entity.TickingBlockEntity>)null) { // Folia - region threading
@@ -208,3 +253,29 @@
              csvOutput.writeRow(blockPos.getX(), blockPos.getY(), blockPos.getZ(), ticker.getType());
          }
      }
+@@ -3047,11 +_,23 @@
+             if (entity.getBukkitEntity() instanceof org.bukkit.inventory.InventoryHolder && (!(entity instanceof ServerPlayer) || entity.getRemovalReason() != Entity.RemovalReason.KILLED)) { // SPIGOT-6876: closeInventory clears death message
+                 // Paper start - Fix merchant inventory not closing on entity removal
+                 if (entity.getBukkitEntity() instanceof org.bukkit.inventory.Merchant merchant && merchant.getTrader() != null) {
+-                    merchant.getTrader().closeInventory(org.bukkit.event.inventory.InventoryCloseEvent.Reason.UNLOADED);
++                    // Canvas start - region threading - Backport from 26.3-era main (5f3ba31b)
++                    // invsee plugins?
++                    ((org.bukkit.craftbukkit.entity.CraftHumanEntity) merchant.getTrader()).taskScheduler.scheduleOrExecute((theTrader) -> {
++                        ((org.bukkit.entity.HumanEntity) theTrader.getBukkitEntity())
++                            .closeInventory(org.bukkit.event.inventory.InventoryCloseEvent.Reason.UNLOADED);
++                    });
++                    // Canvas end - region threading
+                 }
+                 // Paper end - Fix merchant inventory not closing on entity removal
+                 for (org.bukkit.entity.HumanEntity h : Lists.newArrayList(((org.bukkit.inventory.InventoryHolder) entity.getBukkitEntity()).getInventory().getViewers())) {
+-                    h.closeInventory(org.bukkit.event.inventory.InventoryCloseEvent.Reason.UNLOADED); // Paper - Inventory close reason
++                    // Canvas start - region threading
++                    // invsee plugins?
++                    ((org.bukkit.craftbukkit.entity.CraftHumanEntity) h).taskScheduler.scheduleOrExecute((theViewer) -> {
++                        ((org.bukkit.entity.HumanEntity) theViewer.getBukkitEntity())
++                            .closeInventory(org.bukkit.event.inventory.InventoryCloseEvent.Reason.UNLOADED); // Paper - Inventory close reason
++                    });
++                    // Canvas end - region threading
+                 }
+             }
+             // Spigot end
