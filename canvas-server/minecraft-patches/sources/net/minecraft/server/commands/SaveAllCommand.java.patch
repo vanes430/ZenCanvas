@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/SaveAllCommand.java
 +++ b/net/minecraft/server/commands/SaveAllCommand.java
-@@ -25,45 +_,74 @@
+@@ -25,45 +_,79 @@
          MinecraftServer server = source.getServer();
  
          // Canvas start - region threading
@@ -62,6 +62,11 @@
 +
 +            for (final net.minecraft.server.level.ServerLevel world : regionizedServer.worlds) {
 +                regionizedServer.autosaveSafeWorldData(true, true, world);
++
++                final net.minecraft.world.level.dimension.end.EnderDragonFight dragonFight = world.getDragonFight();
++                if (dragonFight != null) {
++                    dragonFight.forceSaveAttemptOnNextTick = true;
++                }
 +            }
 +
 +            source.sendSuccess(() -> Component.literal("Saved global data"), true);

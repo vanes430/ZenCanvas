@@ -1,5 +1,41 @@
 --- a/net/minecraft/world/level/dimension/end/EnderDragonFight.java
 +++ b/net/minecraft/world/level/dimension/end/EnderDragonFight.java
+@@ -223,7 +_,34 @@
+         } else {
+             this.level.getChunkSource().removeTicketWithRadius(TicketType.DRAGON, new ChunkPos(0, 0), 9);
+         }
+-    }
++        autosaveTick(); // Canvas - region threading
++    }
++    // Canvas start - region threading
++    private long lastDragonFightSave = System.nanoTime();
++    public volatile boolean forceSaveAttemptOnNextTick = false;
++
++    private void autosaveTick() {
++        final net.minecraft.server.MinecraftServer server = net.minecraft.server.MinecraftServer.getServer();
++
++        final int autoSavePeriod = server.autosavePeriod;
++        if (!forceSaveAttemptOnNextTick && autoSavePeriod <= 0) return;
++        final long periodNanos = autoSavePeriod * io.papermc.paper.threadedregions.TickRegionScheduler.getTimeBetweenTicks();
++        final long currTime = System.nanoTime();
++        final long last = lastDragonFightSave;
++
++        if (forceSaveAttemptOnNextTick || ((currTime - last) > periodNanos)) {
++            lastDragonFightSave = currTime;
++            forceSaveAttemptOnNextTick = false;
++
++            if (!isDirty()) {
++                return;
++            }
++
++            LOGGER.info("Auto saving dirty dragon fight data");
++            level.getDataStorage().saveSpecific(() -> List.of(EnderDragonFight.class));
++        }
++    }
++    // Canvas end - region threading
+ 
+     private void scanState() {
+         LOGGER.info("Scanning for legacy world dragon fight...");
 @@ -306,7 +_,7 @@
              for (int z = -8; z <= 8; z++) {
                  LevelChunk chunk = this.level.getChunk(x, z);

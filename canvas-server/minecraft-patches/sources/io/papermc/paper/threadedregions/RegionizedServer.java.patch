@@ -24,7 +24,7 @@
  
          // tick player ping sample
          this.tickPlayerSample();
-@@ -380,16 +_,146 @@
+@@ -380,16 +_,150 @@
          MinecraftServer.getServer().getPlayerList().tick();
          // Canvas start - region threading
  
@@ -159,7 +159,11 @@
 +
 +                // TODO - raids
 +                // TODO - game rules
-+                // TODO - dragon fight
++
++                // note: the dragon fight is autosaved on the region owning the fight in question.
++                //       this is because this is specific per-dimension and is also region-specific
++                //       in that dimension to a single region, and is ticked there too, so no point
++                //       in saving here if we don't even own the data in question
 +
 +                return toSave;
 +            });

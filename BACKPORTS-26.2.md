@@ -1,20 +1,20 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (18 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (19 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 16 |
+| Ported fixes | 17 |
 | Ported performance | 2 |
 | Deferred (temporary skip) | 10 |
 | Skipped (reason required) | 23 |
 
 ---
 
-## Fixes (16)
+## Fixes (17)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -34,6 +34,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`039ccc02`](https://github.com/CraftCanvasMC/Canvas/commit/039ccc02) | `included` | `DONE (adapted)` | Make `ServerClockManager` clocks thread-safe on global tick and include clocks in global/per-world safe autosave |
 | [`159ce8f9`](https://github.com/CraftCanvasMC/Canvas/commit/159ce8f9) | `included` | `DONE` | Add access transformer entry for `ServerClockManager$ClockInstance#timeMarkers` |
 | [`b34c0499`](https://github.com/CraftCanvasMC/Canvas/commit/b34c0499) | `included` | `DONE (adapted)` | Enable `WeatherData` autosave, add global-tick weather guards, and use `TickGuard.ensureGlobalOrStartup` in `ServerClockManager#packState` |
+| [`04163ee7`](https://github.com/CraftCanvasMC/Canvas/commit/04163ee7) | `included` | `DONE` | Autosave `EnderDragonFight` on its owning region and trigger save on `/save-all` |
 
 ---
 
