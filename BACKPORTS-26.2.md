@@ -1,19 +1,19 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (7 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (8 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 6 |
+| Ported fixes | 7 |
 | Ported performance | 1 |
-| Skipped (reason required) | 24 |
+| Skipped (reason required) | 26 |
 
 ---
 
-## Fixes (6)
+## Fixes (7)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -23,6 +23,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`123c5a2a`](https://github.com/CraftCanvasMC/Canvas/commit/123c5a2a) | `included` | `DONE (adapted)` | Cleanup and improve Canvas commands, rewrite help command (`CanvasCommands`, `HelpCommand`, `SubCommand` refactor adapted for 26.1.2 `src/sources`) |
 | [`10be3ea5`](https://github.com/CraftCanvasMC/Canvas/commit/10be3ea5) | `included` | `DONE` | Improve "Go back" button in help command (use `ClickEvent.callback` with permission check to avoid operator confirmation prompt) |
 | [`94f88d5a`](https://github.com/CraftCanvasMC/Canvas/commit/94f88d5a) | `included` | `DONE` | Update Canvas HTTP Client (`io.canvasmc.httpclient:httpclient` `1.0.0` → `1.0.1` for improved debug logging) |
+| [`1ba18455`](https://github.com/CraftCanvasMC/Canvas/commit/1ba18455) | `included` | `DONE (adapted)` | Make per-world distance save data use `Optional` and `LockedReference` (preserving `3d5c3d14` null-safe handling) |
 
 ---
 
@@ -34,10 +35,12 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (24)
+## Skipped (26)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
+| [`e637ef9a`](https://github.com/CraftCanvasMC/Canvas/commit/e637ef9a) | `SKIP` | 2-line javadoc-only fixup (`[ci-skip]`); no functional change. | [ci-skip] fixup javadoc for Util#getLevelName |
+| [`ba7618ec`](https://github.com/CraftCanvasMC/Canvas/commit/ba7618ec) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): structural refactor renaming base patches (`0005`–`0009`) and moving fields to `CanvasRegionizedWorldData`. | Move our regionized data to CanvasRegionizedWorldData type |
 | [`16768923`](https://github.com/CraftCanvasMC/Canvas/commit/16768923) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Fix typo |
 | [`5c11f22b`](https://github.com/CraftCanvasMC/Canvas/commit/5c11f22b) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Improve error handling in ACE API |
 | [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Use BlockPos.containing instead of casting x/z to integers |
