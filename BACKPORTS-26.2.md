@@ -9,7 +9,8 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 |---|---:|
 | Ported fixes | 9 |
 | Ported performance | 1 |
-| Skipped (reason required) | 26 |
+| Deferred (temporary skip) | 6 |
+| Skipped (reason required) | 20 |
 
 ---
 
@@ -37,17 +38,24 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (26)
+## Deferred (6)
+
+| Upstream | Status | Reason | Summary |
+|---|---|---|---|
+| [`ba7618ec`](https://github.com/CraftCanvasMC/Canvas/commit/ba7618ec) | `DEFERRED` | Temporarily skipped (deferred to end of stream): structural refactor renaming base patches (`0005`–`0009`) and moving fields to `CanvasRegionizedWorldData`. | Move our regionized data to CanvasRegionizedWorldData type |
+| [`16768923`](https://github.com/CraftCanvasMC/Canvas/commit/16768923) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Fix typo |
+| [`5c11f22b`](https://github.com/CraftCanvasMC/Canvas/commit/5c11f22b) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Improve error handling in ACE API |
+| [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Use BlockPos.containing instead of casting x/z to integers |
+| [`7aed2223`](https://github.com/CraftCanvasMC/Canvas/commit/7aed2223) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Remove unused import |
+| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `DEFERRED` | Temporarily skipped (deferred to end of stream): large (~4,000-line) Vanilla command-execution rewrite across `0004-Fixup-Region-Threading.patch`; planned to adopt last. | Improve Vanilla command execution with region threading |
+
+---
+
+## Skipped (20)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
 | [`e637ef9a`](https://github.com/CraftCanvasMC/Canvas/commit/e637ef9a) | `SKIP` | 2-line javadoc-only fixup (`[ci-skip]`); no functional change. | [ci-skip] fixup javadoc for Util#getLevelName |
-| [`ba7618ec`](https://github.com/CraftCanvasMC/Canvas/commit/ba7618ec) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): structural refactor renaming base patches (`0005`–`0009`) and moving fields to `CanvasRegionizedWorldData`. | Move our regionized data to CanvasRegionizedWorldData type |
-| [`16768923`](https://github.com/CraftCanvasMC/Canvas/commit/16768923) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Fix typo |
-| [`5c11f22b`](https://github.com/CraftCanvasMC/Canvas/commit/5c11f22b) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Improve error handling in ACE API |
-| [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Use BlockPos.containing instead of casting x/z to integers |
-| [`7aed2223`](https://github.com/CraftCanvasMC/Canvas/commit/7aed2223) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Remove unused import |
-| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `SKIP (deferred)` | Temporarily skipped (deferred to end of stream): large (~4,000-line) Vanilla command-execution rewrite across `0004-Fixup-Region-Threading.patch`; planned to adopt last. | Improve Vanilla command execution with region threading |
 | [`225439d7`](https://github.com/CraftCanvasMC/Canvas/commit/225439d7) | `SKIP` | Structural 26.2 Gradle source-set merge (`src/sources` → `src/main`); no functional fix or optimization. | [ci-skip] Merge source sets |
 | [`2499b002`](https://github.com/CraftCanvasMC/Canvas/commit/2499b002) | `SKIP` | Patch-series regeneration commit (no standalone change). | rebuild patches |
 | [`66f866e0`](https://github.com/CraftCanvasMC/Canvas/commit/66f866e0) | `SKIP` | Upstream GitHub Actions / CI workflow change only. | [ci-skip] check cached too |
