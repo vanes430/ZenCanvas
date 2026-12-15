@@ -1,0 +1,168 @@
+--- a/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
++++ b/ca/spottedleaf/moonrise/patches/chunk_system/io/MoonriseRegionFileIO.java
+@@ -14,6 +_,7 @@
+ import ca.spottedleaf.moonrise.common.util.WorldUtil;
+ import ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel;
+ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
++import io.canvasmc.canvas.GlobalConfiguration;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerLevel;
+@@ -27,8 +_,10 @@
+ import java.lang.invoke.VarHandle;
+ import java.util.concurrent.CompletableFuture;
+ import java.util.concurrent.CompletionException;
++import java.util.concurrent.atomic.AtomicBoolean;
+ import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.concurrent.atomic.AtomicLong;
++import java.util.concurrent.locks.LockSupport;
+ import java.util.function.BiConsumer;
+ import java.util.function.Consumer;
+ 
+@@ -180,10 +_,17 @@
+ 
+         long failures = 1L; // start at 0.13ms
+ 
+-        while (taskController.hasTasks()) {
+-            Thread.yield();
+-            failures = ConcurrentUtil.linearLongBackoff(failures, 125_000L, 5_000_000L); // 125us, 5ms
++        // Canvas start - limit Moonrise chunk write backlog
++        taskController.throttleEscape = true;
++        try {
++            while (taskController.hasTasks()) {
++                Thread.yield();
++                failures = ConcurrentUtil.linearLongBackoff(failures, 125_000L, 5_000_000L); // 125us, 5ms
++            }
++        } finally {
++            taskController.throttleEscape = false;
+         }
++        // Canvas end - limit Moonrise chunk write backlog
+     }
+ 
+     public static void partialFlush(final ServerLevel world, final int tasksRemaining) {
+@@ -493,6 +_,10 @@
+                                      final PrioritisedExecutor.PrioritisedTask writeTask, final RegionFileType type, final Priority priority) {
+         final RegionDataController taskController = getControllerFor(world, type);
+ 
++        // Canvas start - limit Moonrise chunk write backlog
++        throttleChunkSave(taskController, chunkX, chunkZ);
++        // Canvas end - limit Moonrise chunk write backlog
++
+         final boolean[] created = new boolean[1];
+         final ChunkIOTask.InProgressWrite write = new ChunkIOTask.InProgressWrite(writeTask);
+         final ChunkIOTask task = taskController.chunkTasks.compute(CoordinateUtils.getChunkKey(chunkX, chunkZ),
+@@ -528,6 +_,102 @@
+         }
+     }
+ 
++    // Canvas start - limit Moonrise chunk write backlog
++    private static void throttleChunkSave(final RegionDataController taskController, final int chunkX, final int chunkZ) {
++        // saves coalesced onto an existing task add no new task, so they never throttle
++        if (taskController.chunkTasks.get(CoordinateUtils.getChunkKey(chunkX, chunkZ)) != null) {
++            return;
++        }
++
++        int softLimit = 8192;
++        int hardLimit = 32678;
++        final GlobalConfiguration config = GlobalConfiguration.getInstance();
++        if (config != null && config.chunkSystem != null) {
++            final int configuredSoftLimit = config.chunkSystem.chunkDataCacheSoftLimit;
++            final int configuredHardLimit = config.chunkSystem.chunkDataCacheLimit;
++            if (configuredSoftLimit > 0 && configuredHardLimit > configuredSoftLimit) {
++                softLimit = configuredSoftLimit;
++                hardLimit = configuredHardLimit;
++            }
++        }
++
++        if (taskController.throttleEscape) {
++            return;
++        }
++
++        long count = taskController.getTotalWorkingTasks();
++        if (count < softLimit) {
++            taskController.throttleWarned.set(false);
++            return;
++        }
++
++        if (count < hardLimit) {
++            // soft tier: briefly wait for the backlog to drain, then admit anyway
++            final long graceDeadlineNanos = System.nanoTime() + 50_000_000L;
++            while (true) {
++                if (Thread.currentThread().isInterrupted()) {
++                    Thread.currentThread().interrupt();
++                    return;
++                }
++                if (taskController.throttleEscape) {
++                    return;
++                }
++                count = taskController.getTotalWorkingTasks();
++                if (count < softLimit) {
++                    taskController.throttleWarned.set(false);
++                    return;
++                }
++                if (System.nanoTime() - graceDeadlineNanos >= 0L) {
++                    break;
++                }
++                LockSupport.parkNanos(1_000_000L);
++            }
++
++            count = taskController.getTotalWorkingTasks();
++            if (count < softLimit) {
++                taskController.throttleWarned.set(false);
++                return;
++            }
++            if (count < hardLimit) {
++                return;
++            }
++        }
++
++        // hard tier: park until the backlog drains below 75% of the soft limit
++        if (taskController.throttleWarned.compareAndSet(false, true)) {
++            LOGGER.warn("Chunk write backlog exceeded hard limit ({} >= {}), throttling chunk saves until backlog drops below {} (see chunkSystem.chunkDataCacheLimit in canvas-server.yml)", count, hardLimit, softLimit * 3L / 4L);
++        }
++
++        final long drainTarget = softLimit * 3L / 4L;
++        long lastCount = count;
++        long lastChangeNanos = System.nanoTime();
++        while (true) {
++            if (Thread.currentThread().isInterrupted()) {
++                Thread.currentThread().interrupt();
++                return;
++            }
++            if (taskController.throttleEscape) {
++                return;
++            }
++            count = taskController.getTotalWorkingTasks();
++            if (count < drainTarget) {
++                taskController.throttleWarned.set(false);
++                return;
++            }
++            final long nowNanos = System.nanoTime();
++            if (count != lastCount) {
++                lastCount = count;
++                lastChangeNanos = nowNanos;
++            } else if (nowNanos - lastChangeNanos >= 10_000_000_000L) {
++                LOGGER.warn("Chunk write backlog made no progress for 10s ({} tasks, soft limit {}, hard limit {}), admitting chunk save anyway", count, softLimit, hardLimit);
++                taskController.throttleWarned.set(false);
++                return;
++            }
++            LockSupport.parkNanos(1_000_000L);
++        }
++    }
++    // Canvas end - limit Moonrise chunk write backlog
++
+     /**
+      * Schedules a load to be executed asynchronously. This task will load all RegionFile types, and then call
+      * {@code onComplete}. This is a bulk load operation, see {@link #loadDataAsync(ServerLevel, int, int, RegionFileType, BiConsumer, boolean)}
+@@ -1431,6 +_,11 @@
+         private final AreaDependentQueue regionIoQueue;
+ 
+         private final AtomicLong inProgressTasks = new AtomicLong();
++
++        // Canvas start - limit Moonrise chunk write backlog
++        private volatile boolean throttleEscape;
++        private final AtomicBoolean throttleWarned = new AtomicBoolean();
++        // Canvas end - limit Moonrise chunk write backlog
+ 
+         public RegionDataController(final RegionFileType type, final PrioritisedExecutor ioExecutor,
+                                     final PrioritisedExecutor compressionExecutor) {
