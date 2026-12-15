@@ -11,8 +11,8 @@
 +    // by using this we can be more specific on what
 +    // we want to actually save
 +
-+    @SafeVarargs
-+    public final CompletableFuture<?> saveSpecific(final Class<? extends SavedData>... classTypes) {
++    public final CompletableFuture<?> saveSpecific(final java.util.function.Supplier<List<Class<? extends SavedData>>> classTypesSupplier) {
++        final List<Class<? extends SavedData>> classTypes = classTypesSupplier.get();
 +    // Canvas end - region threading
          Map<SavedDataType<?>, CompoundTag> savedData = new HashMap<>();
          RegistryOps<Tag> registryOps = this.registries.createSerializationContext(NbtOps.INSTANCE);

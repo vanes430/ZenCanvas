@@ -24,7 +24,7 @@
  
          // tick player ping sample
          this.tickPlayerSample();
-@@ -380,16 +_,107 @@
+@@ -380,16 +_,142 @@
          MinecraftServer.getServer().getPlayerList().tick();
          // Canvas start - region threading
  
@@ -48,6 +48,17 @@
 +    //       due to specific design of these reimplementations. these are listed in the
 +    //       respective methods themselves
 +
++    // note: for server clock manager autosave
++    /*
++        we call "packState" in "ServerClockManager" in the codec, which
++        is a mapped version of all the clocks into their packed form
++        which the packed form takes the values from the unpacked form,
++        which is only mutated on the global tick and on load of the clock
++        which is at startup. the actual registered clocks are also
++        immutable after init of the clock manager instance, so we can be
++        sure that this won't encounter any odd exceptions.
++     */
++
 +    public void autosaveSafeGlobalData(final boolean force, final boolean sync) {
 +        ensureGlobalTickThread("Cannot save global data async");
 +
@@ -66,20 +77,34 @@
 +            // scoreboards
 +            // stopwatches
 +            // custom boss events
-+            // world clocks - TODO - GlobalConfiguration.get().time.affectsAllWorlds
++            // world clocks - only if affects all worlds
 +
 +            // we have to do this for the scoreboard system or else the scoreboard
 +            // system won't actually save. see MinecraftServer#saveGlobalData
 +
 +            server.getScoreboard().storeToSaveDataIfDirty(server.getDataStorage().computeIfAbsent(net.minecraft.world.scores.ScoreboardSaveData.TYPE));
 +
-+            java.util.concurrent.CompletableFuture<?> future = server.getDataStorage().saveSpecific(
-+                net.minecraft.world.scores.ScoreboardSaveData.class,
-+                net.minecraft.world.Stopwatches.class,
-+                io.canvasmc.canvas.world.entity.EnderPearls.class,
-+                net.minecraft.server.bossevents.CustomBossEvents.class
-+                // TODO - world clocks
-+            );
++            java.util.concurrent.CompletableFuture<?> future = server.getDataStorage().saveSpecific(() -> {
++                final ArrayList<Class<? extends net.minecraft.world.level.saveddata.SavedData>>
++                    toSave = new ArrayList<>();
++
++                // both of these are SWMR, only mutatable on the global tick
++                toSave.add(net.minecraft.world.scores.ScoreboardSaveData.class);
++                toSave.add(net.minecraft.world.Stopwatches.class);
++
++                // our pearl rewrite is threadsafe
++                toSave.add(io.canvasmc.canvas.world.entity.EnderPearls.class);
++
++                // made threadsafe by Canvas
++                toSave.add(net.minecraft.server.bossevents.CustomBossEvents.class);
++
++                // only should be saved globally if affects all worlds
++                if (io.papermc.paper.configuration.GlobalConfiguration.get().time.affectsAllWorlds) {
++                    toSave.add(net.minecraft.world.clock.ServerClockManager.class);
++                }
++
++                return toSave;
++            });
 +
 +            // if sync we need to just join here. this shouldn't be done
 +            // for autosave or every tick since this blocks waiting for completion
@@ -113,17 +138,27 @@
 +            // dragon fight
 +            // maps
 +
-+            java.util.concurrent.CompletableFuture<?> future = level.getDataStorage().saveSpecific(
-+                // TODO - world clocks
++            java.util.concurrent.CompletableFuture<?> future = level.getDataStorage().saveSpecific(() -> {
++                final ArrayList<Class<? extends net.minecraft.world.level.saveddata.SavedData>>
++                    toSave = new ArrayList<>();
++
++                // maps is represented in 2 data types, the index and the item
++                toSave.add(net.minecraft.world.level.saveddata.maps.MapItemSavedData.class);
++                toSave.add(net.minecraft.world.level.saveddata.maps.MapIndex.class);
++
++                // only should be autosaved here if worlds have independent time
++                if (!io.papermc.paper.configuration.GlobalConfiguration.get().time.affectsAllWorlds) {
++                    toSave.add(net.minecraft.world.clock.ServerClockManager.class);
++                }
++
 +                // TODO - world border
 +                // TODO - weather
 +                // TODO - raids
 +                // TODO - game rules
 +                // TODO - dragon fight
-+                // maps is represented in 2 data types, the index and the item
-+                net.minecraft.world.level.saveddata.maps.MapItemSavedData.class,
-+                net.minecraft.world.level.saveddata.maps.MapIndex.class
-+            );
++
++                return toSave;
++            });
 +
 +            // if sync we need to just join here. this shouldn't be done
 +            // for autosave or every tick since this blocks waiting for completion
