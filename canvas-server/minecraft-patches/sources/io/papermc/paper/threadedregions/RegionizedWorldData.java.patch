@@ -109,8 +109,8 @@
          this.wireHandler = new alternate.current.wire.WireHandler(world);
          this.turbo = new io.papermc.paper.redstone.RedstoneWireTurbo((RedStoneWireBlock)Blocks.REDSTONE_WIRE);
          this.regionData = regionData;
-+        this.tpsbar = new io.canvasmc.canvas.world.RegionizedTpsBar(this); // Canvas - tpsbar
-+        this.rambar = new io.canvasmc.canvas.world.RegionizedRamBar(this); // Canvas - rambar
++        this.tpsbar = new io.canvasmc.canvas.world.RegionizedTpsBar(); // Canvas - tpsbar
++        this.rambar = new io.canvasmc.canvas.world.RegionizedRamBar(); // Canvas - rambar
  
          // tasks may be drained before the region ticks, so we must set up the tick data early just in case
          this.updateTickData();

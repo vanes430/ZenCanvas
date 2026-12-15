@@ -1,23 +1,24 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (1 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (2 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 1 |
+| Ported fixes | 2 |
 | Ported performance | 0 |
 | Skipped (reason required) | 18 |
 
 ---
 
-## Fixes (1)
+## Fixes (2)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
 | [`3d5c3d14`](https://github.com/CraftCanvasMC/Canvas/commit/3d5c3d14) | `included` | `DONE (adapted)` | Fix worlds with no overrides at all causing a startup crash (hardened `PerWorldDistanceConfig` null/`-1` default handling for 26.1.2 `AtomicInteger`) |
+| [`932871ae`](https://github.com/CraftCanvasMC/Canvas/commit/932871ae) | `included` | `DONE (adapted)` | Don't store `RegionizedWorldData` in region bars (resolve via `TickRegionScheduler`; adapted `RegionizedWorldData` call sites) |
 
 ---
 
