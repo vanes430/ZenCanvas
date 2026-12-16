@@ -217,7 +217,7 @@
              }
  
              if (!conn.isConnected()) {
-@@ -444,6 +_,17 @@
+@@ -444,16 +_,27 @@
                  conn.handleDisconnection();
                  continue;
              }
@@ -235,6 +235,20 @@
  
              try {
                  conn.tick();
+-            } catch (final Exception exception) {
++            } catch (final Throwable thrown) {
+                 if (conn.isMemoryConnection()) {
+-                    throw new ReportedException(CrashReport.forThrowable(exception, "Ticking memory connection"));
++                    throw new ReportedException(CrashReport.forThrowable(thrown, "Ticking memory connection"));
+                 }
+ 
+-                LOGGER.warn("Failed to handle packet for {}", conn.getLoggableAddress(MinecraftServer.getServer().logIPs()), exception);
+-                MutableComponent ichatmutablecomponent = Component.literal("Internal server error");
++                LOGGER.warn("Failed to handle packet for {}", conn.getLoggableAddress(MinecraftServer.getServer().logIPs()), thrown);
++                final MutableComponent ichatmutablecomponent = Component.literal("Internal server error");
+ 
+                 conn.send(new ClientboundDisconnectPacket(ichatmutablecomponent), PacketSendListener.thenRun(() -> {
+                     conn.disconnect(ichatmutablecomponent);
 @@ -504,7 +_,7 @@
  
          world.updateTickData();

@@ -256,7 +256,7 @@
          Collections.shuffle(connections);
          for (final Connection conn : connections) {
              if (!conn.isConnected()) {
-@@ -512,6 +_,17 @@
+@@ -512,16 +_,27 @@
                  // removed by connection tick?
                  continue;
              }
@@ -274,3 +274,17 @@
  
              try {
                  conn.tick();
+-            } catch (final Exception exception) {
++            } catch (final Throwable thrown) {
+                 if (conn.isMemoryConnection()) {
+-                    throw new ReportedException(CrashReport.forThrowable(exception, "Ticking memory connection"));
++                    throw new ReportedException(CrashReport.forThrowable(thrown, "Ticking memory connection"));
+                 }
+ 
+-                LOGGER.warn("Failed to handle packet for {}", conn.getLoggableAddress(MinecraftServer.getServer().logIPs()), exception);
+-                MutableComponent ichatmutablecomponent = Component.literal("Internal server error");
++                LOGGER.warn("Failed to handle packet for {}", conn.getLoggableAddress(MinecraftServer.getServer().logIPs()), thrown);
++                final MutableComponent ichatmutablecomponent = Component.literal("Internal server error");
+ 
+                 conn.send(new ClientboundDisconnectPacket(ichatmutablecomponent), PacketSendListener.thenRun(() -> {
+                     conn.disconnect(ichatmutablecomponent);
