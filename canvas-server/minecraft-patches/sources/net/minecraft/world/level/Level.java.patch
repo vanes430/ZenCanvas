@@ -1,6 +1,21 @@
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
-@@ -174,6 +_,7 @@
+@@ -168,12 +_,22 @@
+ 
+     public void reloadCanvasConfig() {
+         this.canvasConfig = io.canvasmc.canvas.WorldConfig.buildForLevel((ServerLevel) this, dimension);
++        this.signalsDisabled = this.canvasConfig.redstone.disableSignals; // Canvas - per-world redstone toggle
+     }
+     // Canvas end - world config
++    // Canvas start - per-world redstone toggle
++    private boolean signalsDisabled;
++
++    @Override
++    public boolean signalsDisabled() {
++        return this.signalsDisabled;
++    }
++    // Canvas end - per-world redstone toggle
+ 
      public static @Nullable BlockPos lastPhysicsProblem; // Spigot
      //public final Map<ServerExplosion.CacheKey, Float> explosionDensityCache = new java.util.HashMap<>(); // Paper - Optimize explosions // Folia - region threading
      //public java.util.ArrayDeque<net.minecraft.world.level.block.RedstoneTorchBlock.Toggle> redstoneUpdateInfos; // Paper - Faster redstone torch rapid clock removal; Move from Map in BlockRedstoneTorch to here // Folia - region threading

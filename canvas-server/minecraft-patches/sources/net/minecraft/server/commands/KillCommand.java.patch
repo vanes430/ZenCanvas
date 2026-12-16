@@ -15,7 +15,7 @@
 +        io.canvasmc.canvas.command.execution.AbstractCommandExecution._abstract(new io.canvasmc.canvas.util.CollectingList<Entity>())
 +            .with(victims)
 +            .executes((Entity victim) -> {
-+                victim.kill(source.getLevel());
++                victim.kill((net.minecraft.server.level.ServerLevel) victim.level());
 +                return (list) -> list.add(victim);
 +            })
 +            .onComplete((finalVictims, _, css) -> killCallback(css, finalVictims))

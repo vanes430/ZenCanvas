@@ -1,11 +1,10 @@
 --- a/net/minecraft/world/entity/LivingEntity.java
 +++ b/net/minecraft/world/entity/LivingEntity.java
-@@ -283,6 +_,8 @@
+@@ -283,6 +_,7 @@
      public List<DefaultDrop> drops = new java.util.ArrayList<>(); // Paper - Restore vanilla drops behavior
      public final org.bukkit.craftbukkit.attribute.CraftAttributeMap craftAttributes;
      public boolean collides = true;
 +    public boolean canvas$fromSpawner = false; // Canvas - spawner configs
-+    protected boolean canvas$isDyingFromWitherRose = false; // Canvas - fix Folia#388
      public Set<UUID> collidableExemptions = new java.util.HashSet<>();
      public boolean bukkitPickUpLoot;
      public org.bukkit.craftbukkit.entity.CraftLivingEntity getBukkitLivingEntity() { return (org.bukkit.craftbukkit.entity.CraftLivingEntity) super.getBukkitEntity(); } // Paper
@@ -90,7 +89,7 @@
                  AttributeInstance speed = this.getAttribute(Attributes.MOVEMENT_SPEED);
                  if (speed == null) {
                      return;
-@@ -595,6 +_,7 @@
+@@ -595,10 +_,11 @@
      public boolean broadcastedDeath = false; // Folia - region threading
      protected void tickDeath() {
          this.deathTime++;
@@ -98,6 +97,11 @@
          if (this.deathTime >= 20 && !this.level().isClientSide() && !this.isRemoved()) {
              this.level().broadcastEntityEvent(this, EntityEvent.POOF); this.broadcastedDeath = true; // Folia - region threading - death has been broadcasted
              if (!(this instanceof ServerPlayer)) this.remove(Entity.RemovalReason.KILLED, org.bukkit.event.entity.EntityRemoveEvent.Cause.DEATH); // CraftBukkit - add Bukkit remove cause // Folia - region threading - don't remove, we want the tick scheduler to be running
+-            if ((this instanceof ServerPlayer)) this.unRide(); // Folia - region threading - unmount player when dead
++            if ((this instanceof ServerPlayer)) this.unRide(true); // Folia - region threading - unmount player when dead
+         }
+     }
+ 
 @@ -754,6 +_,7 @@
  
          super.remove(reason, eventCause); // CraftBukkit
@@ -157,6 +161,14 @@
      }
  
      private void updateGlowingStatus() {
+@@ -1079,6 +_,7 @@
+     }
+ 
+     public boolean canAttack(final LivingEntity target) {
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(target)) return false; // Canvas - region threading
+         return (!(target instanceof Player) || this.level().getDifficulty() != Difficulty.PEACEFUL) && target.canBeSeenAsEnemy();
+     }
+ 
 @@ -1366,7 +_,10 @@
              this.refreshDimensions();
          } else if (attribute.is(Attributes.WAYPOINT_TRANSMIT_RANGE) && this.level() instanceof ServerLevel serverLevel) {
@@ -169,41 +181,15 @@
                  waypointManager.trackWaypoint(this);
              } else {
                  waypointManager.untrackWaypoint(this);
-@@ -1593,7 +_,16 @@
+@@ -1592,7 +_,7 @@
+             }
          }
  
-         if (source.getEntity() instanceof ServerPlayer sourcePlayer) {
--            CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(sourcePlayer, this, source, originalDamage, damage, blocked);
-+            // Canvas start - region threading
-+            final float fDamage = damage;
-+
-+            // indirect damage sources for example can cause this to fail given you cannot
-+            // trigger criterion asynchronously, so we schedule
-+
-+            sourcePlayer.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
-+                CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(entityPlayer, this, source, originalDamage, fDamage, blocked);
-+            });
-+            // Canvas end - region threading
+-        if (source.getEntity() instanceof ServerPlayer sourcePlayer) {
++        if (source.getEntity() instanceof ServerPlayer sourcePlayer && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(sourcePlayer)) { // Canvas - region threading
+             CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(sourcePlayer, this, source, originalDamage, damage, blocked);
          }
  
-         return success;
-@@ -1899,6 +_,7 @@
-                     }
-                 }
-                 // Paper end
-+                if (source.is(DamageTypes.WITHER_SKULL)) this.canvas$isDyingFromWitherRose = true; // Canvas - fix Folia#388
-                 this.createWitherRose(killer);
-                 }
- 
-@@ -1915,7 +_,7 @@
-     protected void createWitherRose(final @Nullable LivingEntity killer) {
-         if (this.level() instanceof ServerLevel serverLevel) {
-             boolean var6 = false;
--            if (this.dead && killer instanceof WitherBoss) { // Paper
-+            if (this.dead && (killer instanceof WitherBoss || this.canvas$isDyingFromWitherRose)) { // Paper // Canvas - fix Folia#388
-                 if (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
-                     BlockPos pos = this.blockPosition();
-                     BlockState state = Blocks.WITHER_ROSE.defaultBlockState();
 @@ -2226,7 +_,7 @@
  
      @Override
@@ -213,22 +199,14 @@
      }
  
      public boolean isLookingAtMe(
-@@ -2603,8 +_,16 @@
+@@ -2603,8 +_,8 @@
                          }
                      }
  
 -                    if (source.getEntity() instanceof ServerPlayer) {
 -                        CriteriaTriggers.PLAYER_HURT_ENTITY.trigger((ServerPlayer)source.getEntity(), this, source, originalDamage, dmg, true); // Paper - fix taken/dealt param order
-+                    if (source.getEntity() instanceof ServerPlayer sourcePlayer) {
-+                        // Canvas start - region threading
-+
-+                        // indirect damage sources for example can cause this to fail given you cannot
-+                        // trigger criterion asynchronously, so we schedule
-+
-+                        sourcePlayer.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
-+                            CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(entityPlayer, this, source, originalDamage, dmg, true); // Paper - fix taken/dealt param order
-+                        });
-+                        // Canvas end - region threading
++                    if (source.getEntity() instanceof ServerPlayer sourcePlayer && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(sourcePlayer)) { // Canvas - region threading
++                        CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(sourcePlayer, this, source, originalDamage, dmg, true); // Paper - fix taken/dealt param order
                      }
  
                      return !io.papermc.paper.configuration.GlobalConfiguration.get().unsupportedSettings.skipVanillaDamageTickWhenShieldBlocked; // Paper - this should always return true, however expose an unsupported setting to flip this to false to enable "shield stunning".
@@ -312,11 +290,11 @@
 +
 +            // note: getGlobalPlayerByUUID is overridden in ServerLevel to get
 +            //       from full player list, not local players like in EntityGetter
-+            //       so player may be out of region, schedule this
++            //       so player may be out of region
 +
-+            serverPlayer.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
-+                CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger(entityPlayer, entity.getItem(), this);
-+            });
++            if (ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(serverPlayer)) {
++                CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_ENTITY.trigger(serverPlayer, entity.getItem(), this);
++            }
 +            // Canvas end - region threading
          }
      }

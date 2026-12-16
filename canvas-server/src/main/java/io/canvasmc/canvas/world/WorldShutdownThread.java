@@ -53,7 +53,7 @@ public class WorldShutdownThread extends RegionShutdownThread {
     ) {
         final String worldName = Util.getLevelName(level);
 
-        super(worldName + " shutdown thread");
+        super(worldName + " shutdown thread", false);
         this.setUncaughtExceptionHandler((_, thrown) -> {
 
             // we have to schedule to the global tick for this, since this
@@ -104,8 +104,7 @@ public class WorldShutdownThread extends RegionShutdownThread {
         LOGGER.info("Halting chunk system for {}", getWorldName());
 
         try {
-            // we don't need to try and soft halt the chunk system first,
-            // this does the exact same thing, but waits 60s
+            this.level.moonrise$getChunkTaskScheduler().halt(false, 0L);
             haltChunkSystem(this.level);
         } catch (final Throwable thrown) {
             LOGGER.error("Failed to halt chunk system for {}", getWorldName(), thrown);
@@ -196,11 +195,30 @@ public class WorldShutdownThread extends RegionShutdownThread {
                     region = regions.get(i);
                 saveRegionChunks(region, (i + 1) == regions.size());
             }
+
+            if (regions.isEmpty()) {
+                finishChunkSystemShutdown(this.level);
+            }
         } catch (final Throwable thrown) {
             LOGGER.error("Failed to save chunks in {}", getWorldName(), thrown);
             throw thrown;
         } finally {
             LOGGER.info("Saved chunks in {}", getWorldName());
+        }
+
+        for (final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> region : regions) {
+            try {
+                this.shuttingDown = region;
+                for (final net.minecraft.world.entity.Entity entity : this.level.getCurrentWorldData().getLocalEntitiesCopy()) {
+                    if (!(entity instanceof ServerPlayer) && !entity.isRemoved()) {
+                        ca.spottedleaf.moonrise.common.PlatformHooks.get().unloadEntity(entity);
+                    }
+                }
+            } catch (final Throwable thrown) {
+                LOGGER.error("Failed to unload entities in {}", getWorldName(), thrown);
+            } finally {
+                this.shuttingDown = null;
+            }
         }
 
         // now we save level data and force pearl data save
@@ -210,12 +228,15 @@ public class WorldShutdownThread extends RegionShutdownThread {
 
         LOGGER.info("Saved {} level data", getWorldName());
 
-        RegionizedServer.getInstance().worlds.remove(this.level);
-        MinecraftServer.getServer().removeLevel(this.level);
-        MinecraftServer.getServer().server.worlds.remove(this.level.getWorld().getName().toLowerCase(java.util.Locale.ROOT));
+        // run on the global tick so parallel unloads can't race on the world list
+        RegionizedServer.getInstance().addTask(() -> {
+            RegionizedServer.getInstance().worlds.remove(this.level);
+            MinecraftServer.getServer().removeLevel(this.level);
+            MinecraftServer.getServer().server.worlds.remove(this.level.getWorld().getName().toLowerCase(java.util.Locale.ROOT));
 
-        LOGGER.info("Completed {} unload", getWorldName());
+            LOGGER.info("Completed {} unload", getWorldName());
 
-        this.level.canvas$unloadTicket.getOrThrow().callback().accept(io.canvasmc.canvas.WorldUnloadResult.SUCCESS);
+            this.level.canvas$unloadTicket.getOrThrow().callback().accept(io.canvasmc.canvas.WorldUnloadResult.SUCCESS);
+        });
     }
 }

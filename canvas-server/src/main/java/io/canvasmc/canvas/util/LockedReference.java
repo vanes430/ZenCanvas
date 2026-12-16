@@ -8,7 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 public class LockedReference<E> {
     private final ReentrantLock writeLock = new ReentrantLock(true);
-    private E value;
+    private volatile E value;
 
     public LockedReference(final @Nullable E default_) {
         this.value = default_;

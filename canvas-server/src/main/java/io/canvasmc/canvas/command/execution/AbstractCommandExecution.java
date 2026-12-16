@@ -208,7 +208,7 @@ public class AbstractCommandExecution<R, E extends Entity> {
             throw INVALID_EXECUTION.create("on complete");
         }
         if (!this.commandAction.isSet()) {
-            throw INVALID_EXECUTION.create("on complete");
+            throw INVALID_EXECUTION.create("command action");
         }
         if (!this.targets.isSet()) {
             throw INVALID_EXECUTION.create("targets");

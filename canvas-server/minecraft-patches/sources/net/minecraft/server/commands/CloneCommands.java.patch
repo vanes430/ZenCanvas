@@ -17,6 +17,14 @@
                  ca.spottedleaf.concurrentutil.util.Priority.NORMAL, () -> {
  
                      // we need to collect the blocks in this area now and copy-paste
+@@ -300,6 +_,7 @@
+                         long minSubTick = info.getMin();
+                         long maxSubTick = info.getMax();
+ 
++                        final long fromRedstoneTime = fromDimension.getRedstoneGameTime();
+                         final net.minecraft.core.BlockPos.MutableBlockPos sourcePos = new net.minecraft.core.BlockPos.MutableBlockPos();
+ 
+                         for (int z = from.minZ(); z <= from.maxZ(); z++) {
 @@ -334,7 +_,10 @@
                          // we have finished our work in the source dimension, now we move to the destination
  
@@ -29,3 +37,24 @@
                              ca.spottedleaf.concurrentutil.util.Priority.NORMAL, () -> {
  
                                  // we need the reversed version of this for later usage
+@@ -406,14 +_,19 @@
+                                     }
+                                 }
+ 
++                                final long tickOffset = toDimension.getRedstoneGameTime() - fromRedstoneTime;
+                                 ticksToAdd.forEach(
+                                     tick -> toDimension.getBlockTicks().schedule(
+                                         new net.minecraft.world.ticks.ScheduledTick<>(
+-                                            tick.type(), tick.pos().offset(offset), tick.triggerTick(), tick.priority(), tick.subTickOrder() - minSubTick + maxSubTick + 1L
++                                            tick.type(), tick.pos().offset(offset), tick.triggerTick() + tickOffset, tick.priority(), tick.subTickOrder() - minSubTick + maxSubTick + 1L // Canvas - region threading - tick times are relative to the owning region
+                                         )
+                                     )
+                                 );
+ 
++                                if (count.intValue() == 0) {
++                                    source.sendFailure(net.minecraft.network.chat.ComponentUtils.fromMessage(ERROR_FAILED.create().getRawMessage()));
++                                    return;
++                                }
+                                 source.sendSuccess(() -> Component.translatable("commands.clone.success", count.get()), true);
+                             }
+                         );

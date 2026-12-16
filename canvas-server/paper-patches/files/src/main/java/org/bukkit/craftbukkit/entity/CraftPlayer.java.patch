@@ -1,6 +1,35 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -2118,6 +_,13 @@
+@@ -237,8 +_,8 @@
+     private boolean hasPlayedBefore = false;
+     private final ConversationTracker conversationTracker = new ConversationTracker();
+     private final Map<UUID, it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<WeakReference<Plugin>>> invertedVisibilityEntities = new java.util.concurrent.ConcurrentHashMap<>(); // Canvas - fix folia visibility api
+-    private final Set<UUID> unlistedEntities = new HashSet<>(); // Paper - Add Listing API for Player
+-    private static final WeakHashMap<Plugin, WeakReference<Plugin>> pluginWeakReferences = new WeakHashMap<>();
++    private final Set<UUID> unlistedEntities = java.util.concurrent.ConcurrentHashMap.newKeySet(); // Paper - Add Listing API for Player // Canvas - fix folia visibility api
++    private static final Map<Plugin, WeakReference<Plugin>> pluginWeakReferences = java.util.Collections.synchronizedMap(new WeakHashMap<>()); // Canvas - fix folia visibility api
+     private int hash = 0;
+     private double health = 20;
+     private boolean scaledHealth = false;
+@@ -1931,7 +_,7 @@
+         // Paper end
+         ChunkMap tracker = ((ServerLevel) this.getHandle().level()).getChunkSource().chunkMap;
+         ChunkMap.TrackedEntity entry = other.moonrise$getTrackedEntity(); // Folia - region threading
+-        if (entry != null) {
++        if (entry != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(other)) { // Canvas - fix folia visibility api
+             entry.removePlayer(this.getHandle());
+         }
+ 
+@@ -2028,7 +_,7 @@
+         }
+ 
+         ChunkMap.TrackedEntity entry = other.moonrise$getTrackedEntity(); // Folia - region threading
+-        if (entry != null && !entry.seenBy.contains(this.getHandle().connection)) {
++        if (entry != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(other) && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.getHandle()) && !entry.seenBy.contains(this.getHandle().connection)) { // Canvas - fix folia visibility api
+             entry.updatePlayer(this.getHandle());
+         }
+ 
+@@ -2111,6 +_,13 @@
          this.invertedVisibilityEntities.remove(entity.getUUID());
      }
  
@@ -14,7 +43,7 @@
      @Override
      public boolean canSee(Player player) {
          return this.canSee((org.bukkit.entity.Entity) player);
-@@ -2125,8 +_,14 @@
+@@ -2118,8 +_,14 @@
  
      @Override
      public boolean canSee(org.bukkit.entity.Entity entity) {
@@ -31,3 +60,16 @@
  
      public boolean canSeePlayer(UUID uuid) {
          org.bukkit.entity.Entity entity = this.getServer().getPlayer(uuid);
+@@ -2478,6 +_,12 @@
+     public void disconnect() {
+         this.conversationTracker.abandonAllConversations();
+         this.perm.clearPermissions();
++        // Canvas start - fix client world border leak
++        if (this.clientWorldBorder != null) {
++            this.clientWorldBorder.getHandle().removeListener(this.clientWorldBorderListener);
++            this.clientWorldBorder = null;
++        }
++        // Canvas end - fix client world border leak
+     }
+ 
+     @Override

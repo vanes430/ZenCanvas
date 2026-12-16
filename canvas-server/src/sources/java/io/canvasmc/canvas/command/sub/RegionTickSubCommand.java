@@ -113,7 +113,7 @@ public class RegionTickSubCommand implements SubCommand {
     @Override
     public LiteralArgumentBuilder<CommandSourceStack> construct(final LiteralArgumentBuilder<CommandSourceStack> base) {
         return base
-            .then(literal("rate").then(argument("rate", FloatArgumentType.floatArg(0.0F)).executes((context) -> {
+            .then(literal("rate").then(argument("rate", FloatArgumentType.floatArg(TickRegionScheduler.MIN_TR, TickRegionScheduler.MAX_TR)).executes((context) -> {
                 float newTickRate = context.getArgument("rate", Float.class);
                 TickRegionScheduler.setTickRate(newTickRate);
                 return Command.SINGLE_SUCCESS;
