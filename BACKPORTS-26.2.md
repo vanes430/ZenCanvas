@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (34)
+## Fixes (35)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -52,6 +52,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`b726918f`](https://github.com/CraftCanvasMC/Canvas/commit/b726918f) | `included` | `DONE` | Add old `pearls.dat` saved-data migration (#276) so legacy pearl files wrap under `data` without losing pearls |
 | [`ed2a35d0`](https://github.com/CraftCanvasMC/Canvas/commit/ed2a35d0) | `included` | `DONE (adapted)` | Schedule `WorldShutdownThread` uncaught exceptions to global tick and make `Entity` teleport origin/destination fields `volatile` |
 | [`d5553b6f`](https://github.com/CraftCanvasMC/Canvas/commit/d5553b6f) | `included` | `DONE (adapted)` | Allow global tick thread to own disconnecting `ServerPlayer` during `Scoreboard` operations via `tryThreadCheckScoreHolder` |
+| [`989ae18b`](https://github.com/CraftCanvasMC/Canvas/commit/989ae18b) | `included` | `DONE` | Fix `EntitySelector#addEntities` tripping region thread checks when selection AABB exceeds region bounds |
 
 ---
 
@@ -91,6 +92,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
 | [`052303e0`](https://github.com/CraftCanvasMC/Canvas/commit/052303e0) | `SKIP` | Comment-only cleanup; no code change. | Clean comment |
+| [`454bf18f`](https://github.com/CraftCanvasMC/Canvas/commit/454bf18f) | `ALREADY-PRESENT` | Already backported in `c089fbc5` (`-DCanvas.AggressiveChunkSystem` / `AGGRESSIVE_VARIANT` in `MoonriseCommon`). | Make aggressive chunk system configurable and disabled by default |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |
