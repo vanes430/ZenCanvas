@@ -1,5 +1,14 @@
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
+@@ -360,7 +_,7 @@
+     // CraftBukkit start
+     public boolean forceDrops;
+     public boolean persist = true;
+-    public boolean visibleByDefault = true;
++    public volatile boolean visibleByDefault = true; // Canvas - region threading - volatile
+     public boolean valid;
+     public boolean inWorld = false;
+     public boolean generation;
 @@ -400,8 +_,8 @@
          return this.dimensions.makeBoundingBox(x, y, z);
      }

@@ -1,5 +1,20 @@
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -270,6 +_,14 @@
+     // Canvas start - region threading
+     public final it.unimi.dsi.fastutil.objects.Object2ObjectMap<net.minecraft.world.waypoints.WaypointTransmitter, net.minecraft.world.waypoints.WaypointTransmitter.Connection>
+         canvas$activeWaypoints = new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<>();
++    public volatile double waypointReceiveRangeCached = Attributes.WAYPOINT_RECEIVE_RANGE.value().getDefaultValue();
++
++    protected void updateWaypointCache() {
++        super.updateWaypointCache();
++
++        waypointReceiveRangeCached = getAttributes().getValue(Attributes.WAYPOINT_RECEIVE_RANGE);
++    }
++
+     public boolean canvas$isDisplayingEndCredits = false;
+     private @Nullable Runnable canvas$exitEndCreditsCallback = null;
+ 
 @@ -463,6 +_,9 @@
      public boolean sentListPacket = false;
      public boolean suppressTrackerForLogin = false; // Paper - Fire PlayerJoinEvent when Player is actually ready
@@ -109,6 +124,24 @@
              this.createWitherRose(killer);
          }
  
+@@ -1632,14 +_,15 @@
+     }
+ 
+     public boolean isReceivingWaypoints() {
+-        return this.getAttributeValue(Attributes.WAYPOINT_RECEIVE_RANGE) > 0.0;
++        return waypointReceiveRangeCached > 0.0; // Canvas - region threading - use cached variant
+     }
+ 
+     @Override
+     protected void onAttributeUpdated(final Holder<Attribute> attribute) {
+         if (attribute.is(Attributes.WAYPOINT_RECEIVE_RANGE)) {
+             ServerWaypointManager waypointManager = this.level().getWaypointManager();
+-            if (this.getAttributes().getValue(attribute) > 0.0) {
++            updateWaypointCache(); // Canvas - region threading
++            if (waypointReceiveRangeCached > 0.0) { // Canvas - region threading - use cached variant
+                 waypointManager.addPlayer(this);
+             } else {
+                 waypointManager.removePlayer(this);
 @@ -1727,7 +_,7 @@
          }
          // Canvas end - region threading

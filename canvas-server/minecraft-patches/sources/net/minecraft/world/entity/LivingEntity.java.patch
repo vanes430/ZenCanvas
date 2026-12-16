@@ -9,6 +9,23 @@
      public Set<UUID> collidableExemptions = new java.util.HashSet<>();
      public boolean bukkitPickUpLoot;
      public org.bukkit.craftbukkit.entity.CraftLivingEntity getBukkitLivingEntity() { return (org.bukkit.craftbukkit.entity.CraftLivingEntity) super.getBukkitEntity(); } // Paper
+@@ -290,6 +_,16 @@
+     public net.kyori.adventure.util.TriState frictionState = net.kyori.adventure.util.TriState.NOT_SET; // Paper - Friction API
+     public int invulnerableDuration = LivingEntity.INVULNERABLE_DURATION; // Paper - configurable invulnerable duration
+     // CraftBukkit end
++    // Canvas start - region threading
++    public volatile double waypointTransmitRangeCached = Attributes.WAYPOINT_TRANSMIT_RANGE.value().getDefaultValue();
++
++    protected void updateWaypointCache() {
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot update waypoint cache async");
++
++        waypointTransmitRangeCached = attributes.getValue(Attributes.WAYPOINT_TRANSMIT_RANGE);
++    }
++
++    // Canvas end - region threading
+     // Folia start - region threading
+     @Override
+     public void updateTicks(long fromTickOffset, long fromRedstoneTimeOffset) {
 @@ -393,7 +_,7 @@
          if (this.level() instanceof ServerLevel level && onGround && this.fallDistance > 0.0) {
              this.onChangedBlock(level, pos);
@@ -140,6 +157,16 @@
      }
  
      private void updateGlowingStatus() {
+@@ -1366,7 +_,8 @@
+             this.refreshDimensions();
+         } else if (attribute.is(Attributes.WAYPOINT_TRANSMIT_RANGE) && this.level() instanceof ServerLevel serverLevel) {
+             ServerWaypointManager waypointManager = serverLevel.getWaypointManager();
+-            if (this.attributes.getValue(attribute) > 0.0) {
++            updateWaypointCache(); // Canvas - region threading
++            if (waypointTransmitRangeCached > 0.0) { // Canvas - region threading - use cached variant
+                 waypointManager.trackWaypoint(this);
+             } else {
+                 waypointManager.untrackWaypoint(this);
 @@ -1593,7 +_,16 @@
          }
  
@@ -319,3 +346,12 @@
          return entity;
      }
  
+@@ -4871,7 +_,7 @@
+ 
+     @Override
+     public boolean isTransmittingWaypoint() {
+-        return this.getAttributeValue(Attributes.WAYPOINT_TRANSMIT_RANGE) > 0.0;
++        return waypointTransmitRangeCached > 0.0; // Canvas - region threading - use cache variant
+     }
+ 
+     @Override

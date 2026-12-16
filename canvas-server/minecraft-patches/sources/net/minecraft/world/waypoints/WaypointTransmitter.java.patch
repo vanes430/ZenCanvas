@@ -1,0 +1,29 @@
+--- a/net/minecraft/world/waypoints/WaypointTransmitter.java
++++ b/net/minecraft/world/waypoints/WaypointTransmitter.java
+@@ -21,7 +_,7 @@
+ 
+     static boolean doesSourceIgnoreReceiver(final LivingEntity source, final ServerPlayer receiver) {
+         // Canvas start - region threading
+-        if (!receiver.getBukkitEntity().canSeeChunkMapUpdatePlayer(source.getBukkitEntity())) return true; // Paper - ignore if entity is hidden from player
++        if (!receiver.getBukkitEntity().canSeeNMS(source)) return true; // Paper - ignore if entity is hidden from player
+         if (receiver.isSpectator()) {
+             return false;
+         }
+@@ -32,13 +_,15 @@
+             double horizontalDistSq = dx * dx + dz * dz;
+ 
+             if (horizontalDistSq < 4.0) {
++                // close enough together that they are in the same region
+                 if (source.hasIndirectPassenger(receiver)) {
+                     return true;
+                 }
+             }
+ 
+-            double transmitRange = source.getAttributeValue(Attributes.WAYPOINT_TRANSMIT_RANGE);
+-            double receiveRange = receiver.getAttributeValue(Attributes.WAYPOINT_RECEIVE_RANGE);
++            // use cached variants, volatile
++            double transmitRange = source.waypointTransmitRangeCached;
++            double receiveRange = receiver.waypointReceiveRangeCached;
+             double minRange = Math.min(transmitRange, receiveRange);
+ 
+             return source.distanceTo(receiver) >= minRange;

@@ -1,7 +1,7 @@
 package io.canvasmc.canvas.world.waypoints;
 
-import ca.spottedleaf.concurrentutil.collection.MultiThreadedQueue;
 import ca.spottedleaf.moonrise.common.util.TickThread;
+import com.google.common.collect.Sets;
 import io.canvasmc.canvas.GlobalConfiguration;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import java.util.HashSet;
@@ -45,8 +45,8 @@ public class RegionThreadingWaypointManager extends ServerWaypointManager {
      */
     private final double scale;
 
-    private final MultiThreadedQueue<WaypointTransmitter> waypoints = new MultiThreadedQueue<>();
-    private final MultiThreadedQueue<ServerPlayer> players = new MultiThreadedQueue<>();
+    private final Set<WaypointTransmitter> waypoints = Sets.newConcurrentHashSet();
+    private final Set<ServerPlayer> players = Sets.newConcurrentHashSet();
     private final ServerLevel level;
 
     private boolean shouldScheduleBasedOnDistance(@NonNull LivingEntity origin, ServerPlayer target) {
