@@ -73,7 +73,7 @@
 | [`82c2c551`](https://github.com/CraftCanvasMC/Canvas/commit/82c2c551) | `included` | `DONE` | Fix `KickCommand` false owner error on `count == 0` and `KillCommand` cross-dimension `victim.kill((ServerLevel) victim.level())` (`AbstractCommandExecution` already fixed; `ExecuteCommand` N/A) |
 | [`b9375295`](https://github.com/CraftCanvasMC/Canvas/commit/b9375295) | `included` | `DONE` | Make `TickRegions#started` `volatile` |
 | [`a106962b`](https://github.com/CraftCanvasMC/Canvas/commit/a106962b) | `included` | `DONE` | Bound `TickRegionScheduler#setTickRate` to Vanilla `[0.01F, 10000.0F]` and use `thrownEnderpearl.level()` in `RegionShutdownThread` pearl saving |
-| [`7f706c0a`](https://github.com/CraftCanvasMC/Canvas/commit/7f706c0a) | `TBD` | `TODO` | Adjust cloned scheduled tick `triggerTick` by `toDimension.getRedstoneGameTime() - fromRedstoneTime` and report failure when `count == 0` in `CloneCommands` |
+| [`7f706c0a`](https://github.com/CraftCanvasMC/Canvas/commit/7f706c0a) | `included` | `DONE` | Adjust cloned scheduled tick `triggerTick` by `toDimension.getRedstoneGameTime() - fromRedstoneTime` and report failure when `count == 0` in `CloneCommands` |
 | [`6c44b2db`](https://github.com/CraftCanvasMC/Canvas/commit/6c44b2db) | `TBD` | `TODO` | Guard `AxolotlAi` fluid state lookup with `TickThread.isTickThreadFor(level, pos)` |
 | [`2621fedb`](https://github.com/CraftCanvasMC/Canvas/commit/2621fedb) | `TBD` | `TODO` | Call `setExitPosition(...)` instead of assigning `exitPortal` directly in `TheEndGatewayBlockEntity` so the chunk is marked dirty |
 | [`4f19441f`](https://github.com/CraftCanvasMC/Canvas/commit/4f19441f) | `TBD` | `TODO` | Use `DecimalFormats` (root locale) for TPS/MSPT/util numbers in `CommandServerHealth` |
