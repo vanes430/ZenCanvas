@@ -1,0 +1,134 @@
+--- a/net/minecraft/server/commands/TimeCommand.java
++++ b/net/minecraft/server/commands/TimeCommand.java
+@@ -115,12 +_,7 @@
+             );
+     }
+ 
+-    // Folia start - region threading
+-    private static void sendMessage(CommandSourceStack src, CommandSyntaxException ex) {
+-        src.sendFailure((Component)ex.getRawMessage());
+-    }
+-    // Folia end - region threading
+-
++    // Canvas - region threading
+     private static CompletableFuture<Suggestions> suggestTimeMarkers(
+         final CommandSourceStack source, final SuggestionsBuilder builder, final Holder<WorldClock> clock
+     ) {
+@@ -148,11 +_,10 @@
+ 
+     private static int queryTime(final CommandSourceStack source, final Holder<WorldClock> clock) {
+         ServerClockManager clockManager = source.getLevel().clockManager(); // Paper - per-world time
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> { // Folia - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         long totalTicks = clockManager.getTotalTicks(clock);
+         source.sendSuccess(() -> Component.translatable("commands.time.query.absolute", clock.getRegisteredName(), totalTicks), false);
+-        }); // Folia - region threading
+-        return 0; // Folia - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int queryTimelineTicks(final CommandSourceStack source, final Holder<WorldClock> clock, final Holder<Timeline> timeline) throws CommandSyntaxException {
+@@ -161,11 +_,10 @@
+         }
+ 
+         ServerClockManager clockManager = source.getLevel().clockManager(); // Paper - per-world time
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> { // Folia - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         long currentTicks = timeline.value().getCurrentTicks(clockManager);
+         source.sendSuccess(() -> Component.translatable("commands.time.query.timeline", timeline.getRegisteredName(), currentTicks), false);
+-        }); // Folia - region threading
+-        return 0; // Folia - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int queryTimelineRepetitions(final CommandSourceStack source, final Holder<WorldClock> clock, final Holder<Timeline> timeline) throws CommandSyntaxException {
+@@ -174,17 +_,16 @@
+         }
+ 
+         ServerClockManager clockManager = source.getLevel().clockManager(); // Paper - per-world time
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> { // Folia - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         long repetitions = timeline.value().getPeriodCount(clockManager);
+         source.sendSuccess(() -> Component.translatable("commands.time.query.timeline.repetitions", timeline.getRegisteredName(), repetitions), false);
+-        }); // Folia - region threading
+-        return 0; // Folia - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     // Paper start - per-world time
+     private static int setTotalTicks(final CommandSourceStack source, final Holder<WorldClock> clock, final int totalTicks) {
+         ServerClockManager clockManager = source.getLevel().clockManager();
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> { // Folia - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         long currentTotalTicks = clockManager.getTotalTicks(clock);
+         org.bukkit.event.world.ClockTimeSkipEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.createTimeSkipEvent(source, totalTicks - currentTotalTicks);
+         final long newTotalTicks;
+@@ -195,28 +_,23 @@
+             newTotalTicks = totalTicks; // just pass it through
+         }
+         source.sendSuccess(() -> Component.translatable("commands.time.set.absolute", clock.getRegisteredName(), newTotalTicks), true);
+-        }); // Folia - region threading
+-        return 0; // Folia - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int addTime(final CommandSourceStack source, final Holder<WorldClock> clock, final int time) {
+         ServerClockManager clockManager = source.getLevel().clockManager();
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> { // Folia - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         org.bukkit.event.world.ClockTimeSkipEvent event = org.bukkit.craftbukkit.event.CraftEventFactory.createTimeSkipEvent(source, time);
+         if (event.callEvent()) {
+             clockManager.addTicks(clock, event.getSkipAmount());
+         }
+         long totalTicks = clockManager.getTotalTicks(clock);
+         source.sendSuccess(() -> Component.translatable("commands.time.set.absolute", clock.getRegisteredName(), totalTicks), true);
+-        }); // Folia - region threading
+-        return 0; // Folia - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setTimeToTimeMarker(final CommandSourceStack source, final Holder<WorldClock> clock, final ResourceKey<ClockTimeMarker> timeMarkerId) throws CommandSyntaxException {
+-        // Folia start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> {
+-            try {
+-                // Folia end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         // Paper start - per-world time
+         ServerClockManager clockManager = source.getLevel().clockManager();
+         java.util.OptionalLong targetTime = clockManager.getTotalTicksToTimeMarker(clock, timeMarkerId);
+@@ -233,30 +_,21 @@
+         }
+         // Paper end - per-world time
+         source.sendSuccess(() -> Component.translatable("commands.time.set.time_marker", clock.getRegisteredName(), timeMarkerId.identifier().toString()), true);
+-        return; // Folia - region threading
+-        // Folia start - region threading
+-            } catch (CommandSyntaxException ex) {
+-                sendMessage(source, ex);
+-            }
+-        });
+-        return 0;
+-        // Folia end - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setPaused(final CommandSourceStack source, final Holder<WorldClock> clock, final boolean paused) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> { // Folia - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         source.getLevel().clockManager().setPaused(clock, paused); // Paper - per-world time
+         source.sendSuccess(() -> Component.translatable(paused ? "commands.time.pause" : "commands.time.resume", clock.getRegisteredName()), true);
+-        }); // Folia - region threading
+-        return 1;
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setRate(final CommandSourceStack source, final Holder<WorldClock> clock, final float rate) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(() -> { // Folia - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         source.getLevel().clockManager().setRate(clock, rate); // Paper - per-world time
+         source.sendSuccess(() -> Component.translatable("commands.time.rate", clock.getRegisteredName(), rate), true);
+-        }); // Folia - region threading
+-        return 1;
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int wrapTime(final long ticks) {

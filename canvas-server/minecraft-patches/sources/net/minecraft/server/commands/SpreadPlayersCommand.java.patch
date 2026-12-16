@@ -1,0 +1,34 @@
+--- a/net/minecraft/server/commands/SpreadPlayersCommand.java
++++ b/net/minecraft/server/commands/SpreadPlayersCommand.java
+@@ -182,18 +_,20 @@
+                 source.sendFailure(Component.literal(ex.getMessage()));
+             } catch (Throwable t) {
+                 net.minecraft.server.MinecraftServer.LOGGER.error("An error occurred while spreading players asynchronously", t);
++                source.sendFailure(Component.literal("An error occurred while trying to spread players. Check console"));
++            } finally {
++                double distance = canvas$teleportEntities(entities, level, positions, maxHeight, respectTeams);
++                source.sendSuccess(
++                    () -> Component.translatable(
++                        "commands.spreadplayers.success." + (respectTeams ? "teams" : "entities"),
++                        positions.length,
++                        center.x,
++                        center.y,
++                        String.format(Locale.ROOT, "%.2f", distance)
++                    ),
++                    true
++                );
+             }
+-        double distance = setPlayerPositions(entities, level, positions, maxHeight, respectTeams);
+-        source.sendSuccess(
+-            () -> Component.translatable(
+-                "commands.spreadplayers.success." + (respectTeams ? "teams" : "entities"),
+-                positions.length,
+-                center.x,
+-                center.y,
+-                String.format(Locale.ROOT, "%.2f", distance)
+-            ),
+-            true
+-        );
+         });
+         return entities.size(); // original is 'positions.length'
+         // Canvas end - region threading

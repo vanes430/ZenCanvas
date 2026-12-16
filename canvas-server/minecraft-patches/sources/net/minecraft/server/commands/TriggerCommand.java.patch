@@ -1,0 +1,91 @@
+--- a/net/minecraft/server/commands/TriggerCommand.java
++++ b/net/minecraft/server/commands/TriggerCommand.java
+@@ -90,52 +_,52 @@
+ 
+     private static int addValue(final CommandSourceStack source, final ServerPlayer player, final Objective objective, final int amount) throws CommandSyntaxException {
+         // Canvas start - region threading
+-        player.getBukkitEntity().taskScheduler.scheduleOrExecute((entityPlayer) -> {
+-            try {
+-        ScoreAccess score = getScore(source.getServer().getScoreboard(), entityPlayer, objective);
+-        // Canvas end - region threading
+-        int newValue = score.add(amount);
+-        source.sendSuccess(() -> Component.translatable("commands.trigger.add.success", objective.getFormattedDisplayName(), amount), true);
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        return 0;
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.<ServerPlayer>_void()
++            .with(player)
++            .executes((ServerPlayer entityPlayer) -> {
++                ScoreAccess score = getScore(source.getServer().getScoreboard(), entityPlayer, objective);
++                score.add(amount);
++                source.sendSuccess(() -> Component.translatable("commands.trigger.add.success", objective.getFormattedDisplayName(), amount), true);
++                return (_) -> null;
++            })
++            // no point in a completion statement, it's simple af we don't need it
++            .noCompletion()
++            .start(source);
++        return 1;
+         // Canvas end - region threading
+     }
+ 
+     private static int setValue(final CommandSourceStack source, final ServerPlayer player, final Objective objective, final int amount) throws CommandSyntaxException {
+         // Canvas start - region threading
+-        player.getBukkitEntity().taskScheduler.scheduleOrExecute((entityPlayer) -> {
+-            try {
+-        ScoreAccess score = getScore(source.getServer().getScoreboard(), entityPlayer, objective);
+-        // Canvas end - region threading
+-        score.set(amount);
+-        source.sendSuccess(() -> Component.translatable("commands.trigger.set.success", objective.getFormattedDisplayName(), amount), true);
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        return 0;
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.<ServerPlayer>_void()
++            .with(player)
++            .executes((ServerPlayer entityPlayer) -> {
++                ScoreAccess score = getScore(source.getServer().getScoreboard(), entityPlayer, objective);
++                score.set(amount);
++                source.sendSuccess(() -> Component.translatable("commands.trigger.set.success", objective.getFormattedDisplayName(), amount), true);
++                return (_) -> null;
++            })
++            // no point in a completion statement, it's simple af we don't need it
++            .noCompletion()
++            .start(source);
++        return 1;
+         // Canvas end - region threading
+     }
+ 
+     private static int simpleTrigger(final CommandSourceStack source, final ServerPlayer player, final Objective objective) throws CommandSyntaxException {
+         // Canvas start - region threading
+-        player.getBukkitEntity().taskScheduler.scheduleOrExecute((entityPlayer) -> {
+-            try {
+-        ScoreAccess score = getScore(source.getServer().getScoreboard(), entityPlayer, objective);
+-        // Canvas end - region threading
+-        int newValue = score.add(1);
+-        source.sendSuccess(() -> Component.translatable("commands.trigger.simple.success", objective.getFormattedDisplayName()), true);
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        return 0;
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.<ServerPlayer>_void()
++            .with(player)
++            .executes((ServerPlayer entityPlayer) -> {
++                ScoreAccess score = getScore(source.getServer().getScoreboard(), entityPlayer, objective);
++                score.add(1);
++                source.sendSuccess(() -> Component.translatable("commands.trigger.simple.success", objective.getFormattedDisplayName()), true);
++                return (_) -> null;
++            })
++            // no point in a completion statement, it's simple af we don't need it
++            .noCompletion()
++            .start(source);
++        return 1;
+         // Canvas end - region threading
+     }
+ 

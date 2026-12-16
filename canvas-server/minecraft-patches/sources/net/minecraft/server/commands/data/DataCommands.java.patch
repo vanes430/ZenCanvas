@@ -1,0 +1,11 @@
+--- a/net/minecraft/server/commands/data/DataCommands.java
++++ b/net/minecraft/server/commands/data/DataCommands.java
+@@ -171,7 +_,7 @@
+ 
+     // TODO - bring back global storage data accessor?
+ 
+-    private static void handleAction(final io.canvasmc.canvas.util.CommandFunction<net.minecraft.server.commands.data.DataAccessor> iAction, final DataAccessor accessor, final CommandSourceStack sourceStack) throws CommandSyntaxException {
++    private static void handleAction(final io.canvasmc.canvas.util.command.CommandFunction<net.minecraft.server.commands.data.DataAccessor> iAction, final DataAccessor accessor, final CommandSourceStack sourceStack) throws CommandSyntaxException {
+         if (io.papermc.paper.threadedregions.RegionizedServer.isGlobalTickThread()) {
+             // just schedule to the instance in question
+             accessor.scheduleOrExecute((da) -> {

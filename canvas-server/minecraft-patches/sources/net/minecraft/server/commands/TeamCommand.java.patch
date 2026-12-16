@@ -1,0 +1,357 @@
+--- a/net/minecraft/server/commands/TeamCommand.java
++++ b/net/minecraft/server/commands/TeamCommand.java
+@@ -265,22 +_,36 @@
+         return members.iterator().next().getFeedbackDisplayName();
+     }
+ 
+-    private static int leaveTeam(final CommandSourceStack source, final Collection<ScoreHolder> members) {
++    private static int leaveTeam(final CommandSourceStack source, final Collection<ScoreHolder> members) throws CommandSyntaxException { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+ 
++    // Canvas start - region threading
++        final java.util.List<net.minecraft.world.entity.Entity> entities = new java.util.ArrayList<>();
++        final java.util.List<ScoreHolder> returnForFeedback = new java.util.concurrent.CopyOnWriteArrayList<>();
+         for (ScoreHolder member : members) {
+-            // Canvas start - region threading
+             if (member instanceof net.minecraft.world.entity.Entity entity) {
+-                entity.getBukkitEntity().taskScheduler.scheduleOrExecute((serverEntity) ->
+-                    scoreboard.removePlayerFromTeam(serverEntity.getScoreboardName())
+-                );
+-            }
+-            else {
+-                scoreboard.removePlayerFromTeam(member.getScoreboardName());
+-            }
+-            // Canvas end - region threading
++                entities.add(entity);
++            }
++            else if (scoreboard.removePlayerFromTeam(member.getScoreboardName())) {
++                returnForFeedback.add(member);
++            }
+         }
+ 
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._void()
++            .with(entities)
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                if (scoreboard.removePlayerFromTeam(entity.getScoreboardName())) {
++                    returnForFeedback.add(entity);
++                }
++                return (_) -> null;
++            })
++            .onComplete((_,_, css) -> leaveCallback(css, returnForFeedback))
++            .start(source);
++        return 1;
++    }
++
++    private static int leaveCallback(final CommandSourceStack source, final Collection<ScoreHolder> members) {
++    // Canvas end - region threading
+         if (members.size() == 1) {
+             source.sendSuccess(() -> Component.translatable("commands.team.leave.success.single", getFirstMemberName(members)), true);
+         } else {
+@@ -290,23 +_,36 @@
+         return members.size();
+     }
+ 
+-    private static int joinTeam(final CommandSourceStack source, final PlayerTeam team, final Collection<ScoreHolder> members) {
++    private static int joinTeam(final CommandSourceStack source, final PlayerTeam team, final Collection<ScoreHolder> members) throws CommandSyntaxException { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+ 
++    // Canvas start - region threading
++        final java.util.List<net.minecraft.world.entity.Entity> entities = new java.util.ArrayList<>();
++        final java.util.List<ScoreHolder> returnForFeedback = new java.util.concurrent.CopyOnWriteArrayList<>();
+         for (ScoreHolder member : members) {
+-            // Canvas start - region threading
+             if (member instanceof net.minecraft.world.entity.Entity entity) {
+-                entity.getBukkitEntity().taskScheduler.scheduleOrExecute((serverEntity) ->
+-                    scoreboard.addPlayerToTeam(serverEntity.getScoreboardName(), team)
+-                );
+-                continue;
+-            }
+-            else {
+-                scoreboard.addPlayerToTeam(member.getScoreboardName(), team);
+-            }
+-            // Canvas end - region threading
++                entities.add(entity);
++            }
++            else if (scoreboard.addPlayerToTeam(member.getScoreboardName(), team)) {
++                returnForFeedback.add(member);
++            }
+         }
+ 
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._void()
++            .with(entities)
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                if (scoreboard.addPlayerToTeam(entity.getScoreboardName(), team)) {
++                    returnForFeedback.add(entity);
++                }
++                return (_) -> null;
++            })
++            .onComplete((_,_, css) -> joinCallback(css, returnForFeedback, team))
++            .start(source);
++        return 1;
++    }
++
++    private static int joinCallback(final CommandSourceStack source, final Collection<ScoreHolder> members, final PlayerTeam team) {
++    // Canvas end - region threading
+         if (members.size() == 1) {
+             source.sendSuccess(
+                 () -> Component.translatable("commands.team.join.success.single", getFirstMemberName(members), team.getFormattedDisplayName()), true
+@@ -319,10 +_,7 @@
+     }
+ 
+     private static int setNametagVisibility(final CommandSourceStack source, final PlayerTeam team, final Team.Visibility visibility) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (team.getNameTagVisibility() == visibility) {
+             throw ERROR_TEAM_NAMETAG_VISIBLITY_UNCHANGED.create();
+         }
+@@ -331,20 +_,11 @@
+         source.sendSuccess(
+             () -> Component.translatable("commands.team.option.nametagVisibility.success", team.getFormattedDisplayName(), visibility.getDisplayName()), true
+         );
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        // Canvas end - region threading
+-        return 0;
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setDeathMessageVisibility(final CommandSourceStack source, final PlayerTeam team, final Team.Visibility visibility) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (team.getDeathMessageVisibility() == visibility) {
+             throw ERROR_TEAM_DEATH_MESSAGE_VISIBLITY_UNCHANGED.create();
+         }
+@@ -354,20 +_,11 @@
+             () -> Component.translatable("commands.team.option.deathMessageVisibility.success", team.getFormattedDisplayName(), visibility.getDisplayName()),
+             true
+         );
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        // Canvas end - region threading
+-        return 0;
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setCollision(final CommandSourceStack source, final PlayerTeam team, final Team.CollisionRule collision) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (team.getCollisionRule() == collision) {
+             throw ERROR_TEAM_COLLISION_UNCHANGED.create();
+         }
+@@ -376,20 +_,11 @@
+         source.sendSuccess(
+             () -> Component.translatable("commands.team.option.collisionRule.success", team.getFormattedDisplayName(), collision.getDisplayName()), true
+         );
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        // Canvas end - region threading
+-        return 0;
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setFriendlySight(final CommandSourceStack source, final PlayerTeam team, final boolean allowed) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (team.canSeeFriendlyInvisibles() == allowed) {
+             if (allowed) {
+                 throw ERROR_TEAM_ALREADY_FRIENDLYINVISIBLES_ENABLED.create();
+@@ -404,20 +_,11 @@
+             );
+             return; // Canvas - region threading
+         }
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        return 0;
+-        // Canvas end - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setFriendlyFire(final CommandSourceStack source, final PlayerTeam team, final boolean allowed) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (team.isAllowFriendlyFire() == allowed) {
+             if (allowed) {
+                 throw ERROR_TEAM_ALREADY_FRIENDLYFIRE_ENABLED.create();
+@@ -431,53 +_,29 @@
+             );
+             return; // Canvas - region threading
+         }
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        return 0;
+-        // Canvas end - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setDisplayName(final CommandSourceStack source, final PlayerTeam team, final Component displayName) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (team.getDisplayName().equals(displayName)) {
+             throw ERROR_TEAM_ALREADY_NAME.create();
+         }
+ 
+         team.setDisplayName(displayName);
+         source.sendSuccess(() -> Component.translatable("commands.team.option.name.success", team.getFormattedDisplayName()), true);
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        // Canvas end - region threading
+-        return 0;
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setColor(final CommandSourceStack source, final PlayerTeam team, final ChatFormatting color) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (team.getColor() == color) {
+             throw ERROR_TEAM_ALREADY_COLOR.create();
+         }
+ 
+         team.setColor(color);
+         source.sendSuccess(() -> Component.translatable("commands.team.option.color.success", team.getFormattedDisplayName(), color.getName()), true);
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        // Canvas end - region threading
+-        return 0;
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int emptyTeam(final CommandSourceStack source, final PlayerTeam team) throws CommandSyntaxException {
+@@ -496,14 +_,11 @@
+     }
+ 
+     private static int deleteTeam(final CommandSourceStack source, final PlayerTeam team) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+         scoreboard.removePlayerTeam(team);
+         source.sendSuccess(() -> Component.translatable("commands.team.remove.success", team.getFormattedDisplayName()), true);
+-        // Canvas start - region threading
+-        });
+-        return 0;
+-        // Canvas end - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int createTeam(final CommandSourceStack source, final String name) throws CommandSyntaxException {
+@@ -511,10 +_,7 @@
+     }
+ 
+     private static int createTeam(final CommandSourceStack source, final String name, final Component displayName) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+         if (scoreboard.getPlayerTeam(name) != null) {
+             throw ERROR_TEAM_ALREADY_EXISTS.create();
+@@ -524,17 +_,11 @@
+         team.setDisplayName(displayName);
+         source.sendSuccess(() -> Component.translatable("commands.team.add.success", team.getFormattedDisplayName()), true);
+         return; // Canvas - region threading
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        return 0;
+-        // Canvas end - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int listMembers(final CommandSourceStack source, final PlayerTeam team) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         Collection<String> members = team.getPlayers();
+         if (members.isEmpty()) {
+             source.sendSuccess(() -> Component.translatable("commands.team.list.members.empty", team.getFormattedDisplayName()), false);
+@@ -546,14 +_,11 @@
+                 false
+             );
+         }
+-        // Canvas start - region threading
+-        });
+-        return 0;
+-        // Canvas end - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int listTeams(final CommandSourceStack source) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         Collection<PlayerTeam> teams = source.getServer().getScoreboard().getPlayerTeams();
+         if (teams.isEmpty()) {
+             source.sendSuccess(() -> Component.translatable("commands.team.list.teams.empty"), false);
+@@ -565,25 +_,20 @@
+                 false
+             );
+         }
+-        // Canvas start - region threading
+-        });
+-        return 0;
+-        // Canvas end - region threading
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setPrefix(final CommandSourceStack source, final PlayerTeam team, final Component prefix) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         team.setPlayerPrefix(prefix);
+         source.sendSuccess(() -> Component.translatable("commands.team.option.prefix.success", prefix), false);
+-        }); // Canvas - region threading
+-        return 1;
++        }, source); // Canvas - region threading
+     }
+ 
+     private static int setSuffix(final CommandSourceStack source, final PlayerTeam team, final Component suffix) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         team.setPlayerSuffix(suffix);
+         source.sendSuccess(() -> Component.translatable("commands.team.option.suffix.success", suffix), false);
+-        }); // Canvas - region threading
+-        return 1;
++        }, source); // Canvas - region threading
+     }
+ }
