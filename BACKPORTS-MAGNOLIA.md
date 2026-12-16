@@ -1,0 +1,240 @@
+# MagnoliaLLC/Canvas (`upstream/ver/26.3..magnolia/main`) Read-Only Audit for ZenCanvas 26.1.2
+
+> **Scope**: `git log --reverse --oneline upstream/ver/26.3..magnolia/main` contains **291 total commits**:
+> - **67 upstream Canvas `dev/26.4` base port commits** (`bcb266b4..b8fb1e95`, authors Dueris & Toffikk) — MC 26.4-rc-1 port, Paper upstream bumps, AT fixups, and 4 small upstream Canvas commits (`6022b64a`, `31f55e0b`, `43e2e9a5`, `b8fb1e95`).
+> - **224 custom MagnoliaLLC commits** (`5d727285..24839617`, M#001–M#224, authored by RootBeer + `1ccdff76` Extended View Distance).
+>
+> Every single commit below was classified by inspecting its actual `git show <hash> --stat` and `git show <hash>` diff, cross-checked against ZenCanvas 26.1.2 (`origin/master`).
+
+## All 224 Custom MagnoliaLLC Commits (M#001–M#224)
+
+| # | Hash | Category | Summary & Diff-Verified Reason |
+|---|---|---|---|
+| M#001 | `5d727285` | SKIP / ALREADY-PRESENT | Paper 26.4 upstream ref bump & patch context refresh only |
+| M#002 | `6e687814` | SKIP / ALREADY-PRESENT | Paper 26.4 `paperRef` bump in `gradle.properties` only |
+| M#003 | `9810b570` | FIX | World unload hangs on plugin teleports & loses players in transit (`0004-Region-Threading.patch`); sends in-transit players back on region stop |
+| M#004 | `e55e13ea` | PERFORMANCE | Replaces `LongOpenHashSet` with flat bitset/bounds array in `PoiAccess` BFS & `PoiManager` |
+| M#005 | `10b9fad7` | PERFORMANCE | Short-circuits `PoiCompetitorScan` job-site POI lookup if no nearby villager claims it |
+| M#006 | `7f9a6aa7` | PERFORMANCE | Counts mobs for `NaturalSpawner` from region loaded entities instead of scanning chunk slices |
+| M#007 | `5237f8aa` | PERFORMANCE | Configures `FlushConsolidationHandler` with `consolidateWhenNoReadInProgress=true` in `ServerConnectionListener` |
+| M#008 | `4696cd4d` | PERFORMANCE | Replaces `Object2IntOpenHashMap<MobCategory>` with `int[]` indexed by ordinal in `LocalMobCapCalculator` |
+| M#009 | `8e00beb5` | PERFORMANCE | Iterates `EquipmentSlot.VALUES` directly in `EnchantmentHelper#tickEffects`, skipping empty/no-tick items |
+| M#010 | `59b0fd4d` | PERFORMANCE | Checks `this.effects.has(...)` before building `LootContext` in `Enchantment` effect methods |
+| M#011 | `d26ec87b` | PERFORMANCE | Replaces allocating `BlockPos.betweenClosed` in `BlockGetter#forEachBlockIntersectedBetween` with `MutableBlockPos` |
+| M#012 | `8b413e09` | PERFORMANCE | Pre-sizes `Sensing` `seen`/`unseen` `IntOpenHashSet(2)` to reduce per-mob memory |
+| M#013 | `9fe09bc4` | PERFORMANCE | Removes redundant `data.copy()` in `ClientboundLightUpdatePacketData` |
+| M#014 | `3d6e7d5c` | PERFORMANCE | Computes `WaypointTransmitter` azimuth directly with scalar math instead of `Vec3` allocations |
+| M#015 | `0edcc51e` | PERFORMANCE | Caches anti-xray codecs & reads chunk section palettes without codec overhead in `SerializableChunkData` |
+| M#016 | `cc0cf01c` | PERFORMANCE | Reuses `level.palettedContainerFactory()` instead of recreating in `LevelChunk` constructor |
+| M#017 | `1c458a54` | PERFORMANCE | Fast-paths `AdventureComponent#equals` by comparing `.adventure` before `deepConverted()` |
+| M#018 | `faba7a60` | PERFORMANCE | Replaces `computeIfAbsent` lambda allocation per fluid hole check in `FlowingFluid` |
+| M#019 | `f77eb02a` | PERFORMANCE | Caches `suckInAction` `BooleanSupplier` lambda on `HopperBlockEntity` |
+| M#020 | `3c7344b6` | PERFORMANCE | Skips `NaturalSpawner` entity counting in `ServerChunkCache` when mob spawning is disabled or no local players |
+| M#021 | `411a4e96` | PERFORMANCE | Avoids blocking region threads on Netty futures when switching protocols / closing `Connection` |
+| M#022 | `a86f377d` | FIX | Adds `canvas$ticksAwaitingClient` timeout in `ServerConfigurationPacketListenerImpl` to disconnect stalled clients |
+| M#023 | `4200d42e` | PERFORMANCE | Caches per-`ServerLevel` predicate of entity types with biome spawn costs to skip `NaturalSpawner` lookups |
+| M#024 | `c8e2ce0b` | PERFORMANCE | Fast-paths `CraftItemStack#hasItemMeta()` without constructing/comparing full `ItemMeta` |
+| M#025 | `d3ae07c6` | PERFORMANCE | Guards `unpackLootTable(null)` with `this.lootTable != null` in `RandomizableContainerBlockEntity#getItem` |
+| M#026 | `1f73905c` | FEATURE / CUSTOM | Skips `TicketType.PORTAL` chunk loading for non-player entities without player passengers (changes vanilla chunkloader behavior) |
+| M#027 | `f076e559` | FIX | Preserves fallback component in `AdventureCodecs` `OBJECT_CONTENTS_MAP_CODEC` |
+| M#028 | `a383196c` | FIX | Fixes vehicles retaining stale passengers after cross-region/dismount transitions (`Entity` & `0004-Region-Threading.patch`) |
+| M#029 | `f08f41b6` | FIX | Lazily creates console `CommandSourceStack` if `input.source.getLevel() == null` in `DedicatedServer` |
+| M#030 | `f29773ff` | PERFORMANCE | Bitmask-indexes `PoiType` per `PoiChunk`/`PoiSection` (`PoiTypeMasks`) to skip non-matching POI sections |
+| M#031 | `4a3c4fe6` | PERFORMANCE | Replaces class-map lookups in `ChunkEntitySlices`/`EntityLookup` with `EntityClassIndex` array indexing |
+| M#032 | `276e7d94` | PERFORMANCE | Skips mob cap counting on ticks where `NaturalSpawner.canvas$anySpawnDue(...)` is false |
+| M#033 | `dfaf1b37` | PERFORMANCE | Tracks per-chunk `short[]` ticking block counts to skip empty sections during random ticks |
+| M#034 | `83bf395b` | SKIP / ALREADY-PRESENT | Caches `canvas$worldState` on `BlockEntity`; later reverted by M#174 (`f725c14c`) |
+| M#035 | `776913b3` | PERFORMANCE | Adds `CraftPlayer#canvas$canSeeChunkMapUpdate` reading `entity.visibleByDefault` directly in `ChunkMap` |
+| M#036 | `5c202d0b` | PERFORMANCE | Caches `NearbyPlayers.TrackedChunk` on tracked entities in `ChunkMap` with removal flag |
+| M#037 | `fb3537a2` | PERFORMANCE | Caches `canvas$fullChunk` on `NewChunkHolder` / `LevelChunk` to avoid repeated full-status lookups |
+| M#038 | `fb49096b` | PERFORMANCE | Precomputes `canvas$mobJumpHeight` once in `WalkNodeEvaluator#prepare` per pathfinding search |
+| M#039 | `18ebf207` | PERFORMANCE | Caches configured behavior tick rate table lookup in `Behavior` |
+| M#040 | `990716d8` | PERFORMANCE | Checks replaceable horizontal sides before running `FlowingFluid` slope search |
+| M#041 | `761f9ad7` | PERFORMANCE | Lazily loads `chunk.getSections()` in `ServerLevel#tickChunk` only when a section has ticking blocks |
+| M#042 | `ad9ba7a1` | PERFORMANCE | Skips `getBiome` in `ServerLevel#tickPrecipitation` when clear weather has no water source below top |
+| M#043 | `f2859f70` | PERFORMANCE | Replaces `EnumMap` with `WrappedGoal[]` array and skips no-op bookkeeping in `GoalSelector` |
+| M#044 | `0dc62241` | PERFORMANCE | Uses `ClassValue<Boolean>` to skip `checkInsideBlocks` when no block in swept area overrides `entityInside` |
+| M#045 | `862fa97e` | PERFORMANCE | Checks `this.getRemainingFireTicks() > 0` before `this.isInRain()` in `Entity` |
+| M#046 | `3737a0ba` | PERFORMANCE | Direct slot reads for `PLAIN_CONTAINERS` (Chest/Barrel/Dispenser/Dropper) in `HopperBlockEntity` |
+| M#047 | `cde2a8aa` | FIX | Moves `Sensor` `TargetingConditions` to per-region `RegionizedWorldData#sensorTargeting` (fixes cross-region mutation) |
+| M#048 | `57e88891` | FIX | Builds `ArmadilloAi` and `WardenAi` `OneShot` behaviors per brain instead of shared static instances (thread-safety) |
+| M#049 | `1ccdff76` | FEATURE / CUSTOM | Adds Extended View Distance (visual view distance fake chunks) feature (`0006-Extended-View-Distance.patch`) |
+| M#050 | `6e7a817f` | FEATURE / CUSTOM | Fixes fake chunk caching and light in Extended View Distance feature |
+| M#051 | `498b63d2` | FEATURE / CUSTOM | Fixes fake chunk hollowing and build starvation in Extended View Distance feature |
+| M#052 | `eb79a811` | FEATURE / CUSTOM | Speeds up fake chunk shaping in Extended View Distance feature |
+| M#053 | `1c764caa` | PERFORMANCE | Indexes `Brain` memory slots (`canvas$memorySlots`) to skip behaviors whose memory checks fail |
+| M#054 | `3e8e2dfc` | FIX | Keys `Behavior` memory mod-count cache by `Brain` instance (fixes profession-change brain swap mid-loop) |
+| M#055 | `2af30170` | PERFORMANCE | Skips no-op `ServerEntity` movement packets once entity is settled (`SETTLED_UPDATES = 60`) |
+| M#056 | `8a28265f` | PERFORMANCE | Checks `enchantment.effects().has(TICK)` before `matchingSlot(slot)` in `EnchantmentHelper` |
+| M#057 | `6a9b28f0` | FEATURE / CUSTOM | Reuses `ThreadLocal<int[][]>` block ID scratch arrays in Extended View Distance fake chunk shaping |
+| M#058 | `30b6fc99` | PERFORMANCE | Uses indexed `for` loop instead of iterator over `fluidTrackers` in `EntityFluidInteraction` |
+| M#059 | `69c62aa8` | PERFORMANCE | Computes `checkInsideBlocks` pre-check bounding area with scalar coords instead of `AABB` allocations |
+| M#060 | `b483819b` | PERFORMANCE | Reuses single lazy `CanvasSlotCopy` per `AbstractContainerMenu#broadcastChanges()` |
+| M#061 | `e093796b` | PERFORMANCE | Reuses per-region `visited` set and `SlopeDistanceNodeDeque` in `FlowingFluid` slope search |
+| M#062 | `38ae8fee` | PERFORMANCE | Tracks `canvas$neighborDanger` per section to skip pathfinding neighbor danger scans when none exist |
+| M#063 | `e2e8290c` | PERFORMANCE | Tracks `PatchedDataComponentMap` / `EntityEquipment` dirty state to skip unchanged equipment checks |
+| M#064 | `5c62e6c6` | PERFORMANCE | Memoizes failed `HopperBlockEntity` push/pull transfers until source or destination container changes |
+| M#065 | `7d1cadd7` | PERFORMANCE | Caches resolved target container on `HopperBlockEntity` while the target block state holds |
+| M#066 | `6d4e37ba` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$noneOfClass` to skip hopper container-entity searches on empty chunks |
+| M#067 | `ba145895` | PERFORMANCE | Skips travel/physics for resting entities while supporting/surrounding chunk sections remain unchanged |
+| M#068 | `8e061844` | PERFORMANCE | Defers entity collision push sync to the next tracker update in `Entity#push` |
+| M#069 | `9efdfe57` | PERFORMANCE | Avoids syncing `DATA_AIR_SUPPLY_ID` over network for non-`ServerPlayer` entities |
+| M#070 | `eee81340` | PERFORMANCE | Syncs `Wolf` persistent anger extension only when client copy is about to expire |
+| M#071 | `69024d60` | FEATURE / CUSTOM | Keeps disarmed `TripWireBlock` static (skips shape updates when `DISARMED` is true) |
+| M#072 | `0b09e6e2` | PERFORMANCE | Introduces `ReusableLZ4BlockOutputStream` to reuse LZ4 compression buffers across chunk saves |
+| M#073 | `b90ae343` | PERFORMANCE | Skips players with empty hidden-entity sets when an entity is removed (`CraftPlayer`) |
+| M#074 | `47503041` | PERFORMANCE | Short-circuits unchanged `AbstractContainerMenu` slots when `lastSlots` & `remoteSlots` both match |
+| M#075 | `1edfe0e6` | PERFORMANCE | Batches drained `Connection` `PacketSendAction`s into a single Netty event-loop task (`sendPackets`) |
+| M#076 | `8619a97c` | PERFORMANCE | Overrides `AdventureComponent#tryCollapseToString()` to return plain `TextComponent` without conversion |
+| M#077 | `210df9b3` | PERFORMANCE | Caches `AdventureComponent` -> vanilla `Component` conversions in a weak-key Guava cache (max 8192) |
+| M#078 | `fbc733fc` | FIX | Bounds-checks `index >= tickList.size()` in `ServerLevel` random tick loop when list shrinks mid-tick |
+| M#079 | `b7b94032` | FIX | Re-reads `tickingBlockCounts[sectionIndex]` in `ServerLevel` random tick loop so newly added ticking blocks are eligible |
+| M#080 | `33635e5b` | FIX | Fixes and speeds up light data copying in `CraftChunkSnapshot` / `FeatureHooks#copyLightDataLayer` |
+| M#081 | `06ce0361` | PERFORMANCE | Indexes `WorldConfiguration` despawn ranges by `MobCategory` ordinal in `@PostLoad` |
+| M#082 | `e5ca7ac6` | PERFORMANCE | Checks `canvas$noneTempting()` before searching players/ranges in `TemptGoal` |
+| M#083 | `0963d000` | PERFORMANCE | Schedules each chunk's random ticks by the pick they land on, reducing RNG calls without bias |
+| M#084 | `e54de8a1` | PERFORMANCE | Uses Netty `SingleThreadEventExecutor#lazyExecute` for non-flushed packets in `Connection` |
+| M#085 | `506e5951` | PERFORMANCE | Writes 3- to 5-byte `VarInt` and `VarLong` values in whole words (`writeMedium`/`writeInt`) |
+| M#086 | `bedd3083` | PERFORMANCE | Uses `VarHandle` big-endian view to copy fixed-size `long[]` into heap `FriendlyByteBuf` in one pass |
+| M#087 | `22903ae4` | PERFORMANCE | Assigns registry IDs to `Attribute` for O(1) array lookups in `AttributeMap` and `AttributeSupplier` |
+| M#088 | `84ed07f8` | PERFORMANCE | Caches `maxStackSize` on `PatchedDataComponentMap` to avoid repeated component lookups on `ItemStack` |
+| M#089 | `882697bc` | PERFORMANCE | Skips `getBlockSpeedFactor()` when horizontal delta movement is zero in `Entity#move` |
+| M#090 | `0f76b637` | PERFORMANCE | Skips `LivingEntity#tickEffects` iteration when `activeEffects.isEmpty()` and skips unchanged frozen ticks |
+| M#091 | `b89ef49d` | PERFORMANCE | Caches block entity ticker lookups and indexes `gameEventListenerRegistrySections` in an array on `LevelChunk` |
+| M#092 | `01d84ae6` | PERFORMANCE | Checks `GenericGameEvent.getHandlerList().getRegisteredListeners().length != 0` before allocating event |
+| M#093 | `967aefb0` | PERFORMANCE | Adds `StarLightInterface#isRawBrightnessAtLeast` using already-fetched chunk for grass/mycelium spread |
+| M#094 | `4b9218df` | PERFORMANCE | Precomputes `PISTON_BASE_WITH_MOVING_HEAD_SHAPES` array in `PistonMovingBlockEntity` |
+| M#095 | `155234af` | PERFORMANCE | Short-circuits `ServerLevel#canSpreadFireAround` when `FIRE_SPREAD_RADIUS_AROUND_PLAYER == 0` |
+| M#096 | `afbeca8e` | PERFORMANCE | Reads section `PalettedContainer` palette once per collision scan in `CollisionUtil` |
+| M#097 | `c332ff1e` | PERFORMANCE | Combines `Sensing` `seen`/`unseen` sets into a single `Int2IntOpenHashMap` |
+| M#098 | `d769c0a1` | PERFORMANCE | Passes chunk into `ChunkGenerator#getMobsAt` and stops at first matching structure start |
+| M#099 | `f240cbf8` | PERFORMANCE | Uses section palette predicates to skip block searches (`RemoveBlockGoal`, sensors) through sections that cannot hold target blocks |
+| M#100 | `afdf304e` | FIX | Deduplicates logging/kicking on bursts of out-of-order keepalive responses in `ServerCommonPacketListenerImpl` |
+| M#101 | `6764f9db` | PERFORMANCE | Skips physics for resting `ItemEntity` and caches `SignBlockEntity` update tag until changed |
+| M#102 | `db6fd381` | FIX | Tracks `canvas$changes` on `LevelChunkSection`/`PalettedContainer` to wake resting mobs on direct section writes/swaps (fix for M#067) |
+| M#103 | `5e11676b` | FIX | Reads region `TickRegionScheduler` game time instead of `level().getGameTime()` in `Wolf#canvas$syncAnger` (fix for M#070) |
+| M#104 | `79b782f9` | FIX | Copy-on-write `RecipeManager#recipes` so region threads never observe concurrent recipe map mutations |
+| M#105 | `85c1cda0` | FEATURE / CUSTOM | Adds custom `PermissionResolver` API (`0002-Permission-Resolver.patch`) |
+| M#106 | `e33113c1` | FIX | Checks `TickThread.isTickThreadFor(target)` in `PrepareRamNearestTarget` so goats stop ramming targets that left the region |
+| M#107 | `d2cb4aa4` | PERFORMANCE | Stores `entity.canvas$worldData` directly on `Entity` to answer `RegionizedWorldData` ownership without hash lookup |
+| M#108 | `453ba577` | FIX | Checks `waypoints.remove(waypoint)` before untracking non-player waypoints in `0004-Region-Threading.patch` |
+| M#109 | `9a0a4fc6` | FEATURE / CUSTOM | Adds custom `ComposterOutput` API (`0007-Composter-Output.patch`) |
+| M#110 | `efabccf2` | FEATURE / CUSTOM | Adds custom `ComposterInput` API (`0008-Composter-Input.patch`) |
+| M#111 | `c5bda64e` | PERFORMANCE | Caches `LivingEntity` health in a `float canvas$health` field to avoid `SynchedEntityData` lookups |
+| M#112 | `8263e8f7` | FEATURE / CUSTOM | Changes `GlobalConfiguration`/`WorldConfig` defaults to Magnolia production tuning |
+| M#113 | `4fabd907` | PERFORMANCE | Marks chunks loaded from disk at current data version as clean so unchanged chunks are not re-saved |
+| M#114 | `5c5abfe1` | PERFORMANCE | Shares cached `BlockData` with `BlockPhysicsEvent` in `Level` / `NeighborUpdater` |
+| M#115 | `323878d6` | PERFORMANCE | Counts `RedstoneTorchBlock` toggles per position in `RegionizedWorldData` instead of scanning a global deque |
+| M#116 | `22c531d2` | PERFORMANCE | Caches `canvas$sourceOwned` byte in `CollectingNeighborUpdater` to check source region ownership once |
+| M#117 | `da627519` | FIX | Adds `ChunkAccess#canvas$markReadSaved()` so unchanged chunks loaded off-region do not read region game time (fix for M#113) |
+| M#118 | `01f134d3` | PERFORMANCE | Holds 1-step `ServerEntity` head rotation changes (`canvas$lastSeenYHeadRot`) until head stops or turns further |
+| M#119 | `ec5de722` | PERFORMANCE | Limits bare `Interaction` entity tracking range to `INTERACTION_TRACKING_MARGIN = 16.0` in `ChunkMap` |
+| M#120 | `f690d69b` | FIX | Routes exact and predicate `ShapelessRecipe` ingredients through Paper's `isBukkit` matching |
+| M#121 | `ce106b11` | PERFORMANCE | Caches canceled entity tracking in `canvas$refusedBy` on `TrackedEntity` until player leaves view |
+| M#122 | `af1394a1` | PERFORMANCE | Coalesces entity tracker packet sends (`canvas$holdingSends`) into one Netty hand-off per connection per tick |
+| M#123 | `d322fbb1` | PERFORMANCE | Refines `ChunkEntitySlices#canvas$noneOfClass` to check section-by-section AABB bounds for hopper entity searches |
+| M#124 | `31cd3156` | PERFORMANCE | Tracks `vehicles` set on `RegionizedWorldData` so passenger desync check only iterates vehicles |
+| M#125 | `dbdef1b2` | SKIP / ALREADY-PRESENT | Bumps Netty BOM to `4.2.20.Final` (superseded by M#213 `696f9519` -> `4.2.22.Final`) |
+| M#126 | `fe70d0f3` | PERFORMANCE | Adds scalar-coord `CollisionUtil#voxelShapeIntersectNoEmpty` to find supporting block without `AABB` allocations |
+| M#127 | `cc2fb48f` | FIX | Replaces non-thread-safe `IdentityHashMap` `FlowingFluid#shapes` cache with thread-safe map across regions |
+| M#128 | `4e38cef9` | FIX | Fixes region-threading gaps in advancements, death loot, ender pearls (`CopyOnWriteArrayList`), and `/spreadplayers` |
+| M#129 | `8edc0e8a` | PERFORMANCE | Rests unchanged `Interaction` and `Display` entities in entity tracker (`0009-Rest-Unchanged-Tracked-Entities.patch`) |
+| M#130 | `21d66139` | SKIP / ALREADY-PRESENT | Rebrands Canvas to Filter (`Brand-Name`, `CanvasVersionFetcher`) — Magnolia rebrand only |
+| M#131 | `478bbeb3` | FIX | Searches treasure map structures from nearest ring within `WorldBorder` in `ChunkGenerator` |
+| M#132 | `24f2791c` | FIX | Fixes patrol, wandering trader, and cat spawn rates per player across regions (`0004-Region-Threading.patch`) |
+| M#133 | `ff0698ff` | FIX | Verifies `belowState.is(this)` before bonemealing lower half of `SmallDripleafBlock` |
+| M#134 | `51701060` | SKIP / ALREADY-PRESENT | Bumps Netty BOM to `4.2.21.Final` (superseded by M#213 `696f9519` -> `4.2.22.Final`) |
+| M#135 | `078b4d2c` | FIX | Serializes entity visibility changes per viewer and target across regions (`0004-Region-Threading.patch`, `ChunkMap`) |
+| M#136 | `af0c6b1c` | FIX | Introduces `PostedWrites` to preserve packet ordering when `Connection` drains queued writes on Netty event loop (fix for M#075/M#084) |
+| M#137 | `4cf5f645` | FIX | Consumes `RespawnAnchorBlock` charge on the anchor's owning region instead of player's destination region |
+| M#138 | `c95d22d7` | FIX | Preserves entity rotation when teleported via `/tp` without explicit rotation (`TeleportCommand`) |
+| M#139 | `431a9dec` | FIX | Stops `CraftWorld#isChunkGenerated` from blocking/waiting on another region thread |
+| M#140 | `b6dd1c73` | FIX | Adds `TickGuard.guard` to `CraftChunk#getHandle(ChunkStatus)` to prevent unsafe cross-region chunk access |
+| M#141 | `7efddaf1` | FIX | Replaces `AsyncCatcher` with `TickGuard.guard` on `CraftPlayer#getSentChunkKeys()` / sent chunk API |
+| M#142 | `aade2f1b` | FIX | Returns `CraftOfflinePlayer` respawn location without unsafe cross-region validation |
+| M#143 | `82ee2ecf` | FIX | Uses `world.canvas$loadOrRunAtChunksAsync(blockPos, 2, ...)` to load full stand-up area before async respawn validation |
+| M#144 | `26ea4f07` | FIX | Adds `TickGuard.guard` to `CraftInventoryPlayer` mutation methods to prevent cross-region inventory writes |
+| M#145 | `cd759375` | PERFORMANCE | Staggers `ActivationRange` entity activation checks (`CHECK_INTERVAL = 4`) |
+| M#146 | `1c237012` | PERFORMANCE | Offloads `PlayerDataStorage` disk writes off region threads with `awaitPendingSaves()` on shutdown/save-all |
+| M#147 | `09a6f831` | PERFORMANCE | Replaces world-wide regionizer lock with per-region `ReentrantKeyLock` and `ConcurrentChainedLong2ReferenceHashTable` |
+| M#148 | `51302eb8` | FIX | Looks up profiled region's split successor by section key (`sectionChunkShift`) in `0004-Region-Threading.patch` |
+| M#149 | `0967cfbe` | FIX | Resolves Canvas `RegionizedWorldData` from its own region instead of `TickRegionScheduler.getCurrentRegionizedWorldData()` |
+| M#150 | `66d5d63d` | FIX | Caches `RegionizedWorldData`'s Canvas data from its own `region.getData()` |
+| M#151 | `f58839da` | FIX | Checks `getPoiChunkIfLoaded` in `PoiCompetitorScan` to skip job-site competition while POI chunk is unloaded |
+| M#152 | `feb2be92` | FIX | Tracks `canvas$scheduledSections` on `LevelChunk` to attach random tick schedules to sections swapped in by world editors (fix for M#083) |
+| M#153 | `131f0ce5` | FIX | Rejects `MinecraftExecutorServiceImpl` tasks with `ServerStopRejectedExecutionException` once server stops |
+| M#154 | `22c0a2e5` | FIX | Guards `CriteriaTriggers` (e.g. `EFFECTS_CHANGED`) with `TickThread.isTickThreadFor(source)` for cross-region entities |
+| M#155 | `05778567` | FIX | Marks block entities opened from item meta as `real = false` so `BarrelBlockEntity#startOpen` etc. don't touch world state |
+| M#156 | `69252174` | FIX | Preserves `TeleportFlag.Relative` flags (including velocity) on async teleports in `CraftEntity` |
+| M#157 | `2a01f1eb` | FIX | Samples another world's `EnvironmentAttributeSystem` from a safe copy instead of current region's data |
+| M#158 | `84bfb473` | FIX | Reads destination entity's rotation on its owning region in `/tp` (`copyRotation` parameter) |
+| M#159 | `329d0d8d` | FIX | Passes `Locale.ROOT` to `String.format` in `CpuInfoReport`, `Util`, `RegionizedRamBar`, `RegionizedTpsBar` |
+| M#160 | `b1aac1b9` | FIX | Tracks `canvas$witherSkullHitTick` on `LivingEntity` so wither roses drop even if the wither is on another region |
+| M#161 | `30140082` | FIX | Region-thread-checks the full bounding area of structure, test, and jigsaw block actions in `ServerGamePacketListenerImpl` |
+| M#162 | `abb7b544` | FIX | Clears `this.finalMovementsThisTick` on entity teleport in `Entity` / `0004-Region-Threading.patch` |
+| M#163 | `7403255c` | FIX | Schedules `acceptConversationInput` onto `player.getBukkitEntity().taskScheduler` instead of throwing `UnsupportedOperationException` |
+| M#164 | `21ec81be` | PERFORMANCE | Replaces world-wide monitor on `PoiManager` village distance reads with `StampedLock` |
+| M#165 | `95b07f90` | FIX | Computes region tick length `1_000_000_000.0D / rate` in double precision and clamps `DEFAULT_TICK_RATE` |
+| M#166 | `bb1a794f` | FIX | Prevents `int` overflow in `ExperienceOrb` fast-orb merging (`orb.getValue() > Integer.MAX_VALUE - this.getValue()`) |
+| M#167 | `a8f464b1` | FIX | Checks chained `EndCrystal` invulnerability and notifies `EnderDragonFight#onCrystalDestroyed` in `ServerExplosion` |
+| M#168 | `9310a579` | FIX | Checks `input.ingredientCount() == this.ingredients.size()` and falls back to full matching when `ShapelessRecipe` shortcut fails |
+| M#169 | `f691a151` | FIX | Cleans up sword blocking state whenever item use stops in `LivingEntity` / `SwordItem` |
+| M#170 | `0234906f` | FIX | Spawns `NaturalSpawner` group members in the chunk they actually land in (fixes cross-chunk spawn bug) |
+| M#171 | `a1a88020` | PERFORMANCE | Wakes idle tick runners (`idleThreads`) when regions are queued so they don't wait for next tick steal |
+| M#172 | `83e80a20` | FIX | Combines and hands over save tickets when regions merge or split (`0004-Region-Threading.patch`) |
+| M#173 | `9dce5567` | FIX | Tracks `successors` on `ScheduledHandleTickState` to preserve region pause/sprint across merges and splits |
+| M#174 | `f725c14c` | SKIP / ALREADY-PRESENT | Reverts M#034 (`83bf395b`) `canvas$worldState` caching on `BlockEntity` (reads from chunk again) |
+| M#175 | `e8e4e86b` | FIX | Copies `EntityRegionTransferState` and fixes post-teleport/portal events for entities copied across regions |
+| M#176 | `22fce966` | FIX | Hardens world unload safety for entities moving into or out of an unloading world (`0004-Region-Threading.patch`) |
+| M#177 | `b8489bee` | FIX | Sets `invalidPlayerWorld[0] = true` in `PrepareSpawnTask` to spawn players whose saved world is gone at main world spawn |
+| M#178 | `8ac21f2d` | FIX | Tracks `Entity#canvas$placing` to refuse re-entrant teleports triggered while an entity is being placed |
+| M#179 | `b7bca6d0` | FIX | Locks and region-checks map cursor ticks across regions (`0004-Region-Threading.patch`) |
+| M#180 | `e84040ae` | FIX | Keys `TicketType.END_CREDITS` ticket per player ID and checks `hasDisconnected()` on credits exit |
+| M#181 | `dc16ba2a` | FIX | Sends nearby block events and sounds to the region's own players (`PlayerList`, `0004-Region-Threading.patch`) |
+| M#182 | `8e3edc1d` | FIX | Moves `CrafterBlock` `RecipeCache` to per-region `RegionizedWorldData#crafterRecipeCache` (thread-safety) |
+| M#183 | `f096505c` | PERFORMANCE | Only cleans up hidden-entity entries for removed entities that a player actually hid (`CraftPlayer`, `ServerLevel`) |
+| M#184 | `ad53c15c` | PERFORMANCE | Caches moving block collision shapes in `PistonMovingBlockEntity` and `VoxelShape` |
+| M#185 | `e2689cd2` | PERFORMANCE | Batches StarLight light changes per region tick (`ChunkHolderManager`, `StarLightInterface`, `RegionizedTaskQueue`) |
+| M#186 | `34364ad1` | FIX | Wakes sleeping `AbstractFurnaceBlockEntity` on `CraftFurnace` / `ContainerData` changes and only sleeps when idle |
+| M#187 | `49b9bcbc` | FIX | Defers cross-region API teleports by a tick in `CraftEntity` so caller's region state isn't mutated mid-tick |
+| M#188 | `b9d2ba2e` | FIX | Adds `canSleep()` check to `BrewingStandBlockEntity` and wakes on `CraftBrewingStand` changes |
+| M#189 | `8caa4305` | FIX | Calls `wakeUpNow()` on sleeping campfire when modified via `CraftCampfire#setItem` |
+| M#190 | `a871a8d8` | FIX | Defers teleports redirected out of the region by an event listener by a tick (`Entity`, `0004-Region-Threading.patch`) |
+| M#191 | `70c864d1` | FEATURE / CUSTOM | Hides offline-mode startup warning in `DedicatedServer` when running behind an online proxy |
+| M#192 | `d52b7e3b` | PERFORMANCE | Replaces `PriorityQueue` in `LevelChunkTicks` with `Long2ReferenceAVLTreeMap<OrderedTickQueue>` bucketed by trigger tick/priority |
+| M#193 | `d4eebf69` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$getMergeCandidates` filtering by `Item` type during `ItemEntity` merge scans |
+| M#194 | `dc155c45` | FEATURE / CUSTOM | Relights Extended View Distance visual chunks whose stored light is not usable (`0006-Extended-View-Distance.patch`) |
+| M#195 | `b0b89667` | PERFORMANCE | Introduces `SectionTicketExpiry` in `ChunkHolderManager` to expire chunk tickets on the exact tick they are due |
+| M#196 | `a30a57e7` | FEATURE / CUSTOM | Adds `ThreadDumps` utility to name locks and plugins behind a stuck region in watchdog dumps |
+| M#197 | `9c6bca66` | PERFORMANCE | Adds reusable `InsideBlockScan` on `Entity` to check inside blocks without per-tick allocations |
+| M#198 | `cfb77191` | PERFORMANCE | Reuses `RecordedEffect` slots and `positionsInStep` arrays between steps in `InsideBlockEffectApplier` |
+| M#199 | `d4a2befd` | PERFORMANCE | Skips `CraftLocation.toBukkit` allocations in `AbstractBoat` and `AbstractMinecart` when vehicle did not move |
+| M#200 | `edcf5b0b` | PERFORMANCE | Reuses cached supporting block in `Level` when the entity remains on the same block |
+| M#201 | `a19d8fed` | PERFORMANCE | Indexes crafting recipes by ingredient count in `RecipeMap`/`RecipeManager` for faster lookups |
+| M#202 | `00f8934e` | FIX | Tracks `WeakReference<RecipeMap> canvas$cachedRecipes` in `RecipeCache` to clear stale crafter cache when recipes change |
+| M#203 | `dfd086f2` | PERFORMANCE | Increases per-region crafter recipe cache capacity in `RegionizedWorldData` |
+| M#204 | `f459c143` | PERFORMANCE | Caches `canvas$lastChunkSource` / `canvas$lastChunk` per tick thread runner to avoid repeated full-chunk lookups |
+| M#205 | `0678d86c` | PERFORMANCE | Leaves claimed chunk ticket updates to their owning thread during the tick (`ChunkHolderManager`, `ThreadedTicketLevelPropagator`) |
+| M#206 | `137ae56e` | PERFORMANCE | Reads `PistonBaseBlock#getNeighborSignal` directly on `ServerLevel` without per-block capture checks |
+| M#207 | `452aaf85` | PERFORMANCE | Removes redundant `entries.isEmpty()` check before map lookup in `ViewerVisibility` |
+| M#208 | `107f988f` | PERFORMANCE | Adds `TickSlices` helper thread pool for pure parallelizable work split from a tick thread |
+| M#209 | `58b243d5` | PERFORMANCE | Parallelizes `NaturalSpawner` mob cap counting using `TickSlices` (`canvas$countInSlices`) |
+| M#210 | `9ff5a0a5` | PERFORMANCE | Parallelizes `ChunkMap` entity tracker viewer decisions using `TickSlices` (`TrackerDecisions`) |
+| M#211 | `266b7773` | FIX | Resets stored entity positions before placing a teleported entity (`0004-Region-Threading.patch`) |
+| M#212 | `8ed0c750` | PERFORMANCE | Reuses already-fetched `RegionizedWorldData` in `ActivationRange`, `NaturalSpawner`, `FlowingFluid`, and `ClientboundUpdateAttributesPacket` |
+| M#213 | `696f9519` | FIX | Updates Netty BOM to `4.2.22.Final` for security/bug fixes (`canvas-server/build.gradle.kts.patch`) |
+| M#214 | `d5cd196d` | FIX | Passes `true` to `CraftBlock#getState(true)` so captured block states snapshot block entities in `Level` |
+| M#215 | `5c96646c` | FIX | Guards `Block#popExperience` with `!this.getCurrentWorldData().captureBlockStates` so reverted block changes don't leak XP |
+| M#216 | `def23b08` | FIX | Handles `SuggestionBox.RestrictedMarker` in `CommandBox` to fix Paper Restricted Command API |
+| M#217 | `6bf25b5d` | FIX | Fixes retrogen chunk load status handling in `ChunkTaskScheduler` (`0004-Region-Threading.patch`) |
+| M#218 | `5acad4e4` | FEATURE / CUSTOM | Adds per-world compass spawn support (`0004-Region-Threading.patch`, `0008-Per-world-View-and-Simulation-Distance.patch`) |
+| M#219 | `49b60e13` | FEATURE / CUSTOM | Supports pre-26.4 saved chunks in Extended View Distance (`0006-Extended-View-Distance.patch`) |
+| M#220 | `bf5b99cc` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$getPushableEntities` to stop entity push scan once `maxCramming`/`maxCollisions` is reached |
+| M#221 | `e62f9cd7` | FEATURE / CUSTOM | Optimizes Extended View Distance visual chunk packet byte counting (`0006-Extended-View-Distance.patch`) |
+| M#222 | `561095df` | PERFORMANCE | Reserves headroom in `PacketEncoder`/`CompressionEncoder` so `Varint21LengthFieldPrepender` writes length in-place |
+| M#223 | `f1565daa` | PERFORMANCE | Removes unused `AtomicBoolean consumed` allocation from `Connection.WrappedConsumer` |
+| M#224 | `24839617` | FIX | Honors `customGenerator.shouldGenerateNoise()` in `NoiseBasedChunkGenerator` |
+
+## Upstream Canvas `dev/26.4` Base Commits (`bcb266b4..b8fb1e95`, 67 commits)
+
+The first 67 commits in `upstream/ver/26.3..magnolia/main` (authored by Dueris & Toffikk) are the upstream Canvas MC `26.4-rc-1` port and Paper upstream updates (all **SKIP / ALREADY-PRESENT** as 26.4-only port work, except 4 small upstream Canvas commits worth noting: `6022b64a` Fixup orb merging, `31f55e0b` Remove duplicate `isPushable` call in `EntitySelector`, `43e2e9a5` Optimize nearest POI search, `b8fb1e95` Reuse acquire POI trigger).
