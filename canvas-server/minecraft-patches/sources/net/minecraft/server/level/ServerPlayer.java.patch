@@ -156,7 +156,15 @@
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot respawn entity async");
  
          this.getBukkitEntity(); // force bukkit entity to be created before TPing
-@@ -1752,49 +_,51 @@
+@@ -1745,56 +_,58 @@
+         }
+ 
+         if (!this.hasNullCallback()) {
+-            this.unRide();
++            this.unRide(true);
+         }
+ 
+         if (this.isVehicle() || this.isPassenger()) {
              throw new IllegalStateException("Dead player should not be a vehicle or passenger");
          }
  
