@@ -118,14 +118,6 @@
      public void trackEnteredOrExitedLavaOnVehicle() {
          if (this.getVehicle() != null && this.getVehicle().isInLava()) {
              if (this.enteredLavaOnVehiclePosition == null) {
-@@ -1451,6 +_,7 @@
-         if (killer != null) {
-             this.awardStat(Stats.ENTITY_KILLED_BY.get(killer.getType()));
-             killer.awardKillScore(this, source);
-+            if (source.is(DamageTypes.WITHER_SKULL)) this.canvas$isDyingFromWitherRose = true; // Canvas - fix Folia#388
-             this.createWitherRose(killer);
-         }
- 
 @@ -1639,7 +_,10 @@
      protected void onAttributeUpdated(final Holder<Attribute> attribute) {
          if (attribute.is(Attributes.WAYPOINT_RECEIVE_RANGE)) {
