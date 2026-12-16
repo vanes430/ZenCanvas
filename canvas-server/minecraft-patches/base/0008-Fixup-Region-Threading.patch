@@ -2739,7 +2739,7 @@ index 1e8f4cb55851b89ee2272917fd440e2f8749442f..d492975eeb5a8f4daaab871646365b3e
  
      private static int listObjectives(final CommandSourceStack source) {
 diff --git a/net/minecraft/server/commands/SpreadPlayersCommand.java b/net/minecraft/server/commands/SpreadPlayersCommand.java
-index e850a5938605771271e91e64ea2680b75099336b..bad5c76b6922647d9fb4e42cfb86961805e55fb8 100644
+index e850a5938605771271e91e64ea2680b75099336b..689af232dc80613c5fc7f1334438876bd83a3905 100644
 --- a/net/minecraft/server/commands/SpreadPlayersCommand.java
 +++ b/net/minecraft/server/commands/SpreadPlayersCommand.java
 @@ -32,6 +32,45 @@ import net.minecraft.world.phys.Vec2;
@@ -2900,7 +2900,7 @@ index e850a5938605771271e91e64ea2680b75099336b..bad5c76b6922647d9fb4e42cfb869618
 +                    final java.util.concurrent.CompletableFuture<Void> future = new java.util.concurrent.CompletableFuture<>();
 +                    // TODO - can we optimize this?
 +                    io.papermc.paper.threadedregions.RegionizedServer.getInstance().taskQueue.queueChunkTask(
-+                        level, ((int) pileToCheck.x) >> 4, ((int) pileToCheck.z >> 4), () -> {
++                        level, Mth.floor(pileToCheck.x) >> 4, Mth.floor(pileToCheck.z) >> 4, () -> {
 +                            if (!pileToCheck.isSafe(level, maxY)) {
 +                                pileToCheck.randomize(random, minX, minZ, maxX, maxZ);
 +                                invalidPositionFound.set(true);
