@@ -5625,7 +5625,7 @@ index 589b67f329e17f0a341e3c7600141b731fde9b52..9bc7d871fc133ee3604b807cc73f3ea9
  
                  @Override
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 928e8d42bee8a97c342aabd1b79bd7ad00e5a5d8..d59a81c6de2c00492ad92dfa4990897c6d75fa89 100644
+index 928e8d42bee8a97c342aabd1b79bd7ad00e5a5d8..22b9bb1ad71d5259e730a3ccae4108a3132ef1df 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -1349,6 +1349,59 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
@@ -5645,8 +5645,8 @@ index 928e8d42bee8a97c342aabd1b79bd7ad00e5a5d8..d59a81c6de2c00492ad92dfa4990897c
 +            callback.run();
 +        } else if (moonrise$areChunksLoaded(
 +            (pos.getX() - radiusBlocks) >> 4,
-+            (pos.getX() + radiusBlocks) >> 4,
 +            (pos.getZ() - radiusBlocks) >> 4,
++            (pos.getX() + radiusBlocks) >> 4,
 +            (pos.getZ() + radiusBlocks) >> 4
 +        )) {
 +            // chunks are loaded, schedule callback
@@ -5680,7 +5680,7 @@ index 928e8d42bee8a97c342aabd1b79bd7ad00e5a5d8..d59a81c6de2c00492ad92dfa4990897c
 +        } else {
 +            // chunks are not loaded, schedule load and callback
 +            serverLevel.moonrise$loadChunksAsync(
-+                minChunkX, minChunkZ, maxChunkX, maxChunkZ, priority, (_) -> callback.run()
++                minChunkX, maxChunkX, minChunkZ, maxChunkZ, priority, (_) -> callback.run()
 +            );
 +        }
 +    }
