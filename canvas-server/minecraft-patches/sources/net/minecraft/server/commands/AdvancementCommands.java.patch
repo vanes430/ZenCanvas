@@ -1,0 +1,126 @@
+--- a/net/minecraft/server/commands/AdvancementCommands.java
++++ b/net/minecraft/server/commands/AdvancementCommands.java
+@@ -237,18 +_,39 @@
+         final Collection<AdvancementHolder> advancements,
+         final boolean showAdvancements
+     ) throws CommandSyntaxException {
+-        int count = 0;
+-
+-        for (ServerPlayer player : players) {
+-            // Folia start - region threading
+-            count += 1;
+-            player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer newPlayer) -> {
+-                action.perform(newPlayer, advancements, showAdvancements);
+-            });
+-            // Folia end - region threading
+-        }
+-
+-        if (count == 0) {
++    // Canvas start - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.
++                <io.canvasmc.canvas.command.execution.ExecutionCallbacks.NumericPair<Integer, Integer>, ServerPlayer>
++                _abstract(new io.canvasmc.canvas.command.execution.ExecutionCallbacks.NumericPair<>(0, 0))
++            .with(players)
++            .executes((ServerPlayer entityPlayer) -> {
++                int changedAdvancements = action.perform(entityPlayer, advancements, showAdvancements);
++                return io.canvasmc.canvas.command.execution.ExecutionCallbacks.mapPairBoth(
++                    (ac) -> ac + changedAdvancements,
++                    (pc) -> changedAdvancements > 0 ? pc + 1 : pc
++                );
++            })
++            .onComplete((pair, _, css) -> performCallback(
++                pair.first(), pair.second(),
++                css,
++                players,
++                action,
++                advancements
++            ))
++            .start(source);
++        return 1;
++    }
++
++    private static int performCallback(
++        final int advancementCount,
++        final int playerCount,
++        final CommandSourceStack source,
++        final Collection<ServerPlayer> players,
++        final AdvancementCommands.Action action,
++        final Collection<AdvancementHolder> advancements
++    ) throws CommandSyntaxException {
++    // Canvas end - region threading
++        if (advancementCount == 0) {
+             if (advancements.size() == 1) {
+                 if (players.size() == 1) {
+                     throw ERROR_NO_ACTION_PERFORMED.create(
+@@ -296,7 +_,7 @@
+                 source.sendSuccess(() -> Component.translatable(action.getKey() + ".many.to.many.success", advancements.size(), players.size()), true);
+             }
+ 
+-            return count;
++            return advancementCount;
+         }
+     }
+ 
+@@ -307,22 +_,41 @@
+         final AdvancementHolder holder,
+         final String criterion
+     ) throws CommandSyntaxException {
+-        int count = 0;
++        // Canvas - region threading
+         Advancement advancement = holder.value();
+         if (!advancement.criteria().containsKey(criterion)) {
+             throw ERROR_CRITERION_NOT_FOUND.create(Advancement.name(holder), criterion);
+         }
+-
+-        for (ServerPlayer player : players) {
+-            // Folia start - region threading
+-            ++count;
+-            player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer newPlayer) -> {
+-                action.performCriterion(newPlayer, holder, criterion);
+-            });
+-            // Folia end - region threading
+-        }
+-
+-        if (count == 0) {
++    // Canvas start - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.<ServerPlayer>_int()
++            .with(players)
++            .executes((ServerPlayer entityPlayer) -> {
++                if (action.performCriterion(entityPlayer, holder, criterion)) {
++                    return io.canvasmc.canvas.command.execution.ExecutionCallbacks.incrementInt();
++                }
++                return io.canvasmc.canvas.command.execution.ExecutionCallbacks.nothing();
++            })
++            .onComplete((playerCount, _, css) -> criterionCallback(
++                playerCount, css,
++                players,
++                action,
++                holder,
++                criterion
++            ))
++            .start(source);
++        return 1;
++    }
++
++    private static int criterionCallback(
++        final int playerCount,
++        final CommandSourceStack source,
++        final Collection<ServerPlayer> players,
++        final AdvancementCommands.Action action,
++        final AdvancementHolder holder,
++        final String criterion
++    ) throws CommandSyntaxException {
++    // Canvas end - region threading
++        if (playerCount == 0) {
+             if (players.size() == 1) {
+                 throw ERROR_NO_ACTION_PERFORMED.create(
+                     Component.translatable(
+@@ -348,7 +_,7 @@
+                 );
+             }
+ 
+-            return count;
++            return playerCount;
+         }
+     }
+ 

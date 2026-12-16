@@ -1,0 +1,20 @@
+--- a/net/minecraft/server/commands/SummonCommand.java
++++ b/net/minecraft/server/commands/SummonCommand.java
+@@ -96,15 +_,12 @@
+             throw ERROR_FAILED.create();
+         }
+ 
+-        // Folia start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().taskQueue.queueOrExecuteTickTask(
+-                level, entity.chunkPosition().x(), entity.chunkPosition().z(), () -> {
+-                    // Folia end - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeAtPos(() -> { // Canvas - region threading
+         if (finalize && entity instanceof Mob mob) {
+             mob.finalizeSpawn(source.getLevel(), source.getLevel().getCurrentDifficultyAt(entity.blockPosition()), EntitySpawnReason.COMMAND, null);
+         }
+         level.tryAddFreshEntityWithPassengers(entity, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.COMMAND); // Folia - region threading
+-        }); // Folia - region threading
++        }, pos, level, source); // Canvas - region threading - tryAddFreshEntityWithPassengers has handling in EntityLookup for duplicate UUIDs, this is fine
+ 
+         if (false) { // CraftBukkit - pass a spawn reason of "COMMAND" // Folia - region threading
+             throw ERROR_DUPLICATE_UUID.create();

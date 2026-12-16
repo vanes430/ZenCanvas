@@ -13,8 +13,8 @@ Tracks the backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (
 | Category | Count |
 |---|---:|
 | Total commits tracked | 10 |
-| Completed | 0 |
-| Pending | 10 |
+| Completed | 1 |
+| Pending | 9 |
 
 ---
 
@@ -22,7 +22,7 @@ Tracks the backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (
 
 | Upstream | Status | Summary |
 |---|---|---|
-| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `PENDING` | Improve Vanilla command execution with region threading (`AbstractCommandExecution` / ACE API rewrite across `0004-Fixup-Region-Threading.patch`) |
+| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `DONE (adapted)` | Improve Vanilla command execution with region threading (`AbstractCommandExecution` / ACE API rewrite across 45 Minecraft files + 9 Canvas helpers) |
 | [`c80c0004`](https://github.com/CraftCanvasMC/Canvas/commit/c80c0004) | `PENDING` | Improve command execution in region threading (PR #264 squash of `b6d291de`) |
 | [`d64886d6`](https://github.com/CraftCanvasMC/Canvas/commit/d64886d6) | `PENDING` | If scheduling failed run callback (`AbstractCommandExecution.java`) |
 | [`66e05fb3`](https://github.com/CraftCanvasMC/Canvas/commit/66e05fb3) | `PENDING` | Make CSEs not throw a runtime exception (`AbstractCommandExecution.java`) |

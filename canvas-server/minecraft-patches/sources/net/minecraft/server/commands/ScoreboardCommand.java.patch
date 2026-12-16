@@ -1,0 +1,586 @@
+--- a/net/minecraft/server/commands/ScoreboardCommand.java
++++ b/net/minecraft/server/commands/ScoreboardCommand.java
+@@ -462,41 +_,66 @@
+         final Objective sourceObjective
+     ) throws CommandSyntaxException {
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-        int result = 0;
++    // Canvas start - region threading
+ 
++        final List<net.minecraft.world.entity.Entity> filtered = new java.util.ArrayList<>();
+         for (ScoreHolder target : targets) {
+-            // Canvas start - region threading
+-
+-            // both the target and source should be on the same region and share
+-            // the same region to be valid for applying operations
+-
+-            // this must be an existing entity
+             if (!(target instanceof net.minecraft.world.entity.Entity entity)) {
+-                source.sendFailure(Component.literal("Target score holder must be an existing entity, found " + target.getScoreboardName()));
+-                continue;
++                throw TARGET_MUST_BE_ENTITY.create(target.getScoreboardName());
+             }
++            filtered.add(entity);
++        }
+ 
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute((targetEntity) -> {
+-                final ScoreAccess score = scoreboard.getOrCreatePlayerScore(targetEntity, targetObjective);
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._int()
++            .with(filtered)
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                ScoreAccess score = scoreboard.getOrCreatePlayerScore(entity, targetObjective);
+ 
+                 for (ScoreHolder from : sources) {
+-                    // Canvas start - region threading
+-                    if (!(from instanceof net.minecraft.world.entity.Entity sourceEntity) || !ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(sourceEntity)) {
+-                        source.sendFailure(Component.literal("Source entity not in same region, skipping"));
+-                        continue;
+-                    }
++
++                    // we must ensure the following:
++                    // - the source and target are entities
++                    // - they are both in the same region
++
++                    if (!(from instanceof net.minecraft.world.entity.Entity sourceEntity)) {
++                        throw new SimpleCommandExceptionType(Component.literal("Holder source \"" + from.getScoreboardName() + "\" must be an entity")).create();
++                    }
++
++                    if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(sourceEntity)) {
++                        throw io.canvasmc.canvas.command.execution.AbstractCommandExecution.CANNOT_DO_X_CROSS_REGION.create("perform score operation");
++                    }
++
++                    // we passed the checks, now we can apply
++
+                     ScoreAccess sourceScore = scoreboard.getOrCreatePlayerScore(sourceEntity, sourceObjective);
+-                    try {
+-                        operation.apply(score, sourceScore);
+-                    } catch (CommandSyntaxException cse) {
+-                        source.sendFailure(Component.literal(cse.getMessage()));
+-                    }
++                    operation.apply(score, sourceScore);
+                 }
+-            });
+-            // Canvas end - region threading
++
++                return io.canvasmc.canvas.command.execution.ExecutionCallbacks.addInt(score.get());
++            })
++            .onComplete((result, processed, css) -> performOperationCallback(result, processed.stream().map(ScoreHolder.class::cast).toList(), targetObjective, css))
++            .start(source);
++        return 1;
++    }
++
++    private static final com.mojang.brigadier.exceptions.DynamicCommandExceptionType TARGET_MUST_BE_ENTITY = new com.mojang.brigadier.exceptions.DynamicCommandExceptionType(
++        name -> Component.literal("Holder target \"" + name + "\" must be an entity")
++    );
++    private static final java.util.function.Function<net.minecraft.world.scores.ScoreHolder, net.minecraft.world.entity.Entity> SCORE_HOLDER2ENTITY = (name) -> {
++        if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
++            throw new UnsupportedOperationException(TARGET_MUST_BE_ENTITY.create(name.getScoreboardName()).getMessage());
+         }
++        return entity;
++    };
+ 
+-        if (false && targets.size() == 1) { // Canvas - region threading - "result" is no longer accurate
++    private static int performOperationCallback(
++        final int result,
++        final Collection<ScoreHolder> targets,
++        final Objective targetObjective,
++        final CommandSourceStack source
++    ) {
++    // Canvas end - region threading
++        if (targets.size() == 1) {
+             int finalResult = result;
+             source.sendSuccess(
+                 () -> Component.translatable(
+@@ -522,42 +_,72 @@
+         }
+ 
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-        // Canvas - region threading
++    // Canvas start - region threading
++        final List<net.minecraft.world.entity.Entity> filtered = new java.util.ArrayList<>();
+ 
+         for (ScoreHolder name : names) {
+-            // Canvas start - region threading
+             if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
+-                throw new UnsupportedOperationException("Score holder must be an entity");
++                throw TARGET_MUST_BE_ENTITY.create(name.getScoreboardName());
+             }
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute((scoreHolder) -> {
+-                ScoreAccess score = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
++            filtered.add(entity);
++        }
++
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._int()
++            .with(filtered)
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                ScoreAccess score = scoreboard.getOrCreatePlayerScore(entity, objective);
+                 if (score.locked()) {
+                     score.unlock();
++                    return io.canvasmc.canvas.command.execution.ExecutionCallbacks.incrementInt();
+                 }
+-            });
+-            // Canvas end - region threading
+-        }
+-        // Canvas start - region threading
+-        source.sendSuccess(
+-            () -> Component.translatable("commands.scoreboard.players.enable.success.multiple", objective.getFormattedDisplayName(), names.size()), true
+-        );
+-        // Canvas end - region threading
+-
+-        return 0; // Canvas - region threading
+-    }
+-
+-    private static int resetScores(final CommandSourceStack source, final Collection<ScoreHolder> names) {
++                return io.canvasmc.canvas.command.execution.ExecutionCallbacks.nothing();
++            })
++            .onComplete((count, processed, css) -> enableTriggerCallback(count, processed.stream().map(ScoreHolder.class::cast).toList(), css, objective))
++            .start(source);
++        return 1;
++    }
++
++    private static int enableTriggerCallback(
++        final int count, final Collection<ScoreHolder> names, final CommandSourceStack source, final Objective objective
++    ) throws CommandSyntaxException {
++    // Canvas end - region threading
++
++        if (count == 0) {
++            throw ERROR_TRIGGER_ALREADY_ENABLED.create();
++        }
++
++        if (names.size() == 1) {
++            source.sendSuccess(
++                () -> Component.translatable(
++                    "commands.scoreboard.players.enable.success.single", objective.getFormattedDisplayName(), getFirstTargetName(names)
++                ),
++                true
++            );
++        } else {
++            source.sendSuccess(
++                () -> Component.translatable("commands.scoreboard.players.enable.success.multiple", objective.getFormattedDisplayName(), names.size()), true
++            );
++        }
++
++        return count;
++    }
++
++    // Canvas start - region threading
++    private static int resetScores(final CommandSourceStack source, final Collection<ScoreHolder> names) throws CommandSyntaxException {
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-
+-        for (ScoreHolder name : names) {
+-            // Canvas start - region threading
+-            if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
+-                throw new UnsupportedOperationException("Score holder must be an entity");
+-            }
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute(scoreboard::resetAllPlayerScores);
+-            // Canvas end - region threading
+-        }
+-
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._abstract(new io.canvasmc.canvas.util.CollectingList<net.minecraft.world.entity.Entity>())
++            .with(names.stream().map(SCORE_HOLDER2ENTITY))
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                scoreboard.resetAllPlayerScores(entity);
++                return (list) -> list.add(entity);
++            })
++            .onComplete((filtered, _, css) -> resetScoresCallback(filtered.castAllTo(ScoreHolder.class).copyOf(), css))
++            .start(source);
++        return 1;
++    }
++
++    private static int resetScoresCallback(final Collection<ScoreHolder> names, final CommandSourceStack source) {
++    // Canvas end - region threading
+         if (names.size() == 1) {
+             source.sendSuccess(() -> Component.translatable("commands.scoreboard.players.reset.all.single", getFirstTargetName(names)), true);
+         } else {
+@@ -567,19 +_,22 @@
+         return names.size();
+     }
+ 
+-    private static int resetScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective) {
++    // Canvas start - region threading
++    private static int resetScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective) throws CommandSyntaxException {
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-
+-        for (ScoreHolder name : names) {
+-            // Canvas start - region threading
+-            if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
+-                throw new UnsupportedOperationException("Score holder must be an entity");
+-            }
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute((scoreHolder) ->
+-                scoreboard.resetSinglePlayerScore(scoreHolder, objective));
+-            // Canvas end - region threading
+-        }
+-
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._abstract(new io.canvasmc.canvas.util.CollectingList<net.minecraft.world.entity.Entity>())
++            .with(names.stream().map(SCORE_HOLDER2ENTITY))
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                scoreboard.resetSinglePlayerScore(entity, objective);
++                return (list) -> list.add(entity);
++            })
++            .onComplete((filtered, _, css) -> resetScoreCallback(css, filtered.castAllTo(ScoreHolder.class).copyOf(), objective))
++            .start(source);
++        return 1;
++    }
++
++    private static int resetScoreCallback(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective) {
++    // Canvas end - region threading
+         if (names.size() == 1) {
+             source.sendSuccess(
+                 () -> Component.translatable(
+@@ -596,19 +_,24 @@
+         return names.size();
+     }
+ 
+-    private static int setScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) {
++    // Canvas start - region threading
++    private static int setScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) throws CommandSyntaxException {
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-
+-        for (ScoreHolder name : names) {
+-            // Canvas start - region threading
+-            if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
+-                throw new UnsupportedOperationException("Score holder must be an entity");
+-            }
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute((scoreHolder) ->
+-                scoreboard.getOrCreatePlayerScore(scoreHolder, objective).set(value));
+-            // Canvas end - region threading
+-        }
+-
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._abstract(new io.canvasmc.canvas.util.CollectingList<net.minecraft.world.entity.Entity>())
++            .with(names.stream().map(SCORE_HOLDER2ENTITY))
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                scoreboard.getOrCreatePlayerScore(entity, objective).set(value);
++                return (list) -> list.add(entity);
++            })
++            .onComplete((filtered, _, css) -> setScoreCallback(css, filtered.castAllTo(ScoreHolder.class).copyOf(), objective, value))
++            .start(source);
++        return 1;
++    }
++
++    private static int setScoreCallback(
++        final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value
++    ) {
++    // Canvas end - region threading
+         if (names.size() == 1) {
+             source.sendSuccess(
+                 () -> Component.translatable(
+@@ -628,19 +_,24 @@
+ 
+     private static int setScoreDisplay(
+         final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final @Nullable Component display
+-    ) {
++    ) throws CommandSyntaxException { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-
+-        for (ScoreHolder name : names) {
+-            // Canvas start - region threading
+-            if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
+-                throw new UnsupportedOperationException("Score holder must be an entity");
+-            }
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute((scoreHolder) ->
+-                scoreboard.getOrCreatePlayerScore(scoreHolder, objective).display(display));
+-            // Canvas end - region threading
+-        }
+-
++    // Canvas start - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._void()
++            .with(names.stream().map(SCORE_HOLDER2ENTITY))
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                scoreboard.getOrCreatePlayerScore(entity, objective).display(display);
++                return (_) -> null;
++            })
++            .onComplete((_, processed, css) -> setScoreDisplayCallback(css, processed.stream().map(ScoreHolder.class::cast).toList(), objective, display))
++            .start(source);
++        return 1;
++    }
++
++    private static int setScoreDisplayCallback(
++        final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final @Nullable Component display
++    ) {
++    // Canvas end - region threading
+         if (display == null) {
+             if (names.size() == 1) {
+                 source.sendSuccess(
+@@ -678,19 +_,24 @@
+ 
+     private static int setScoreNumberFormat(
+         final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final @Nullable NumberFormat numberFormat
+-    ) {
++    ) throws CommandSyntaxException { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-
+-        for (ScoreHolder name : names) {
+-            // Canvas start - region threading
+-            if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
+-                throw new UnsupportedOperationException("Score holder must be an entity");
+-            }
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute((scoreHolder) ->
+-                scoreboard.getOrCreatePlayerScore(scoreHolder, objective).numberFormatOverride(numberFormat));
+-            // Canvas end - region threading
+-        }
+-
++    // Canvas start - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._void()
++            .with(names.stream().map(SCORE_HOLDER2ENTITY))
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                scoreboard.getOrCreatePlayerScore(entity, objective).numberFormatOverride(numberFormat);
++                return (_) -> null;
++            })
++            .onComplete((_, filtered, css) -> setScoreNumberFormatCallback(css, filtered.stream().map(ScoreHolder.class::cast).toList(), objective, numberFormat))
++            .start(source);
++        return 1;
++    }
++
++    private static int setScoreNumberFormatCallback(
++        final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final @Nullable NumberFormat numberFormat
++    ) {
++    // Canvas end - region threading
+         if (numberFormat == null) {
+             if (names.size() == 1) {
+                 source.sendSuccess(
+@@ -726,23 +_,34 @@
+         return names.size();
+     }
+ 
+-    private static int addScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) {
++    // Canvas start - region threading
++    private static int addScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) throws CommandSyntaxException {
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-        int result = 0;
+-
+-        for (ScoreHolder name : names) {
+-            // Canvas start - region threading
+-            if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
+-                throw new UnsupportedOperationException("Score holder must be an entity");
+-            }
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute((scoreHolder) -> {
+-                ScoreAccess score = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._int()
++            .with(names.stream().map(SCORE_HOLDER2ENTITY))
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                ScoreAccess score = scoreboard.getOrCreatePlayerScore(entity, objective);
+                 score.set(score.get() + value);
+-            });
+-            // Canvas end - region threading
+-        }
++                return io.canvasmc.canvas.command.execution.ExecutionCallbacks.addInt(score.get());
++            })
++            .onComplete((result, filtered, css) -> addScoreCallback(result, css, filtered.stream().map(ScoreHolder.class::cast).toList(), objective, value))
++            .start(source);
++        return 1;
++    }
+ 
+-        { // Canvas - region threading
++    private static int addScoreCallback(
++        final int result, final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value
++    ) {
++    // Canvas end - region threading
++        if (names.size() == 1) {
++            int finalResult = result;
++            source.sendSuccess(
++                () -> Component.translatable(
++                    "commands.scoreboard.players.add.success.single", value, objective.getFormattedDisplayName(), getFirstTargetName(names), finalResult
++                ),
++                true
++            );
++        } else {
+             source.sendSuccess(
+                 () -> Component.translatable("commands.scoreboard.players.add.success.multiple", value, objective.getFormattedDisplayName(), names.size()),
+                 true
+@@ -752,23 +_,34 @@
+         return result;
+     }
+ 
+-    private static int removeScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) {
++    // Canvas start - region threading
++    private static int removeScore(final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value) throws CommandSyntaxException {
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+-        int result = 0;
+-
+-        for (ScoreHolder name : names) {
+-            // Canvas start - region threading
+-            if (!(name instanceof net.minecraft.world.entity.Entity entity)) {
+-                throw new UnsupportedOperationException("Score holder must be an entity");
+-            }
+-            entity.getBukkitEntity().taskScheduler.scheduleOrExecute((scoreHolder) -> {
+-                ScoreAccess score = scoreboard.getOrCreatePlayerScore(scoreHolder, objective);
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._int()
++            .with(names.stream().map(SCORE_HOLDER2ENTITY))
++            .executes((net.minecraft.world.entity.Entity entity) -> {
++                ScoreAccess score = scoreboard.getOrCreatePlayerScore(entity, objective);
+                 score.set(score.get() - value);
+-            });
+-            // Canvas end - region threading
+-        }
++                return io.canvasmc.canvas.command.execution.ExecutionCallbacks.addInt(score.get());
++            })
++            .onComplete((result, filtered, css) -> removeScoreCallback(result, css, filtered.stream().map(ScoreHolder.class::cast).toList(), objective, value))
++            .start(source);
++        return 1;
++    }
+ 
+-        { // Canvas - region threading
++    private static int removeScoreCallback(
++        final int result, final CommandSourceStack source, final Collection<ScoreHolder> names, final Objective objective, final int value
++    ) {
++    // Canvas end - region threading
++        if (names.size() == 1) {
++            int finalResult = result;
++            source.sendSuccess(
++                () -> Component.translatable(
++                    "commands.scoreboard.players.remove.success.single", value, objective.getFormattedDisplayName(), getFirstTargetName(names), finalResult
++                ),
++                true
++            );
++        } else {
+             source.sendSuccess(
+                 () -> Component.translatable("commands.scoreboard.players.remove.success.multiple", value, objective.getFormattedDisplayName(), names.size()),
+                 true
+@@ -826,10 +_,7 @@
+     }
+ 
+     private static int clearDisplaySlot(final CommandSourceStack source, final DisplaySlot slot) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+         if (scoreboard.getDisplayObjective(slot) == null) {
+             throw ERROR_DISPLAY_SLOT_ALREADY_EMPTY.create();
+@@ -837,20 +_,12 @@
+ 
+         scoreboard.setDisplayObjective(slot, null);
+         source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.display.cleared", slot.getSerializedName()), true);
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        // Canvas end - region threading
++        }, source); // Canvas - region threading
+         return 0;
+     }
+ 
+     private static int setDisplaySlot(final CommandSourceStack source, final DisplaySlot slot, final Objective objective) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+         if (scoreboard.getDisplayObjective(slot) == objective) {
+             throw ERROR_DISPLAY_SLOT_ALREADY_SET.create();
+@@ -860,17 +_,12 @@
+         source.sendSuccess(
+             () -> Component.translatable("commands.scoreboard.objectives.display.set", slot.getSerializedName(), objective.getDisplayName()), true
+         );
+-        // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        // Canvas end - region threading
++        }, source); // Canvas - region threading
+         return 0;
+     }
+ 
+     private static int setDisplayName(final CommandSourceStack source, final Objective objective, final Component displayName) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (!objective.getDisplayName().equals(displayName)) {
+             objective.setDisplayName(displayName);
+             source.sendSuccess(
+@@ -878,13 +_,13 @@
+                 true
+             );
+         }
+-        }); // Canvas - region threading
++        }, source); // Canvas - region threading
+ 
+         return 0;
+     }
+ 
+     private static int setDisplayAutoUpdate(final CommandSourceStack source, final Objective objective, final boolean displayAutoUpdate) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (objective.displayAutoUpdate() != displayAutoUpdate) {
+             objective.setDisplayAutoUpdate(displayAutoUpdate);
+             if (displayAutoUpdate) {
+@@ -903,51 +_,48 @@
+                 );
+             }
+         }
+-        }); // Canvas - region threading
++        }, source); // Canvas - region threading
+ 
+         return 0;
+     }
+ 
+     private static int setObjectiveFormat(final CommandSourceStack source, final Objective objective, final @Nullable NumberFormat numberFormat) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         objective.setNumberFormat(numberFormat);
+         if (numberFormat != null) {
+             source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.modify.objectiveFormat.set", objective.getName()), true);
+         } else {
+             source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.modify.objectiveFormat.clear", objective.getName()), true);
+         }
+-        }); // Canvas - region threading
++        }, source); // Canvas - region threading
+ 
+         return 0;
+     }
+ 
+     private static int setRenderType(final CommandSourceStack source, final Objective objective, final ObjectiveCriteria.RenderType renderType) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         if (objective.getRenderType() != renderType) {
+             objective.setRenderType(renderType);
+             source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.modify.rendertype", objective.getFormattedDisplayName()), true);
+         }
+-        }); // Canvas - region threading
++        }, source); // Canvas - region threading
+ 
+         return 0;
+     }
+ 
+     private static int removeObjective(final CommandSourceStack source, final Objective objective) {
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> { // Canvas - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+         scoreboard.removeObjective(objective);
+         source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.remove.success", objective.getFormattedDisplayName()), true);
+         // Canvas start - region threading
+-        });
+-        return 0;
++        }, source);
++        return 1;
+         // Canvas end - region threading
+     }
+ 
+     private static int addObjective(final CommandSourceStack source, final String name, final ObjectiveCriteria criteria, final Component displayName) throws CommandSyntaxException {
+-        // Canvas start - region threading
+-        io.papermc.paper.threadedregions.RegionizedServer.getInstance().scheduleToOrExecute(() -> {
+-            try {
+-        // Canvas end - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         Scoreboard scoreboard = source.getServer().getScoreboard();
+         if (scoreboard.getObjective(name) != null) {
+             throw ERROR_OBJECTIVE_ALREADY_EXISTS.create();
+@@ -956,13 +_,9 @@
+         scoreboard.addObjective(name, criteria, displayName, criteria.getDefaultRenderType(), false, null);
+         Objective objective = scoreboard.getObjective(name);
+         source.sendSuccess(() -> Component.translatable("commands.scoreboard.objectives.add.success", objective.getFormattedDisplayName()), true);
+-        return; // Canvas - region threading
+         // Canvas start - region threading
+-            } catch (CommandSyntaxException cse) {
+-                source.sendFailure(Component.literal(cse.getMessage()));
+-            }
+-        });
+-        return 0;
++        }, source);
++        return 1;
+         // Canvas end - region threading
+     }
+ 
