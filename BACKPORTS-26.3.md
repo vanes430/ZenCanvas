@@ -45,7 +45,7 @@
 | [`070f3a9b`](https://github.com/CraftCanvasMC/Canvas/commit/070f3a9b) | `included` | `DONE` | Send join `ClientboundPlayerInfoUpdatePacket` in batches of 200 in `PlayerList` to prevent 2MB packet limit kicks at ~1,000+ players (#364) |
 | [`abfb6b92`](https://github.com/CraftCanvasMC/Canvas/commit/abfb6b92) | `included` | `DONE (adapted)` | Add `ServerShutdownHandler` API (`Server#getServerShutdownHandler()`) for running region-contexted shutdown tasks |
 | [`a636063e`](https://github.com/CraftCanvasMC/Canvas/commit/a636063e) | `included` | `DONE` | Restore `@NotNull` return annotations on `Server#getLocalRegionizedData` and `Server#getRegionThreadingTickRateManager` (#373, preserved in `abfb6b92`) |
-| [`6a5b48e9`](https://github.com/CraftCanvasMC/Canvas/commit/6a5b48e9) | `TBD` | `TODO` | Schedule world unload completion (`worlds.remove`, `removeLevel`, callback) to global tick in `WorldShutdownThread` (Fixes #374) |
+| [`6a5b48e9`](https://github.com/CraftCanvasMC/Canvas/commit/6a5b48e9) | `included` | `DONE` | Schedule world unload completion (`worlds.remove`, `removeLevel`, callback) to global tick in `WorldShutdownThread` (Fixes #374) |
 | [`9717e43a`](https://github.com/CraftCanvasMC/Canvas/commit/9717e43a) | `TBD` | `TODO` | Clear and relist regions on each pass of the wait loop in `CraftServer#unloadWorldAsync` (Fixes #375) |
 | [`7c712efc`](https://github.com/CraftCanvasMC/Canvas/commit/7c712efc) | `TBD` | `TODO` | Clear `this.oneTimeDelayed` in `EntityScheduler#retire()` to release retired entity tasks |
 | [`f9398814`](https://github.com/CraftCanvasMC/Canvas/commit/f9398814) | `TBD` | `TODO` | Add and remove `TELEPORT_HOLD_TICKET` on `destination` instead of `originWorld` in `Entity` (Folia#533) |
