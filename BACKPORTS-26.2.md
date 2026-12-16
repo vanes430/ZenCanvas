@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (42)
+## Fixes (43)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -60,6 +60,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`2bef2604`](https://github.com/CraftCanvasMC/Canvas/commit/2bef2604) | `included` | `DONE (adapted)` | Port Folia upstream fixes: `Entity#fixPassengerDesync()` on region tick and disconnect guard for out-of-region teleport accept packets |
 | [`14553ed3`](https://github.com/CraftCanvasMC/Canvas/commit/14553ed3) | `included` | `DONE` | Thread-check `PlayerAdvancements#award` / `revoke` and schedule per-player advancement reload in `CraftMagicNumbers#loadAdvancement` |
 | [`2624a2dc`](https://github.com/CraftCanvasMC/Canvas/commit/2624a2dc) | `included` | `DONE` | Schedule per-player advancement and recipe reloads in `PlayerList` for `CraftServer#updateResources` |
+| [`612d903b`](https://github.com/CraftCanvasMC/Canvas/commit/612d903b) | `included` | `DONE` | Disable `CraftServer#reload` with `UnsupportedOperationException` under region threading |
 
 ---
 
