@@ -1,20 +1,20 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (38 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (39 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 32 |
+| Ported fixes | 33 |
 | Ported performance | 6 |
 | Deferred (temporary skip) | 11 |
 | Skipped (reason required) | 28 |
 
 ---
 
-## Fixes (32)
+## Fixes (33)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -50,6 +50,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`9584ea5c`](https://github.com/CraftCanvasMC/Canvas/commit/9584ea5c) | `included` | `DONE` | Cap uncapped `/enchant` level at 255 to prevent extreme-level oddities |
 | [`4920e986`](https://github.com/CraftCanvasMC/Canvas/commit/4920e986) | `included` | `DONE` | Fix `ActivityArrayMap#hashCode()` (#279) so map/entry hashing uses `Activity` key hash consistently with `equals()` |
 | [`b726918f`](https://github.com/CraftCanvasMC/Canvas/commit/b726918f) | `included` | `DONE` | Add old `pearls.dat` saved-data migration (#276) so legacy pearl files wrap under `data` without losing pearls |
+| [`ed2a35d0`](https://github.com/CraftCanvasMC/Canvas/commit/ed2a35d0) | `included` | `DONE (adapted)` | Schedule `WorldShutdownThread` uncaught exceptions to global tick and make `Entity` teleport origin/destination fields `volatile` |
 
 ---
 

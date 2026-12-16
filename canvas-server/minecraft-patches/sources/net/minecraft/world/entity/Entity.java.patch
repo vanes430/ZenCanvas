@@ -1,5 +1,16 @@
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
+@@ -400,8 +_,8 @@
+         return this.dimensions.makeBoundingBox(x, y, z);
+     }
+     // Paper end
+-    public io.canvasmc.canvas.util.@Nullable ServerLocation canvas$lastTeleportOrigin = null; // Canvas - region threading
+-    public @Nullable ServerLevel canvas$teleportingToDimension = null; // Canvas - region threading
++    public volatile io.canvasmc.canvas.util.@Nullable ServerLocation canvas$lastTeleportOrigin = null; // Canvas - region threading
++    public volatile @Nullable ServerLevel canvas$teleportingToDimension = null; // Canvas - region threading
+     // Paper start - rewrite chunk system
+     private final boolean isHardColliding = this.moonrise$isHardCollidingUncached();
+     private net.minecraft.server.level.FullChunkStatus chunkStatus;
 @@ -903,7 +_,7 @@
          }
  
@@ -121,6 +132,46 @@
          if (level instanceof ServerLevel serverLevel) {
              RandomSource random = level.getRandom();
  
+@@ -4595,13 +_,35 @@
+         final Float finalYaw = yaw;
+         final Float finalPitch = pitch;
+         passengerTree.root.placeInAsync(originWorld, destination, teleportFlags, passengerTree, (entity) -> {
++            // reset the teleporting fields, we finished the teleport
+             this.canvas$teleportingToDimension = null;
+             this.canvas$lastTeleportOrigin = null;
+-            if (entity instanceof ServerPlayer serverPlayer && displayedScreen.isTrue()) serverPlayer.refresh(false);
+-            if (teleportComplete != null) teleportComplete.accept(entity);
++
++            // we need to check if the entity displayed the loading screen
++            if (entity instanceof ServerPlayer serverPlayer && displayedScreen.isTrue()) {
++                serverPlayer.refresh(false);
++            }
++
++            // now we need to run teleport completion for the teleport call
++            if (teleportComplete != null) {
++                teleportComplete.accept(entity);
++            }
++
++            // we run post event afterward because the event can call another
++            // teleport, which could cause the teleport complete to fail
+             if (callEvents && io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0) {
+-                org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
+-                org.bukkit.Location bukkitTo = new org.bukkit.Location(finalLevelDest.getWorld(), finalPos.x, finalPos.y, finalPos.z, finalYaw == null ? 0 : finalYaw, finalPitch == null ? 0 : finalPitch);
++                final org.bukkit.Location bukkitFrom = new org.bukkit.Location(
++                    originWorld.getWorld(),
++                    currPos.x, currPos.y, currPos.z,
++                    this.getYRot(),
++                    this.getXRot()
++                );
++                final org.bukkit.Location bukkitTo = new org.bukkit.Location(
++                    finalLevelDest.getWorld(),
++                    finalPos.x, finalPos.y, finalPos.z,
++                    finalYaw == null ? 0 : finalYaw,
++                    finalPitch == null ? 0 : finalPitch
++                );
+                 new io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent(
+                     this.getBukkitEntity(), bukkitFrom, bukkitTo, cause, teleportType
+                 ).callEvent();
 @@ -4629,7 +_,7 @@
      public boolean endPortalLogicAsync(BlockPos portalPos) {
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot portal entity async");
