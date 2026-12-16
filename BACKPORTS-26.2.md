@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (82)
+## Fixes (83)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -100,6 +100,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`a1943fae`](https://github.com/CraftCanvasMC/Canvas/commit/a1943fae) | `included` | `DONE` | Pass `entityPearl` instead of `player` to `eventEntityDamager` in `ThrownEnderpearl#attemptTeleport` and clean up region-threading diff |
 | [`71fb6726`](https://github.com/CraftCanvasMC/Canvas/commit/71fb6726) | `included` | `DONE (adapted)` | Refactor Folia end credits fix: `END_CREDITS` ticket, `RespawnArgs` / `respawnPart2`, and region-queued `exitEndCredits()` |
 | [`eae884e3`](https://github.com/CraftCanvasMC/Canvas/commit/eae884e3) | `included` | `DONE (adapted)` | Track `endCreditsPlayers` in `RegionizedWorldData` (merge/split + packetProcessor drain in `MinecraftServer`) and remove global-tick `CraftPlayer` workaround |
+| [`11f9083d`](https://github.com/CraftCanvasMC/Canvas/commit/11f9083d) | `included` | `DONE` | Thread-check `PathNavigation#createPath` targets and `PathNavigation#tick` next position so mobs don't delete when pathing out of region |
 
 ---
 
