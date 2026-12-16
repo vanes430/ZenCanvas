@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/entity/ai/goal/target/HurtByTargetGoal.java
++++ b/net/minecraft/world/entity/ai/goal/target/HurtByTargetGoal.java
+@@ -85,7 +_,7 @@
+                 other = (Mob)var5.next();
+                 if (this.mob != other
+                     && other.getTarget() == null
+-                    && (!(this.mob instanceof TamableAnimal) || ((TamableAnimal)this.mob).getOwner() == ((TamableAnimal)other).getOwner())
++                    && (!(this.mob instanceof TamableAnimal) || ((TamableAnimal)this.mob).getOwnerRaw() == ((TamableAnimal)other).getOwnerRaw()) // Canvas - region threading
+                     && !other.isAlliedTo(this.mob.getLastHurtByMob())) {
+                     if (this.toIgnoreAlert == null) {
+                         break;
