@@ -2,6 +2,7 @@ package io.canvasmc.canvas.world.waypoints;
 
 import ca.spottedleaf.concurrentutil.collection.MultiThreadedQueue;
 import ca.spottedleaf.moonrise.common.util.TickThread;
+import io.canvasmc.canvas.GlobalConfiguration;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -69,7 +70,7 @@ public class RegionThreadingWaypointManager extends ServerWaypointManager {
     }
 
     public boolean isLocatorBarDisabled() {
-        return !super.locatorBarEnabled;
+        return !super.locatorBarEnabled || GlobalConfiguration.getInstance().disableLocatorBarInAllWorlds;
     }
 
     @Override

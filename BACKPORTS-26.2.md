@@ -1,20 +1,20 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (27 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (28 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 23 |
+| Ported fixes | 24 |
 | Ported performance | 4 |
 | Deferred (temporary skip) | 11 |
 | Skipped (reason required) | 28 |
 
 ---
 
-## Fixes (23)
+## Fixes (24)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -41,6 +41,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`95f34160`](https://github.com/CraftCanvasMC/Canvas/commit/95f34160) | `included` | `DONE (adapted)` | Cleanup ender pearls: always track ender pearls on `ServerPlayer` and remove `restoreVanillaEnderPearlBehavior` toggle |
 | [`4ad5c341`](https://github.com/CraftCanvasMC/Canvas/commit/4ad5c341) | `included` | `DONE (adapted)` | Fix JSON-RPC server with region threading (tick on global tick, extract `SaveAllCommand#triggerSaveEverything`, make JSON-RPC services region-aware) |
 | [`91776872`](https://github.com/CraftCanvasMC/Canvas/commit/91776872) | `included` | `DONE (adapted)` | Improve `/save-all` command logging with 1-second throttled progress and elapsed completion time |
+| [`b107787a`](https://github.com/CraftCanvasMC/Canvas/commit/b107787a) | `included` | `DONE (adapted)` | Add `disableLocatorBarInAllWorlds` config option to globally disable the locator bar rewrite |
 
 ---
 
