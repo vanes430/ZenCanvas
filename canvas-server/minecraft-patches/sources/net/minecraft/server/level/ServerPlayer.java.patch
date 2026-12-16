@@ -460,13 +460,19 @@
          this.level().removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
  
          this.spawnIn(destination);
-@@ -1949,9 +_,6 @@
+@@ -1949,9 +_,12 @@
      public void preChangeDimension() {
          super.preChangeDimension();
          this.stopUsingItem();
 -        // if not suspending, we resume flushing. we check this on pre dimension change
 -        // since this is called for portaling *and* cross-region teleports
 -        if (!this.connection.suspendFlushingOnServerThread) this.connection.resumeFlushing(); // Canvas - optimize flush calls with region threading
++
++        // inventory menus should be closed on cross region teleports
++        if (this.inventoryMenu != this.containerMenu) {
++            // there is a "teleport" reason, but that is not called anymore as of 1.21.10
++            closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason.PLAYER);
++        }
      }
      // Canvas start - region threading
  
