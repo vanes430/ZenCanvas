@@ -9,6 +9,14 @@
  import net.minecraft.network.PacketSendListener;
  import net.minecraft.network.chat.Component;
  import net.minecraft.network.chat.MutableComponent;
+@@ -84,6 +_,7 @@
+                 player.getBukkitEntity().updateRegion(into);
+                 into.nearbyPlayers.addPlayer(player);
+             }
++            into.endCreditsPlayers.addAll(from.endCreditsPlayers); // Canvas - region threading
+             for (final Entity entity : from.allEntities) {
+                 into.allEntities.add(entity);
+                 entity.updateTicks(fromTickOffset, fromRedstoneTimeOffset);
 @@ -120,7 +_,13 @@
              }
              for (final TickingBlockEntity tileEntityWrapped : from.blockEntityTickers) {
@@ -24,6 +32,22 @@
                  if (tileEntity != null) {
                      tileEntity.updateTicks(fromTickOffset, fromRedstoneTimeOffset);
                  }
+@@ -179,6 +_,15 @@
+                 player.getBukkitEntity().updateRegion(into);
+                 into.nearbyPlayers.addPlayer(player);
+             }
++            // Canvas start - region threading
++            for (final ServerPlayer player : from.endCreditsPlayers) {
++                final ChunkPos pos = player.chunkPosition();
++                final RegionizedWorldData into = regionToData.get(CoordinateUtils.getChunkKey(pos.x() >> chunkToRegionShift, pos.z() >> chunkToRegionShift));
++
++                // we placed tickets at the fountain, the world data must exist
++                into.endCreditsPlayers.add(player);
++            }
++            // Canvas end - region threading
+             for (final Entity entity : from.allEntities) {
+                 final ChunkPos pos = entity.chunkPosition();
+                 // Note: It is impossible for an entity in the world to _not_ be in an entity chunk, which means
 @@ -248,7 +_,18 @@
                    //       marked as removed. So if there is no section, it's probably removed!
              }
@@ -54,6 +78,29 @@
  
      // misc. fields
      private boolean isHandlingTick;
+@@ -343,6 +_,22 @@
+     // entities
+     // this is copy on write to allow packet processing to iterate safely
+     private final CopyOnWriteArrayList<ServerPlayer> localPlayers = new CopyOnWriteArrayList<>();
++    // Canvas start - region threading
++    // we keep this as a COWAL for the iterator safety
++    public final CopyOnWriteArrayList<ServerPlayer> endCreditsPlayers = new CopyOnWriteArrayList<>();
++
++    public void addToEndCredits(final ServerPlayer entityPlayer) {
++        // resume flushing and add to credits list
++        entityPlayer.connection.resumeFlushing();
++        endCreditsPlayers.add(entityPlayer);
++    }
++
++    public void removeFromEndCredits(final ServerPlayer entityPlayer) {
++        // resume flushing and remove from credits list
++        entityPlayer.connection.resumeFlushing();
++        endCreditsPlayers.remove(entityPlayer);
++    }
++    // Canvas end - region threading
+     private final NearbyPlayers nearbyPlayers;
+     public final io.papermc.paper.threadedregions.EntityScheduler.EntitySchedulerTickList entitySchedulerTickList = new io.papermc.paper.threadedregions.EntityScheduler.EntitySchedulerTickList();
+     private final ReferenceList<Entity> allEntities = new ReferenceList<>(EMPTY_ENTITY_ARRAY);
 @@ -358,8 +_,8 @@
      private final LevelTicks<Fluid> fluidLevelTicks;
  
