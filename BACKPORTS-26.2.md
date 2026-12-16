@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (77)
+## Fixes (78)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -95,6 +95,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`52c9f1f6`](https://github.com/CraftCanvasMC/Canvas/commit/52c9f1f6) | `included` | `DONE` | Stop mob navigation in `Mob#removeAfterChangingDimensions()` on async teleport |
 | [`6836f455`](https://github.com/CraftCanvasMC/Canvas/commit/6836f455) | `included` | `DONE (adapted)` | Add `EntityRegionTransferState` tracking, `TickThread#getEntityContext` / `ThreadViolationException` verbose thread checks, and `WorldShutdownThread` transfer-state integration (#306) |
 | [`ef4570e0`](https://github.com/CraftCanvasMC/Canvas/commit/ef4570e0) | `included` | `DONE` | Remove redundant `TickGuard` check in `ServerLevel#addEntity` (already checked in `ServerEntityLookup`) |
+| [`9e963f25`](https://github.com/CraftCanvasMC/Canvas/commit/9e963f25) | `included` | `DONE` | Extend `EntityRegionTransferState.AbstractTransferState#toString()` to include extra info and full calltrace |
 
 ---
 

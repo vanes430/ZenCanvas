@@ -91,7 +91,24 @@ public interface EntityRegionTransferState {
 
         @Override
         public String toString() {
-            return getType();
+            final StringBuilder builder = new StringBuilder("\"" + getType() + "\":" + getExtra());
+            final List<StackTraceElement> callTrace = getCallTrace();
+
+            for (int i = 0; i < callTrace.size(); i++) {
+                if (i == 0) {
+                    builder.append("\n");
+                }
+
+                final StackTraceElement ste = callTrace.get(i);
+
+                builder.append("\t\tat ").append(ste);
+
+                if (i < callTrace.size() - 1) {
+                    builder.append("\n");
+                }
+            }
+
+            return builder.toString();
         }
     }
 
