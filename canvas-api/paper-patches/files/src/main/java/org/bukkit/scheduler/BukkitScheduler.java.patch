@@ -1,0 +1,10 @@
+--- a/src/main/java/org/bukkit/scheduler/BukkitScheduler.java
++++ b/src/main/java/org/bukkit/scheduler/BukkitScheduler.java
+@@ -16,6 +_,7 @@
+  */
+ // Folia end - add new schedulers
+ @Deprecated
++@io.canvasmc.canvas.Unsupported // Canvas - region threading
+ public interface BukkitScheduler {
+ 
+     /**

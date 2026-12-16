@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (61)
+## Fixes (62)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -79,6 +79,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`0c7cdcea`](https://github.com/CraftCanvasMC/Canvas/commit/0c7cdcea) | `included` | `DONE` | Fix `BiomeManager#getBiome` pruning lower-bound calculation (`minDistanceX/Y/Z` with `<=`) (#311) |
 | [`72e34530`](https://github.com/CraftCanvasMC/Canvas/commit/72e34530) | `included` | `DONE (adapted)` | Handle missing `"level"` entry gracefully in `EnderPearls.Pearl#spawn()` instead of throwing |
 | [`29615ea1`](https://github.com/CraftCanvasMC/Canvas/commit/29615ea1) | `included` | `DONE` | Skip `conn.tick()` when `conn.handleConnectionDisconnectOnNextTick` is set in `RegionizedServer` and `RegionizedWorldData` |
+| [`0530aafa`](https://github.com/CraftCanvasMC/Canvas/commit/0530aafa) | `included` | `DONE (adapted)` | Add `@io.canvasmc.canvas.Unsupported` annotation and mark unsupported Bukkit/Paper APIs (`Datapack#setEnabled`, `Server#reload*`/`unloadWorld`, `ServerTickManager`, `BukkitScheduler`, `Entity#teleport`, `World#getTickableTileEntityCount`) |
 
 ---
 
