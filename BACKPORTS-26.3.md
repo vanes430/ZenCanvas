@@ -23,7 +23,7 @@
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
 | [`a0176e8e`](https://github.com/CraftCanvasMC/Canvas/commit/a0176e8e) | `included` | `DONE (adapted)` | Fix #349: make `BalancedPrioritisedThreadPool.OrderedStreamGroup.Queue` non-final and extend it in `BalancedChunkSystem` so `ChunkTaskScheduler` executor fields keep upstream type for plugin compat |
-| [`5d695174`](https://github.com/CraftCanvasMC/Canvas/commit/5d695174) | `TBD` | `TODO` | Fix #346: add `TickThread.ensureTickThread` checks to `CraftPlayer` shoulder entity methods and snap deserialized shoulder entity to player release position |
+| [`5d695174`](https://github.com/CraftCanvasMC/Canvas/commit/5d695174) | `included` | `DONE (adapted)` | Fix #346: add `TickThread.ensureTickThread` checks to `CraftPlayer` shoulder entity methods and snap deserialized shoulder entity to player release position |
 | [`cc4e7611`](https://github.com/CraftCanvasMC/Canvas/commit/cc4e7611) | `TBD` | `TODO` | Remove obsolete `canvas$isDyingFromWitherRose` hack in `ServerPlayer` and `LivingEntity` (Folia#388) |
 | [`4a717828`](https://github.com/CraftCanvasMC/Canvas/commit/4a717828) | `TBD` | `TODO` | Pass `reason` instead of `this.removalReason` (which was null) into `Entity#preRemove` |
 | [`230cce23`](https://github.com/CraftCanvasMC/Canvas/commit/230cce23) | `TBD` | `TODO` | Properly portal `ShulkerBullet` and `AbstractArrow` by returning early when `handlePortal()` returns `true` |
@@ -79,7 +79,6 @@
 | [`4f19441f`](https://github.com/CraftCanvasMC/Canvas/commit/4f19441f) | `TBD` | `TODO` | Use `DecimalFormats` (root locale) for TPS/MSPT/util numbers in `CommandServerHealth` |
 | [`bf0cda37`](https://github.com/CraftCanvasMC/Canvas/commit/bf0cda37) | `TBD` | `TODO` | Preserve `ScheduledTick#priority()` when offsetting ticks on region merge in `LevelChunkTicks` |
 | [`97ae024c`](https://github.com/CraftCanvasMC/Canvas/commit/97ae024c) | `TBD` | `TODO` | Call `this.resetPosition()` when `this.tickCount == 0` in `ServerGamePacketListenerImpl` to fix "moved too quickly" warnings on join |
-
 | [`b35f6a3f`](https://github.com/CraftCanvasMC/Canvas/commit/b35f6a3f) | `TBD` | `TODO` | `PlayerList#pushPendingJoin`: count only LOGIN phase (`ServerLoginPacketListenerImpl`) against `maxJoinsPerTick` and use `Object2ObjectOpenHashMap` (bundled in Update Upstream) |
 | [`69c370ae`](https://github.com/CraftCanvasMC/Canvas/commit/69c370ae) | `TBD` | `TODO` | `PaperPotionBrewer#resetPotionMixes`: replace `AsyncCatcher.catchOp` with `RegionizedServer.ensureGlobalTickThread` (bundled in Update Upstream) |
 | [`80e6f1f5`](https://github.com/CraftCanvasMC/Canvas/commit/80e6f1f5) | `TBD` | `TODO` | `ServerPlayer`: move `stopUsingItem()` from `preCommonTeleportAsync` to `preChangeDimension` so common teleports don't cancel item use (bundled in Update Upstream) |
