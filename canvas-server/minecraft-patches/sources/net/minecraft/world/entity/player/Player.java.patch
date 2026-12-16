@@ -92,6 +92,15 @@
          return true;
      }
  
+@@ -1374,7 +_,7 @@
+ 
+     // Folia start - region threading
+     @Override
+-    protected void preRemove(RemovalReason reason) {
++    protected void preRemove(final RemovalReason reason) {
+         super.preRemove(reason);
+         this.fishing = null;
+     }
 @@ -1946,6 +_,7 @@
      }
  

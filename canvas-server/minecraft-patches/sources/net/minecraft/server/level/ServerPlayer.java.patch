@@ -1,5 +1,14 @@
 --- a/net/minecraft/server/level/ServerPlayer.java
 +++ b/net/minecraft/server/level/ServerPlayer.java
+@@ -202,7 +_,7 @@
+ 
+ public class ServerPlayer extends Player implements ca.spottedleaf.moonrise.patches.chunk_system.player.ChunkSystemServerPlayer { // Paper - rewrite chunk system
+     private static final Logger LOGGER = LogUtils.getLogger();
+-    public static final long LAST_SAVE_ABSENT = Long.MIN_VALUE; public long lastSave = LAST_SAVE_ABSENT; // Paper // Folia - threaded regions - changed to nanoTime
++    public long lastSave = System.nanoTime(); // Paper // Folia - threaded regions - changed to nanoTime
+     private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_XZ = 32;
+     private static final int NEUTRAL_MOB_DEATH_NOTIFICATION_RADII_Y = 10;
+     private static final int FLY_STAT_RECORDING_SPEED = 25;
 @@ -270,7 +_,15 @@
      // Canvas start - region threading
      public final it.unimi.dsi.fastutil.objects.Object2ObjectMap<net.minecraft.world.waypoints.WaypointTransmitter, net.minecraft.world.waypoints.WaypointTransmitter.Connection>
@@ -118,14 +127,6 @@
      public void trackEnteredOrExitedLavaOnVehicle() {
          if (this.getVehicle() != null && this.getVehicle().isInLava()) {
              if (this.enteredLavaOnVehiclePosition == null) {
-@@ -1451,6 +_,7 @@
-         if (killer != null) {
-             this.awardStat(Stats.ENTITY_KILLED_BY.get(killer.getType()));
-             killer.awardKillScore(this, source);
-+            if (source.is(DamageTypes.WITHER_SKULL)) this.canvas$isDyingFromWitherRose = true; // Canvas - fix Folia#388
-             this.createWitherRose(killer);
-         }
- 
 @@ -1639,7 +_,10 @@
      protected void onAttributeUpdated(final Holder<Attribute> attribute) {
          if (attribute.is(Attributes.WAYPOINT_RECEIVE_RANGE)) {
@@ -138,6 +139,19 @@
                  waypointManager.addPlayer(this);
              } else {
                  waypointManager.removePlayer(this);
+@@ -1667,7 +_,11 @@
+             if (!forced && consumeSpawnBlock && standUpPosition.isPresent()) {
+                 // Canvas start - region threading
+                 consumeAnchorCharge = () -> level.canvas$loadOrRunAtChunksAsync(pos, 1, ca.spottedleaf.concurrentutil.util.Priority.NORMAL, () -> {
+-                    level.setBlock(pos, blockState.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, blockState.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
++                    final BlockState respawnBlock = level.getBlockState(pos);
++                    if (respawnBlock.getBlock() instanceof RespawnAnchorBlock && blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) {
++                        // respawn block still valid, update
++                        level.setBlock(pos, blockState.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, blockState.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
++                    }
+                 });
+                 // Canvas end - region threading
+             }
 @@ -1727,15 +_,22 @@
          }
          // Canvas end - region threading
@@ -164,7 +178,15 @@
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot respawn entity async");
  
          this.getBukkitEntity(); // force bukkit entity to be created before TPing
-@@ -1752,49 +_,51 @@
+@@ -1745,56 +_,58 @@
+         }
+ 
+         if (!this.hasNullCallback()) {
+-            this.unRide();
++            this.unRide(true);
+         }
+ 
+         if (this.isVehicle() || this.isPassenger()) {
              throw new IllegalStateException("Dead player should not be a vehicle or passenger");
          }
  
@@ -460,13 +482,19 @@
          this.level().removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
  
          this.spawnIn(destination);
-@@ -1949,9 +_,6 @@
+@@ -1949,9 +_,12 @@
      public void preChangeDimension() {
          super.preChangeDimension();
          this.stopUsingItem();
 -        // if not suspending, we resume flushing. we check this on pre dimension change
 -        // since this is called for portaling *and* cross-region teleports
 -        if (!this.connection.suspendFlushingOnServerThread) this.connection.resumeFlushing(); // Canvas - optimize flush calls with region threading
++
++        // inventory menus should be closed on cross region teleports
++        if (this.inventoryMenu != this.containerMenu) {
++            // there is a "teleport" reason, but that is not called anymore as of 1.21.10
++            closeContainer(org.bukkit.event.inventory.InventoryCloseEvent.Reason.PLAYER);
++        }
      }
      // Canvas start - region threading
  

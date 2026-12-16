@@ -1,5 +1,14 @@
 --- a/net/minecraft/world/level/border/WorldBorder.java
 +++ b/net/minecraft/world/level/border/WorldBorder.java
+@@ -27,7 +_,7 @@
+     );
+     private final WorldBorder.Settings settings;
+     private boolean initialized;
+-    private final List<BorderChangeListener> listeners = Lists.newArrayList();
++    private final List<BorderChangeListener> listeners = new java.util.concurrent.CopyOnWriteArrayList<>(); // Canvas - thread-safe world border listeners
+     private double damagePerBlock = 0.2;
+     private double safeZone = 5.0;
+     private int warningTime = 15;
 @@ -392,6 +_,8 @@
          WorldBorder.BorderExtent update();
  

@@ -1,5 +1,14 @@
 --- a/io/papermc/paper/threadedregions/TickRegions.java
 +++ b/io/papermc/paper/threadedregions/TickRegions.java
+@@ -34,7 +_,7 @@
+     }
+ 
+     private static boolean initialised;
+-    public static boolean started;
++    public static volatile boolean started;
+     private static TickRegionScheduler scheduler;
+ 
+     public static TickRegionScheduler getScheduler() {
 @@ -104,6 +_,19 @@
      public void onRegionDestroy(final ThreadedRegionizer.ThreadedRegion<TickRegionData, TickRegionSectionData> region) {
          // nothing for now
@@ -20,6 +29,55 @@
      }
  
      @Override
+@@ -275,18 +_,28 @@
+             }
+ 
+             final RegionizedWorldData worldData = this.world.getCurrentWorldData();
++            final java.util.List<ServerPlayer> localPlayers = worldData.getLocalPlayers();
++            for (final ServerPlayer player : localPlayers) {
++                player.connection.suspendFlushing();
++            }
++
+             boolean hasPacketsNew = false;
+-
+-            for (final ServerPlayer player : worldData.getLocalPlayers()) {
+-                final PacketProcessor packetProcessor = player.getBukkitEntity().packetProcessor;
+-                if (!packetProcessor.hasPackets()) {
+-                    continue;
+-                }
+-                if (!TickThread.isTickThreadFor(player)) {
+-                    continue;
+-                }
+-                if (packetProcessor.executeSinglePacket()) {
+-                    hasPacketsNew |= packetProcessor.hasPackets();
++            try {
++                for (final ServerPlayer player : localPlayers) {
++                    final PacketProcessor packetProcessor = player.getBukkitEntity().packetProcessor;
++                    if (!packetProcessor.hasPackets()) {
++                        continue;
++                    }
++                    if (!TickThread.isTickThreadFor(player)) {
++                        continue;
++                    }
++                    if (packetProcessor.executeSinglePacket()) {
++                        hasPacketsNew |= packetProcessor.hasPackets();
++                    }
++                }
++            } finally {
++                for (final ServerPlayer player : localPlayers) {
++                    player.connection.resumeFlushing();
+                 }
+             }
+ 
+@@ -294,7 +_,7 @@
+                 this.hasPackets.set(false);
+ 
+                 // handle race condition: packet added during packet processing
+-                for (final ServerPlayer player : worldData.getLocalPlayers()) {
++                for (final ServerPlayer player : localPlayers) {
+                     if (player.getBukkitEntity().packetProcessor.hasPackets()) {
+                         this.hasPackets.set(true);
+                         break;
 @@ -539,7 +_,7 @@
  
              if (processedChunkTask) {
