@@ -100,7 +100,7 @@
 | [`0b3d2978`](https://github.com/CraftCanvasMC/Canvas/commit/0b3d2978) | `included` | `DONE` | Optimize `CraftEntityType` `MINECRAFT_TO_BUKKIT_KEY_CACHE` lookup (`putIfAbsent`) and enable `cacheMinecraft2BukkitEntityTypeConversion` by default |
 | [`24034fe6`](https://github.com/CraftCanvasMC/Canvas/commit/24034fe6) | `included` | `DONE` | Cache `worldData.regionData.getCurrentTick()` in `ActivationRange`, `Entity`, and `PistonMovingBlockEntity` to avoid repeated `RegionizedServer.getCurrentTick()` thread lookups |
 | [`6c907c03`](https://github.com/CraftCanvasMC/Canvas/commit/6c907c03) | `included` | `DONE` | Avoid copying entire `seenBy` set in `ChunkMap.TrackedEntity` by collecting only players that left before calling `removePlayer` |
-| [`958848ff`](https://github.com/CraftCanvasMC/Canvas/commit/958848ff) | `TBD` | `TODO` | Batch consecutive `Connection` packet sends and flushes into a single Netty event-loop task (`0007-Batch-Connection-Packet-Writes.patch`) |
+| [`958848ff`](https://github.com/CraftCanvasMC/Canvas/commit/958848ff) | `included` | `DONE` | Batch consecutive `Connection` packet sends and flushes into a single Netty event-loop task (`0007-Batch-Connection-Packet-Writes.patch`) |
 | [`846f94a9`](https://github.com/CraftCanvasMC/Canvas/commit/846f94a9) | `TBD` | `TODO` | Only call `chunkHolderManager.processTicketUpdates()` in `RegionizedTaskQueue` when chunk/global tasks actually executed |
 
 ---
