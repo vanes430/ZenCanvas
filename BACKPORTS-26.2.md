@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (39)
+## Fixes (40)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -57,6 +57,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`332533c7`](https://github.com/CraftCanvasMC/Canvas/commit/332533c7) | `included` | `DONE (adapted)` | Fix non-player `LivingEntity` waypoint transmitter cast in `RegionThreadingWaypointManager` |
 | [`17f40c83`](https://github.com/CraftCanvasMC/Canvas/commit/17f40c83) | `included` | `DONE` | Throw `UnsupportedOperationException` in `MCUtil#ensureMain(String, Supplier)` under region threading |
 | [`e5b85ba6`](https://github.com/CraftCanvasMC/Canvas/commit/e5b85ba6) | `included` | `DONE` | Allow async iteration of scoreboard objectives and score access in `Scoreboard` (#294) |
+| [`2bef2604`](https://github.com/CraftCanvasMC/Canvas/commit/2bef2604) | `included` | `DONE (adapted)` | Port Folia upstream fixes: `Entity#fixPassengerDesync()` on region tick and disconnect guard for out-of-region teleport accept packets |
 
 ---
 

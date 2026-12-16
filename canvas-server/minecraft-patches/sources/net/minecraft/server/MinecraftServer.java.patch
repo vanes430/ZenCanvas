@@ -37,6 +37,17 @@
              // run all player packets
              for (ServerPlayer player : new java.util.ArrayList<>(region.world.getCurrentWorldData().getLocalPlayers())) {
                  PacketProcessor packetProcessor = ((org.bukkit.craftbukkit.entity.CraftPlayer)player.getBukkitEntity()).packetProcessor;
+@@ -1676,6 +_,10 @@
+ 
+                 scheduler.executeTick();
+             }
++            // fix passenger desync
++            for (final net.minecraft.world.entity.Entity entity : region.world.getCurrentWorldData().getLocalEntitiesCopy()) {
++                entity.fixPassengerDesync();
++            }
+         }
+         // Canvas start - rewrite world load and unload
+         if (region.world.canvas$unloadTicket.isPresent()) {
 @@ -1870,6 +_,8 @@
          if (false) while (!this.processQueue.isEmpty()) { // Folia - region threading
              this.processQueue.remove().run();

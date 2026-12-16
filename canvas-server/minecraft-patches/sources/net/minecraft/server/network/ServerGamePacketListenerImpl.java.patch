@@ -9,6 +9,26 @@
          this.chatMessageChain = new FutureChain(server.chatExecutor); // CraftBukkit - async chat
          this.tickEndEvent = new io.papermc.paper.event.packet.ClientTickEndEvent(player.getBukkitEntity()); // Paper - add client tick end event
          this.playerGameConnection =  new io.papermc.paper.connection.PaperPlayerGameConnection(this); // Paper
+@@ -807,6 +_,19 @@
+                 this.disconnect(Component.translatable("multiplayer.disconnect.invalid_player_movement"), org.bukkit.event.player.PlayerKickEvent.Cause.INVALID_PLAYER_MOVEMENT); // Paper - kick event cause
+                 return;
+             }
++            // Folia start - region threading - do not allow out of region teleport accept
++
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(
++                this.player.level(),
++                ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkCoordinate(this.awaitingPositionFromClient.x),
++                ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkCoordinate(this.awaitingPositionFromClient.z),
++                1
++            )) {
++                LOGGER.warn("Disconnecting '{}' for out of region teleport accept", this.player.getScoreboardName());
++                this.disconnect(Component.translatable("multiplayer.disconnect.invalid_player_movement"), org.bukkit.event.player.PlayerKickEvent.Cause.INVALID_PLAYER_MOVEMENT);
++                return;
++            }
++            // Folia end - region threading - do not allow out of region teleport accept
+ 
+             this.player
+                 .absSnapTo(
 @@ -1074,7 +_,7 @@
          PacketUtils.ensureRunningOnSameThread(packet, this, level);
          BlockPos pos = packet.pos();

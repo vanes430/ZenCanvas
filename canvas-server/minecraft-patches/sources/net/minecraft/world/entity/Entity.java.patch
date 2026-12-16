@@ -220,6 +220,91 @@
                      ca.spottedleaf.concurrentutil.util.Priority.HIGH,
                      (chunks) -> {
                          BlockUtil.FoundRectangle portal =
+@@ -5019,6 +_,84 @@
+ 
+         return true;
+     }
++
++    public void fixPassengerDesync() {
++        if (this.isPassenger() || !this.isVehicle()) {
++            return;
++        }
++
++        final List<Entity> indirectPassengers = (List<Entity>)this.getIndirectPassengers();
++        final List<ChunkPos> positions = new java.util.ArrayList<>(indirectPassengers.size() + 1);
++
++        positions.add(this.chunkPosition);
++
++        for (final Entity passenger : this.getIndirectPassengers()) {
++            positions.add(passenger.chunkPosition);
++        }
++
++        int maxDistance = Integer.MIN_VALUE;
++        for (int i = 0; i < positions.size(); ++i) {
++            for (int j = i + 1; j < positions.size(); ++j) {
++                final ChunkPos from = positions.get(i);
++                final ChunkPos to = positions.get(j);
++
++                final int diffX = to.x() - from.x();
++                final int diffZ = to.z() - from.z();
++
++                final int dist = Math.max(Math.abs(diffX), Math.abs(diffZ));
++                maxDistance = Math.max(maxDistance, dist);
++            }
++        }
++
++        if (maxDistance <= 1) {
++            return;
++        }
++
++        LOGGER.warn("Vehicle {} desynced from passengers by {} chunks, teleporting to root vehicle", this, maxDistance);
++        for (final Entity passenger : indirectPassengers) {
++            LOGGER.warn("Desynced passenger {} has vehicle {}", passenger, passenger.getVehicle());
++        }
++
++        // force connect the chunks between this entity and its passengers
++        final ChunkPos srcChunk = this.chunkPosition;
++
++        for (final Entity passenger : indirectPassengers) {
++            final ChunkPos dstChunk = passenger.chunkPosition;
++
++            final int srcX = Math.min(srcChunk.x(), dstChunk.x());
++            final int dstX = Math.max(srcChunk.x(), dstChunk.x());
++
++            final int srcZ = Math.min(srcChunk.z(), dstChunk.z());
++            final int dstZ = Math.max(srcChunk.z(), dstChunk.z());
++
++            if (srcX == dstX && srcZ == dstZ) {
++                continue;
++            }
++
++            // along x
++            for (int currX = srcX; currX <= dstX; ++currX) {
++                final ChunkPos pos = new ChunkPos(currX, srcZ);
++                ((ServerLevel)this.level()).getChunkSource().addTicketAtLevel(
++                    TicketType.UNKNOWN, pos, ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL
++                );
++            }
++
++            // along z
++            for (int currZ = srcZ; currZ <= dstZ; ++currZ) {
++                final ChunkPos pos = new ChunkPos(dstX, currZ);
++                ((ServerLevel)this.level()).getChunkSource().addTicketAtLevel(
++                    TicketType.UNKNOWN, pos, ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL
++                );
++            }
++        }
++
++        this.teleportAsync(
++            (ServerLevel)this.level(), this.position, null, null, null,
++            org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.UNKNOWN, Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS,
++            null
++        );
++    }
++
+     // Folia end - region threading
+ 
+     public @Nullable Entity teleport(TeleportTransition transition) { // Paper - remove param final
 @@ -5256,7 +_,7 @@
  
      public boolean canTeleport(final Level from, final Level to) {
