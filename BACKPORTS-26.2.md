@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (44)
+## Fixes (45)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -62,6 +62,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`2624a2dc`](https://github.com/CraftCanvasMC/Canvas/commit/2624a2dc) | `included` | `DONE` | Schedule per-player advancement and recipe reloads in `PlayerList` for `CraftServer#updateResources` |
 | [`612d903b`](https://github.com/CraftCanvasMC/Canvas/commit/612d903b) | `included` | `DONE` | Disable `CraftServer#reload` with `UnsupportedOperationException` under region threading |
 | [`497a5408`](https://github.com/CraftCanvasMC/Canvas/commit/497a5408) | `included` | `DONE` | Disable `PaperDatapack#setEnabled` with `UnsupportedOperationException` under region threading |
+| [`8aba8c2b`](https://github.com/CraftCanvasMC/Canvas/commit/8aba8c2b) | `included` | `DONE (adapted)` | Thread-check `SimpleCriterionTrigger` / `ServerRecipeBook` and schedule cross-region criterion triggers (`LivingEntity`, `ZombieVillager`, `AbstractArrow`, `TargetBlock`, `LightningBolt`, `EnderDragonFight`) |
 
 ---
 

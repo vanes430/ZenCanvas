@@ -1,5 +1,14 @@
 --- a/net/minecraft/world/level/dimension/end/EnderDragonFight.java
 +++ b/net/minecraft/world/level/dimension/end/EnderDragonFight.java
+@@ -154,7 +_,7 @@
+             Mth.createInsecureUUID(level.getRandom()), EVENT_DISPLAY_NAME, BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS
+         );
+         this.dragonEvent.setPlayBossMusic(true).setCreateWorldFog(true);
+-        this.validPlayer = EntitySelector.ENTITY_STILL_ALIVE.and(EntitySelector.withinDistance(origin.getX(), 128 + origin.getY(), origin.getZ(), 192.0));
++        this.validPlayer = EntitySelector.ENTITY_STILL_ALIVE.and(ca.spottedleaf.moonrise.common.util.TickThread::isTickThreadFor).and(EntitySelector.withinDistance(origin.getX(), 128 + origin.getY(), origin.getZ(), 192.0)); // Canvas - region threading
+         // Paper start - Add config to disable ender dragon legacy check
+         if (this.isDirty() && !level.paperConfig().entities.spawning.scanForLegacyEnderDragon) {
+             this.needsStateScanning = false;
 @@ -223,7 +_,34 @@
          } else {
              this.level.getChunkSource().removeTicketWithRadius(TicketType.DRAGON, new ChunkPos(0, 0), 9);

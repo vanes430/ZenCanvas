@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/entity/LightningBolt.java
++++ b/net/minecraft/world/entity/LightningBolt.java
+@@ -126,7 +_,7 @@
+                             entityx -> entityx.isAlive() && !this.hitEntities.contains(entityx)
+                         );
+ 
+-                    for (ServerPlayer player : ((ServerLevel)this.level()).getPlayers(playerx -> playerx.distanceTo(this) < 256.0F)) {
++                    for (ServerPlayer player : ((ServerLevel)this.level()).getPlayers(playerx -> ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(playerx) && playerx.distanceTo(this) < 256.0F)) { // Canvas - region threading - while unlikely, it's good to be sure that they are in the same region anyway
+                         CriteriaTriggers.LIGHTNING_STRIKE.trigger(player, this, viewers);
+                     }
+                 }
