@@ -22,6 +22,14 @@
      }
  
      // Folia start - region threading
+@@ -715,6 +_,7 @@
+     }
+     public final io.papermc.paper.threadedregions.RegionizedTaskQueue.WorldRegionTaskData taskQueueRegionData = new io.papermc.paper.threadedregions.RegionizedTaskQueue.WorldRegionTaskData(this);
+     // Canvas start - region threading
++    // note: *never* pop the unload ticket, EVER.
+     public final io.canvasmc.canvas.util.ticket.TicketHolder<io.canvasmc.canvas.util.ticket.UnloadTicket>
+         canvas$unloadTicket = new io.canvasmc.canvas.util.ticket.TicketHolder<>();
+     // this lock should be used whenever we need to check or modify the unload state of the world
 @@ -1038,71 +_,84 @@
      // Paper start - optimise random ticking
      private final io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource simpleRandom = io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource.INSTANCE; // Folia - region threading

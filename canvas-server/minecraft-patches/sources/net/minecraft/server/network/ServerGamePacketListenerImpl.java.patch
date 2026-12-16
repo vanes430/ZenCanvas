@@ -223,6 +223,35 @@
                  if (this.player.isWithinEntityInteractionRange(target.getBoundingBox(), io.papermc.paper.configuration.GlobalConfiguration.get().misc.clientInteractionLeniencyDistance.or(3.0))) { // Paper - configurable lenience
                      if (target.isPickable()) {
                          this.player.setCamera(target);
+@@ -3079,7 +_,27 @@
+                 if (this.player.wonGame) {
+                     // Folia start - region threading
+                     if (true) {
+-                        this.player.exitEndCredits();
++                        // Canvas start - region threading
++
++                        // packets are scheduled to the global tick for players in
++                        // the end credits.
++
++                        io.papermc.paper.threadedregions.RegionizedServer.getInstance().taskQueue.queueTickTaskQueue(
++                            this.player.level(),
++                            this.player.chunkPosition().x(),
++                            this.player.chunkPosition().z(),
++                            () -> {
++
++                                // the player is in a state of "limbo" where they
++                                // can't actually move from their original position,
++                                // so while fragile, this is technically safe to
++                                // schedule to without worrying about being off-region
++
++                                ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.player, "Cannot exit from end credits async");
++                                this.player.exitEndCredits();
++                            }
++                        );
++                        // Canvas end - region threading
+                         return;
+                     }
+                     // Folia end - region threading
 @@ -3817,7 +_,7 @@
      private void resetPlayerChatState(final RemoteChatSession chatSession) {
          this.chatSession = chatSession;

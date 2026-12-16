@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (80)
+## Fixes (81)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -98,6 +98,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`9e963f25`](https://github.com/CraftCanvasMC/Canvas/commit/9e963f25) | `included` | `DONE` | Extend `EntityRegionTransferState.AbstractTransferState#toString()` to include extra info and full calltrace |
 | [`86aa9cb1`](https://github.com/CraftCanvasMC/Canvas/commit/86aa9cb1) | `included` | `DONE` | Clear `EntityRegionTransferState` in `Entity#teleportAsync` when `TeleportValidationException` precheck fails |
 | [`a1943fae`](https://github.com/CraftCanvasMC/Canvas/commit/a1943fae) | `included` | `DONE` | Pass `entityPearl` instead of `player` to `eventEntityDamager` in `ThrownEnderpearl#attemptTeleport` and clean up region-threading diff |
+| [`71fb6726`](https://github.com/CraftCanvasMC/Canvas/commit/71fb6726) | `included` | `DONE (adapted)` | Refactor Folia end credits fix: `END_CREDITS` ticket, `RespawnArgs` / `respawnPart2`, and region-queued `exitEndCredits()` |
 
 ---
 

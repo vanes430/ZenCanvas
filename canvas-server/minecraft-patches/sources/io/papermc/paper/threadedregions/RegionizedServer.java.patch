@@ -197,6 +197,26 @@
  
      private void tickPlayerSample() {
          final MinecraftServer mcServer = MinecraftServer.getServer();
+@@ -429,14 +_,11 @@
+             }
+ 
+             if (isNotOwnedByGlobalRegion(conn)) {
+-                // Canvas start - region threading
+-                if (!(conn.getPacketListener() instanceof ServerGamePacketListenerImpl gamePacketListener
+-                    && gamePacketListener.player.canvas$isDisplayingEndCredits)) {
+-                    // we actually require that the owning regions remove the connection for us,
+-                    // as it is possible that ownership is transferred back to us
+-                    continue;
+-                }
+-                // Canvas end - region threading
++
++                // we actually require that the owning regions remove the connection for us, as it is possible
++                // that ownership is transferred back to us
++
++                continue;
+             }
+ 
+             if (!conn.isConnected()) {
 @@ -444,6 +_,17 @@
                  conn.handleDisconnection();
                  continue;
