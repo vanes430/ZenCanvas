@@ -318,6 +318,14 @@
          if (!ServerLevel.isInSpawnableBounds(new BlockPos(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockY(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockZ(pos)))) {
              throw new TeleportValidationException("Destination pos not in spawnable bounds");
          }
+@@ -4471,6 +_,7 @@
+             // we silence the catch to replicate what it is in Folia
+             canvas$ensureCanTeleportAsync(destination, pos, teleportFlags);
+         } catch (TeleportValidationException ignored) {
++            clearRegionTransferState();
+             return false;
+         } // else | we passed first go
+         // TODO - all teleport events things actually go HERE
 @@ -4483,8 +_,9 @@
          //     (i.e wrong tick thread, entity removed, or any other check it made before) then
          //     the code needs to throw an exception." - SpottedLeaf
