@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (43)
+## Fixes (44)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -61,6 +61,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`14553ed3`](https://github.com/CraftCanvasMC/Canvas/commit/14553ed3) | `included` | `DONE` | Thread-check `PlayerAdvancements#award` / `revoke` and schedule per-player advancement reload in `CraftMagicNumbers#loadAdvancement` |
 | [`2624a2dc`](https://github.com/CraftCanvasMC/Canvas/commit/2624a2dc) | `included` | `DONE` | Schedule per-player advancement and recipe reloads in `PlayerList` for `CraftServer#updateResources` |
 | [`612d903b`](https://github.com/CraftCanvasMC/Canvas/commit/612d903b) | `included` | `DONE` | Disable `CraftServer#reload` with `UnsupportedOperationException` under region threading |
+| [`497a5408`](https://github.com/CraftCanvasMC/Canvas/commit/497a5408) | `included` | `DONE` | Disable `PaperDatapack#setEnabled` with `UnsupportedOperationException` under region threading |
 
 ---
 
