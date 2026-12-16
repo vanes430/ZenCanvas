@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (59)
+## Fixes (60)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -77,6 +77,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`992acfc9`](https://github.com/CraftCanvasMC/Canvas/commit/992acfc9) | `included` | `DONE` | Restore read-only `/datapack list` and `/datapack list enabled` without reloading `PackRepository` |
 | [`caecb9e0`](https://github.com/CraftCanvasMC/Canvas/commit/caecb9e0) | `included` | `DONE` | Add `entities.experienceOrbsImmuneToExplosions` world config and `ExperienceOrb#isInvulnerableToBase` override |
 | [`0c7cdcea`](https://github.com/CraftCanvasMC/Canvas/commit/0c7cdcea) | `included` | `DONE` | Fix `BiomeManager#getBiome` pruning lower-bound calculation (`minDistanceX/Y/Z` with `<=`) (#311) |
+| [`72e34530`](https://github.com/CraftCanvasMC/Canvas/commit/72e34530) | `included` | `DONE (adapted)` | Handle missing `"level"` entry gracefully in `EnderPearls.Pearl#spawn()` instead of throwing |
 
 ---
 
