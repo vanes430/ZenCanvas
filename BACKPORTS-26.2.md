@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (67)
+## Fixes (68)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -85,6 +85,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`4addbe88`](https://github.com/CraftCanvasMC/Canvas/commit/4addbe88) | `included` | `DONE` | Fix waypoint jitteriness: make `updateWaypointCache()` public and restore live `getAttributeValue` checks in `isTransmittingWaypoint()` / `isReceivingWaypoints()` |
 | [`6a4e150e`](https://github.com/CraftCanvasMC/Canvas/commit/6a4e150e) | `included` | `DONE (adapted)` | Pull Leaf 216 (#312): add `networking.flushLocationWhileKnockback` config to flush player channels and sync location on knockback |
 | [`9d9403bc`](https://github.com/CraftCanvasMC/Canvas/commit/9d9403bc) | `included` | `DONE` | Guard delayed leash restore in `Leashable#restoreLeashFromSave` with `TickThread.isTickThreadFor` |
+| [`649a3c36`](https://github.com/CraftCanvasMC/Canvas/commit/649a3c36) | `included` | `DONE` | Exempt `EnderDragon` from `ServerEntity` velocity-packet filter so summoned dragons don't flap abnormally fast |
 
 ---
 
