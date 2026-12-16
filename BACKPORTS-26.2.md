@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (89)
+## Fixes (90)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -107,6 +107,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`e63c4aa7`](https://github.com/CraftCanvasMC/Canvas/commit/e63c4aa7) | `included` | `DONE` | Add `-DCanvas.isRunningInIDE` system property override for `SharedConstants#IS_RUNNING_IN_IDE` (#332) |
 | [`42ab9439`](https://github.com/CraftCanvasMC/Canvas/commit/42ab9439) | `included` | `DONE (adapted)` | Synchronize `TicketHolder#pop()`/`propagate()`, consume pending `canvas$saveAllTicket` in `TickRegions#onRegionDestroy`, and check dead regions in `CraftServer` world-unload waiter |
 | [`0dfaf2e0`](https://github.com/CraftCanvasMC/Canvas/commit/0dfaf2e0) | `included` | `DONE (adapted)` | Catch `Throwable` instead of `Exception` around `conn.tick()` in `RegionizedServer` and `RegionizedWorldData` |
+| [`3e7736fa`](https://github.com/CraftCanvasMC/Canvas/commit/3e7736fa) | `included` | `DONE (adapted)` | Port Folia #278: per-region `EnvironmentAttributeSystem` sampler cloning (`AttributeTrackSampler#copy()`, `RegionizedWorldData#attributeSamplers`, global tick `invalidateTickCache()`) |
 
 ---
 

@@ -249,6 +249,23 @@
  
                  conn.send(new ClientboundDisconnectPacket(ichatmutablecomponent), PacketSendListener.thenRun(() -> {
                      conn.disconnect(ichatmutablecomponent);
+@@ -474,12 +_,16 @@
+         }
+         // Canvas end - rewrite world load and unload
+         // needs
++        // tick env attributes
+         // worldborder tick
+         // advancing the weather cycle
+         // sleep status thing
+         // updating sky brightness
+         // time ticking (game time + daylight), plus PrimayLevelDat#getScheduledEvents ticking
+ 
++        // tick environment attribute system
++        world.environmentAttributes().invalidateTickCache();
++
+         // Typically, we expect there to be a running region to drain a world's global chunk tasks. However,
+         // this may not be the case - and thus, only the global tick thread can do anything.
+         world.taskQueueRegionData.drainGlobalChunkTasks();
 @@ -504,7 +_,7 @@
  
          world.updateTickData();
