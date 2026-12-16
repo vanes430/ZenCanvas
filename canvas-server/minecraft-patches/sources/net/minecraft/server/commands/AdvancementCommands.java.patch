@@ -24,8 +24,8 @@
 +            .executes((ServerPlayer entityPlayer) -> {
 +                int changedAdvancements = action.perform(entityPlayer, advancements, showAdvancements);
 +                return io.canvasmc.canvas.command.execution.ExecutionCallbacks.mapPairBoth(
-+                    (ac) -> ac + changedAdvancements,
-+                    (pc) -> changedAdvancements > 0 ? pc + 1 : pc
++                    (advancementCount) -> advancementCount + changedAdvancements,
++                    (playerCount) -> changedAdvancements > 0 ? playerCount + 1 : playerCount
 +                );
 +            })
 +            .onComplete((pair, _, css) -> performCallback(
