@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (41)
+## Fixes (42)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -59,6 +59,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`e5b85ba6`](https://github.com/CraftCanvasMC/Canvas/commit/e5b85ba6) | `included` | `DONE` | Allow async iteration of scoreboard objectives and score access in `Scoreboard` (#294) |
 | [`2bef2604`](https://github.com/CraftCanvasMC/Canvas/commit/2bef2604) | `included` | `DONE (adapted)` | Port Folia upstream fixes: `Entity#fixPassengerDesync()` on region tick and disconnect guard for out-of-region teleport accept packets |
 | [`14553ed3`](https://github.com/CraftCanvasMC/Canvas/commit/14553ed3) | `included` | `DONE` | Thread-check `PlayerAdvancements#award` / `revoke` and schedule per-player advancement reload in `CraftMagicNumbers#loadAdvancement` |
+| [`2624a2dc`](https://github.com/CraftCanvasMC/Canvas/commit/2624a2dc) | `included` | `DONE` | Schedule per-player advancement and recipe reloads in `PlayerList` for `CraftServer#updateResources` |
 
 ---
 
