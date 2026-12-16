@@ -76,7 +76,7 @@
 | [`7f706c0a`](https://github.com/CraftCanvasMC/Canvas/commit/7f706c0a) | `included` | `DONE` | Adjust cloned scheduled tick `triggerTick` by `toDimension.getRedstoneGameTime() - fromRedstoneTime` and report failure when `count == 0` in `CloneCommands` |
 | [`6c44b2db`](https://github.com/CraftCanvasMC/Canvas/commit/6c44b2db) | `included` | `DONE` | Guard `AxolotlAi` fluid state lookup with `TickThread.isTickThreadFor(level, pos)` |
 | [`2621fedb`](https://github.com/CraftCanvasMC/Canvas/commit/2621fedb) | `included` | `DONE` | Call `setExitPosition(...)` instead of assigning `exitPortal` directly in `TheEndGatewayBlockEntity` so the chunk is marked dirty |
-| [`4f19441f`](https://github.com/CraftCanvasMC/Canvas/commit/4f19441f) | `TBD` | `TODO` | Use `DecimalFormats` (root locale) for TPS/MSPT/util numbers in `CommandServerHealth` |
+| [`4f19441f`](https://github.com/CraftCanvasMC/Canvas/commit/4f19441f) | `included` | `DONE` | Use `DecimalFormatSymbols.getInstance(Locale.ROOT)` for TPS/MSPT/util numbers in `CommandServerHealth` |
 | [`bf0cda37`](https://github.com/CraftCanvasMC/Canvas/commit/bf0cda37) | `TBD` | `TODO` | Preserve `ScheduledTick#priority()` when offsetting ticks on region merge in `LevelChunkTicks` |
 | [`97ae024c`](https://github.com/CraftCanvasMC/Canvas/commit/97ae024c) | `TBD` | `TODO` | Call `this.resetPosition()` when `this.tickCount == 0` in `ServerGamePacketListenerImpl` to fix "moved too quickly" warnings on join |
 | [`b35f6a3f`](https://github.com/CraftCanvasMC/Canvas/commit/b35f6a3f) | `TBD` | `TODO` | `PlayerList#pushPendingJoin`: count only LOGIN phase (`ServerLoginPacketListenerImpl`) against `maxJoinsPerTick` and use `Object2ObjectOpenHashMap` (bundled in Update Upstream) |
