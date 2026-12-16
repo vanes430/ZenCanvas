@@ -1,5 +1,13 @@
 --- a/io/papermc/paper/threadedregions/TickRegions.java
 +++ b/io/papermc/paper/threadedregions/TickRegions.java
+@@ -9,6 +_,7 @@
+ import io.papermc.paper.configuration.GlobalConfiguration;
+ import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
+ import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
++import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+ import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
+ import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
+ import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 @@ -34,7 +_,7 @@
      }
  
@@ -29,6 +37,60 @@
      }
  
      @Override
+@@ -275,18 +_,33 @@
+             }
+ 
+             final RegionizedWorldData worldData = this.world.getCurrentWorldData();
++            final java.util.List<ServerPlayer> localPlayers = worldData.getLocalPlayers();
++            final ObjectArrayList<ServerPlayer> suspended = new ObjectArrayList<>(localPlayers);
++            for (final ServerPlayer player : suspended) {
++                player.connection.suspendFlushing();
++            }
++
+             boolean hasPacketsNew = false;
+-
+-            for (final ServerPlayer player : worldData.getLocalPlayers()) {
+-                final PacketProcessor packetProcessor = player.getBukkitEntity().packetProcessor;
+-                if (!packetProcessor.hasPackets()) {
+-                    continue;
+-                }
+-                if (!TickThread.isTickThreadFor(player)) {
+-                    continue;
+-                }
+-                if (packetProcessor.executeSinglePacket()) {
+-                    hasPacketsNew |= packetProcessor.hasPackets();
++            try {
++                for (final ServerPlayer player : localPlayers) {
++                    final PacketProcessor packetProcessor = player.getBukkitEntity().packetProcessor;
++                    if (!packetProcessor.hasPackets()) {
++                        continue;
++                    }
++                    if (!TickThread.isTickThreadFor(player)) {
++                        continue;
++                    }
++                    if (packetProcessor.executeSinglePacket()) {
++                        hasPacketsNew |= packetProcessor.hasPackets();
++                    }
++                }
++            } finally {
++                for (final ServerPlayer player : suspended) {
++                    if (!TickThread.isTickThreadFor(player)) {
++                        // moved out of region
++                        continue;
++                    }
++                    player.connection.resumeFlushing();
+                 }
+             }
+ 
+@@ -294,7 +_,7 @@
+                 this.hasPackets.set(false);
+ 
+                 // handle race condition: packet added during packet processing
+-                for (final ServerPlayer player : worldData.getLocalPlayers()) {
++                for (final ServerPlayer player : localPlayers) {
+                     if (player.getBukkitEntity().packetProcessor.hasPackets()) {
+                         this.hasPackets.set(true);
+                         break;
 @@ -539,7 +_,7 @@
  
              if (processedChunkTask) {
