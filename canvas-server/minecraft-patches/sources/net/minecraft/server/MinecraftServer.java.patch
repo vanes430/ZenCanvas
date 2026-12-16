@@ -16,6 +16,18 @@
      }
  
      protected abstract boolean initServer() throws IOException;
+@@ -1057,11 +_,6 @@
+         new io.papermc.paper.threadedregions.RegionShutdownThread("Region shutdown thread").start();
+     }
+ 
+-    public void haltCurrentRegion() {
+-        if (!ca.spottedleaf.moonrise.common.util.TickThread.isShutdownThread()) {
+-            throw new IllegalStateException();
+-        }
+-    }
+     // Folia end - region threading
+ 
+     public void stopServer() { // Folia - region threading - public
 @@ -1358,11 +_,7 @@
                  LOGGER.info("*************************************************************************************");
              }
