@@ -69,7 +69,7 @@
 +                ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Must be on tick thread for ticking entity");
 +
 +                // teleport the owner
-+                final Entity entity = this.getOwnerRaw();
++                final Entity entity = this.owner != null ? findOwnerIncludingDeadPlayer(level, this.owner.getUUID()) : null; // the owner may be removed from the world while teleporting
                  if (entity != null) {
 -                    attemptTeleport(entity, (ServerLevel)this.level(), this.position());
 +                    attemptTeleport(entity, (ServerLevel) this.level(), this.oldPosition());
