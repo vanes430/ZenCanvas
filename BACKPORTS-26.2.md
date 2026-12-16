@@ -7,14 +7,14 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 94 |
+| Ported fixes | 95 |
 | Ported performance | 6 |
 | Deferred (temporary skip) | 11 |
 | Skipped (reason required) | 44 |
 
 ---
 
-## Fixes (94)
+## Fixes (95)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -112,6 +112,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`2d9de2ea`](https://github.com/CraftCanvasMC/Canvas/commit/2d9de2ea) | `included` | `DONE (adapted)` | Fix `RegionProfiler.STATE` check-then-get NPE races and restore thread interrupt flag in `FoliaWorldInfoProvider` |
 | [`1862e7ff`](https://github.com/CraftCanvasMC/Canvas/commit/1862e7ff) | `included` | `DONE (adapted)` | Spark `FoliaWorldInfoProvider` race & interrupt fixes (folded with `2d9de2ea`) |
 | [`87aa9217`](https://github.com/CraftCanvasMC/Canvas/commit/87aa9217) | `included` | `DONE (adapted)` | Mark `AffinitySchedulerThreadPool.ScheduledState#ownedBy` `volatile` for cross-thread visibility in `notifyTasks()` |
+| [`5f5bb692`](https://github.com/CraftCanvasMC/Canvas/commit/5f5bb692) | `included` | `DONE` | Use `buildInfo.buildNumber().orElse(-1)` in `Metrics.java` so dev builds without a build number fall back to `"DEV"` instead of throwing `NoSuchElementException` |
 
 ---
 
