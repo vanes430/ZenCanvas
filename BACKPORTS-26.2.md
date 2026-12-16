@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (45)
+## Fixes (46)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -63,6 +63,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`612d903b`](https://github.com/CraftCanvasMC/Canvas/commit/612d903b) | `included` | `DONE` | Disable `CraftServer#reload` with `UnsupportedOperationException` under region threading |
 | [`497a5408`](https://github.com/CraftCanvasMC/Canvas/commit/497a5408) | `included` | `DONE` | Disable `PaperDatapack#setEnabled` with `UnsupportedOperationException` under region threading |
 | [`8aba8c2b`](https://github.com/CraftCanvasMC/Canvas/commit/8aba8c2b) | `included` | `DONE (adapted)` | Thread-check `SimpleCriterionTrigger` / `ServerRecipeBook` and schedule cross-region criterion triggers (`LivingEntity`, `ZombieVillager`, `AbstractArrow`, `TargetBlock`, `LightningBolt`, `EnderDragonFight`) |
+| [`df0f2ebb`](https://github.com/CraftCanvasMC/Canvas/commit/df0f2ebb) | `included` | `DONE` | Refresh `EnderDragonFight` player list before triggering `SUMMONED_ENTITY` on respawn stage change (#295) |
 
 ---
 
