@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (47)
+## Fixes (48)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -65,6 +65,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`8aba8c2b`](https://github.com/CraftCanvasMC/Canvas/commit/8aba8c2b) | `included` | `DONE (adapted)` | Thread-check `SimpleCriterionTrigger` / `ServerRecipeBook` and schedule cross-region criterion triggers (`LivingEntity`, `ZombieVillager`, `AbstractArrow`, `TargetBlock`, `LightningBolt`, `EnderDragonFight`) |
 | [`df0f2ebb`](https://github.com/CraftCanvasMC/Canvas/commit/df0f2ebb) | `included` | `DONE` | Refresh `EnderDragonFight` player list before triggering `SUMMONED_ENTITY` on respawn stage change (#295) |
 | [`653a85c5`](https://github.com/CraftCanvasMC/Canvas/commit/653a85c5) | `included` | `DONE` | Disable `CraftServer#reloadData`, `CraftServer#restart`, and `RestartCommand#restart`, remove dead `dispatchCmdAsync`, and add `TickThread` checks to `PaperMobGoals` |
+| [`f569db16`](https://github.com/CraftCanvasMC/Canvas/commit/f569db16) | `included` | `DONE` | Use `ConcurrentHashMap` for `PlayerList#playersByName` under region threading (#297) |
 
 ---
 
