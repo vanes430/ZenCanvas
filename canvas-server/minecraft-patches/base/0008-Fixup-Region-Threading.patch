@@ -5372,15 +5372,18 @@ index 05436572581d369fe392566ec9c0afa8d8f03c6e..d3d489e79bada0bdefd82962cb7f6ac5
                  return Optional.of(new BlockPosTracker(position.pos().above()));
              }
 diff --git a/net/minecraft/world/entity/animal/axolotl/AxolotlAi.java b/net/minecraft/world/entity/animal/axolotl/AxolotlAi.java
-index 05de2a22fea3d8573cdd00e8b102e9732dd4c5dc..5766a3db624a019579345140b72f0d9a08e91524 100644
+index 05de2a22fea3d8573cdd00e8b102e9732dd4c5dc..344dfd0626de39088a0e14df560dd76ad2751392 100644
 --- a/net/minecraft/world/entity/animal/axolotl/AxolotlAi.java
 +++ b/net/minecraft/world/entity/animal/axolotl/AxolotlAi.java
-@@ -134,7 +134,13 @@ public class AxolotlAi {
+@@ -134,7 +134,16 @@ public class AxolotlAi {
          Optional<PositionTracker> lookTarget = body.getBrain().getMemory(MemoryModuleType.LOOK_TARGET);
          if (lookTarget.isPresent()) {
              BlockPos pos = lookTarget.get().currentBlockPosition();
 -            return level.isWaterAt(pos) == body.isInWater();
 +            // Canvas start - region threading
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, pos)) {
++                return false;
++            }
 +            net.minecraft.world.level.material.FluidState fluidIfLoaded = level.getFluidIfLoaded(pos);
 +            if (fluidIfLoaded == null) {
 +                return false;
