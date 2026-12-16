@@ -201,6 +201,19 @@
          this.ejectPassengers();
  
          // Paper start - Workaround vehicle not tracking the passenger disconnection dismount
+@@ -3587,12 +_,10 @@
+     }
+ 
+     public void registerEnderPearl(final ThrownEnderpearl enderPearl) {
+-        if (!io.canvasmc.canvas.GlobalConfiguration.getInstance().restoreVanillaEnderPearlBehavior) return; // Canvas - restore vanilla ender pearl behavior
+         this.enderPearls.add(enderPearl);
+     }
+ 
+     public void deregisterEnderPearl(final ThrownEnderpearl enderPearl) {
+-        if (!io.canvasmc.canvas.GlobalConfiguration.getInstance().restoreVanillaEnderPearlBehavior) return; // Canvas - restore vanilla ender pearl behavior
+         this.enderPearls.remove(enderPearl);
+     }
+ 
 @@ -3639,7 +_,7 @@
      }
  

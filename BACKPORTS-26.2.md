@@ -1,20 +1,20 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (24 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (25 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
-| Ported fixes | 20 |
+| Ported fixes | 21 |
 | Ported performance | 4 |
 | Deferred (temporary skip) | 11 |
-| Skipped (reason required) | 27 |
+| Skipped (reason required) | 28 |
 
 ---
 
-## Fixes (20)
+## Fixes (21)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -38,6 +38,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`64a540a9`](https://github.com/CraftCanvasMC/Canvas/commit/64a540a9) | `included` | `DONE (adapted)` | Autosave `GameRuleMap` with thread-safe codec copy and synchronized `keySet()` snapshot |
 | [`4c842889`](https://github.com/CraftCanvasMC/Canvas/commit/4c842889) | `included` | `DONE` | Pull Folia#391 (#268): add `Server#getRegionAverageTickTimes` API and `CraftServer` implementation |
 | [`08e054c4`](https://github.com/CraftCanvasMC/Canvas/commit/08e054c4) | `included` | `DONE (adapted)` | Add `/enchant` command config options (`uncapMaxLevel`, `allowEnchantsOnUnsupportedItems`, `allowEnchantingWithIncompatibleEnchants`) |
+| [`95f34160`](https://github.com/CraftCanvasMC/Canvas/commit/95f34160) | `included` | `DONE (adapted)` | Cleanup ender pearls: always track ender pearls on `ServerPlayer` and remove `restoreVanillaEnderPearlBehavior` toggle |
 
 ---
 
@@ -70,10 +71,11 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (27)
+## Skipped (28)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
+| [`052303e0`](https://github.com/CraftCanvasMC/Canvas/commit/052303e0) | `SKIP` | Comment-only cleanup; no code change. | Clean comment |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |
