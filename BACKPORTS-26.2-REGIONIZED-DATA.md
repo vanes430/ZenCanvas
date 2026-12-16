@@ -13,8 +13,8 @@ Tracks the optional structural refactor from Canvas `ver/26.2` moving Canvas reg
 | Category | Count |
 |---|---:|
 | Total commits tracked | 1 |
-| Completed | 0 |
-| Pending | 1 |
+| Completed | 1 |
+| Pending | 0 |
 
 ---
 
@@ -22,4 +22,4 @@ Tracks the optional structural refactor from Canvas `ver/26.2` moving Canvas reg
 
 | Upstream | Status | Summary |
 |---|---|---|
-| [`ba7618ec`](https://github.com/CraftCanvasMC/Canvas/commit/ba7618ec) | `PENDING` | Move Canvas regionized data to `CanvasRegionizedWorldData` type and rename base patches (`0005`–`0009`) |
+| [`ba7618ec`](https://github.com/CraftCanvasMC/Canvas/commit/ba7618ec) | `DONE (adapted)` | Move Canvas regionized data to `CanvasRegionizedWorldData` type (adapted for 26.1.2 no-arg bars & preserved `endCreditsPlayers` / `attributeSamplers`) |

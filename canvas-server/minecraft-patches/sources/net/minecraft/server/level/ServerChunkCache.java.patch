@@ -40,7 +40,7 @@
                  chunkRange = Math.min(chunkRange, 8);
                  player.playerNaturallySpawnedEvent = new com.destroystokyo.paper.event.entity.PlayerNaturallySpawnCreaturesEvent(player.getBukkitEntity(), (byte) chunkRange);
                  player.playerNaturallySpawnedEvent.callEvent();
-+                regionizedWorldData.natureSpawnChunkMap.addPlayer(player); // Canvas - optimize collect spawning chunks
++                regionizedWorldData.getCanvasWorldData().natureSpawnChunkMap.addPlayer(player); // Canvas - optimize collect spawning chunks
              }
              // Paper end - PlayerNaturallySpawnCreaturesEvent
              boolean spawnPersistent = this.level.ticksPerSpawnCategory.getLong(org.bukkit.entity.SpawnCategory.ANIMAL) != 0L && this.level.getRedstoneGameTime() % this.level.ticksPerSpawnCategory.getLong(org.bukkit.entity.SpawnCategory.ANIMAL) == 0L; // CraftBukkit // Folia - region threading
@@ -50,8 +50,8 @@
          try {
 -            this.chunkMap.collectSpawningChunks(spawningChunks);
 +            // Canvas start - optimize collect spawning chunks
-+            regionizedWorldData.natureSpawnChunkMap.build();
-+            regionizedWorldData.natureSpawnChunkMap.collectSpawningChunks(regionizedWorldData.getEntityTickingChunks(), spawningChunks);
++            regionizedWorldData.getCanvasWorldData().natureSpawnChunkMap.build();
++            regionizedWorldData.getCanvasWorldData().natureSpawnChunkMap.collectSpawningChunks(regionizedWorldData.getEntityTickingChunks(), spawningChunks);
 +            // this.chunkMap.collectSpawningChunks(spawningChunks);
 +            // Canvas end - optimize collect spawning chunks
              // Paper start - chunk tick iteration optimisation
@@ -65,7 +65,7 @@
                  this.tickSpawningChunk(chunk, timeDiff, spawningCategories, spawnCookie);
              }
          } finally {
-+            regionizedWorldData.natureSpawnChunkMap.clear(); // Canvas - optimize collect spawning chunks
++            regionizedWorldData.getCanvasWorldData().natureSpawnChunkMap.clear(); // Canvas - optimize collect spawning chunks
              spawningChunks.clear();
          }
  
