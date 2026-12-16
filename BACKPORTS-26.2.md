@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (33)
+## Fixes (34)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -51,6 +51,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`4920e986`](https://github.com/CraftCanvasMC/Canvas/commit/4920e986) | `included` | `DONE` | Fix `ActivityArrayMap#hashCode()` (#279) so map/entry hashing uses `Activity` key hash consistently with `equals()` |
 | [`b726918f`](https://github.com/CraftCanvasMC/Canvas/commit/b726918f) | `included` | `DONE` | Add old `pearls.dat` saved-data migration (#276) so legacy pearl files wrap under `data` without losing pearls |
 | [`ed2a35d0`](https://github.com/CraftCanvasMC/Canvas/commit/ed2a35d0) | `included` | `DONE (adapted)` | Schedule `WorldShutdownThread` uncaught exceptions to global tick and make `Entity` teleport origin/destination fields `volatile` |
+| [`d5553b6f`](https://github.com/CraftCanvasMC/Canvas/commit/d5553b6f) | `included` | `DONE (adapted)` | Allow global tick thread to own disconnecting `ServerPlayer` during `Scoreboard` operations via `tryThreadCheckScoreHolder` |
 
 ---
 
