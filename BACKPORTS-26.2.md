@@ -139,7 +139,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (43)
+## Skipped (44)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
@@ -159,6 +159,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`27c56222`](https://github.com/CraftCanvasMC/Canvas/commit/27c56222) | `SKIP` | Upstream bStats metrics addition only; no functional fix or optimization. | Add scheduler type to BSTATs metrics |
 | [`96005900`](https://github.com/CraftCanvasMC/Canvas/commit/96005900) | `SKIP` | Upstream version-command branding string tweak only; no functional fix. | Better naming when build number isnt present in version command |
 | [`e197fc98`](https://github.com/CraftCanvasMC/Canvas/commit/e197fc98) | `ALREADY-PRESENT` | Already present in `ServerLevel.java:1884` (`4d768944` uses `getLocalPlayers()` in `destroyBlockProgress`). | Dont send block destroy progress packet to out of region players |
+| [`ddc374bb`](https://github.com/CraftCanvasMC/Canvas/commit/ddc374bb) | `ALREADY-PRESENT` | Already present in `Creaking.java:153,245-254` (`40869a61` `Creaking.java.patch` has identical `TickThread.isTickThreadFor` guards). | Folia fix for Creaking mobs |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |
