@@ -5413,10 +5413,33 @@ index 794a4fed610bb754dc60e8ab94b00bae2500fed4..a3ebe29d8ef5cbf19af6fc5ac0a5f313
      }
  
 diff --git a/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java b/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java
-index 6cccc63f742e25de2655cf092a5cd2b861b59978..31e0804cbb045ec1e3be98c90222918ab3c9ae1a 100644
+index 6cccc63f742e25de2655cf092a5cd2b861b59978..fa801ed7d6afb81fcb3c83603a0e04eb231130ab 100644
 --- a/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java
 +++ b/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java
-@@ -291,20 +291,36 @@ public class EnderDragon extends Mob implements Enemy {
+@@ -90,6 +90,7 @@ public class EnderDragon extends Mob implements Enemy {
+     private final net.minecraft.world.level.Explosion explosionSource; // Paper - reusable source for CraftTNTPrimed.getSource()
+     private @Nullable BlockPos podium;
+     // Paper end
++    private boolean partsPositioned; // Folia - region threading
+ 
+     public EnderDragon(final EntityType<? extends EnderDragon> type, final Level level) {
+         super(EntityType.ENDER_DRAGON, level);
+@@ -169,6 +170,14 @@ public class EnderDragon extends Mob implements Enemy {
+ 
+     @Override
+     public void aiStep() {
++        // Folia start - region threading - parts start at 0,0,0, position them before they are first used
++        if (!this.partsPositioned) {
++            this.partsPositioned = true;
++            for (final EnderDragonPart part : this.subEntities) {
++                this.tickPart(part, 0.0, 0.0, 0.0);
++            }
++        }
++        // Folia end - region threading - parts start at 0,0,0, position them before they are first used
+         this.processFlappingMovement();
+         if (this.level().isClientSide()) {
+             this.setHealth(this.getHealth());
+@@ -291,20 +300,36 @@ public class EnderDragon extends Mob implements Enemy {
                  this.tickPart(this.wing1, cc1 * 4.5F, 2.0, ss1 * 4.5F);
                  this.tickPart(this.wing2, cc1 * -4.5F, 2.0, ss1 * -4.5F);
                  if (this.level() instanceof ServerLevel serverLevel && this.hurtTime == 0) {

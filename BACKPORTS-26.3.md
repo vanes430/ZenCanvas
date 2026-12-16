@@ -58,7 +58,7 @@
 | [`e5a620c9`](https://github.com/CraftCanvasMC/Canvas/commit/e5a620c9) | `included` | `DONE` | Guard `CraftPlayer#unregisterEntity` and tracker updates with `TickThread.isTickThreadFor` so entity trackers are only touched from their own region (Folia#536) |
 | [`abb02f1a`](https://github.com/CraftCanvasMC/Canvas/commit/abb02f1a) | `included` | `DONE` | Fix `Raids#tick` double-incrementing `this.tick` and restore periodic `setDirty()` every 200 ticks in `Raids#globalTick()` |
 | [`d700964d`](https://github.com/CraftCanvasMC/Canvas/commit/d700964d) | `included` | `DONE` | Make `Rotations.SKIP_VALIDATION` a `ThreadLocal<Boolean>` to prevent cross-region validation races |
-| [`2563264d`](https://github.com/CraftCanvasMC/Canvas/commit/2563264d) | `TBD` | `TODO` | Position `EnderDragon` sub-entity parts on first `aiStep()` before use so dragons summoned away from origin don't trip region checks |
+| [`2563264d`](https://github.com/CraftCanvasMC/Canvas/commit/2563264d) | `included` | `DONE` | Position `EnderDragon` sub-entity parts on first `aiStep()` before use so dragons summoned away from origin don't trip region checks |
 | [`3969b5f7`](https://github.com/CraftCanvasMC/Canvas/commit/3969b5f7) | `TBD` | `TODO` | Fix `PlayerList#countConnection` counting the same connection twice against the player limit (Folia#544) |
 | [`cffe27f8`](https://github.com/CraftCanvasMC/Canvas/commit/cffe27f8) | `TBD` | `TODO` | Use `Mth.floor(pileToCheck.x/z) >> 4` in `SpreadPlayersCommand` so negative coordinates queue on the owning region |
 | [`fed5e4b1`](https://github.com/CraftCanvasMC/Canvas/commit/fed5e4b1) | `TBD` | `TODO` | Fix region profiler picking up other region threads on manual stop by using `ThreadDumper.Specific` in Spark `SamplerModule` (#381) |
