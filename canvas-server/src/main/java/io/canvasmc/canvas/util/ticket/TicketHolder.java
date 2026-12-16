@@ -30,9 +30,11 @@ public class TicketHolder<T extends Record> {
      */
     @Nullable
     public T pop() {
-        T ticket = this.ticket;
-        this.ticket = null;
-        return ticket;
+        synchronized (this) {
+            final T ticket = this.ticket;
+            this.ticket = null;
+            return ticket;
+        }
     }
 
     /**
@@ -83,11 +85,13 @@ public class TicketHolder<T extends Record> {
      * @throws IllegalStateException
      *     when a ticket is already present
      */
-    public void propagate(T ticket) {
-        if (this.ticket != null) {
-            throw new IllegalStateException("Ticket already propagated");
+    public void propagate(final T ticket) {
+        synchronized (this) {
+            if (this.ticket != null) {
+                throw new IllegalStateException("Ticket already propagated");
+            }
+            this.ticket = ticket;
         }
-        this.ticket = ticket;
     }
 
     /**

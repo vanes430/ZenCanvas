@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (87)
+## Fixes (88)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -105,6 +105,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`a7d7a7b6`](https://github.com/CraftCanvasMC/Canvas/commit/a7d7a7b6) | `included` | `DONE (adapted)` | Add `/canvas mobcaps get|set|reset <category> [value]` subcommand + `StringSuggestionProvider` + `CraftServer#spawnCategoryLimit` AT |
 | [`54115b94`](https://github.com/CraftCanvasMC/Canvas/commit/54115b94) | `included` | `DONE` | Use `upper` in `MobCapsSubCommand` `SpawnCategory.valueOf(upper)` parsing (folded with `a7d7a7b6`) |
 | [`e63c4aa7`](https://github.com/CraftCanvasMC/Canvas/commit/e63c4aa7) | `included` | `DONE` | Add `-DCanvas.isRunningInIDE` system property override for `SharedConstants#IS_RUNNING_IN_IDE` (#332) |
+| [`42ab9439`](https://github.com/CraftCanvasMC/Canvas/commit/42ab9439) | `included` | `DONE (adapted)` | Synchronize `TicketHolder#pop()`/`propagate()`, consume pending `canvas$saveAllTicket` in `TickRegions#onRegionDestroy`, and check dead regions in `CraftServer` world-unload waiter |
 
 ---
 

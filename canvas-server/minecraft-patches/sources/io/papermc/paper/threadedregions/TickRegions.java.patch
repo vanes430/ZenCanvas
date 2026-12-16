@@ -1,5 +1,25 @@
 --- a/io/papermc/paper/threadedregions/TickRegions.java
 +++ b/io/papermc/paper/threadedregions/TickRegions.java
+@@ -104,6 +_,19 @@
+     public void onRegionDestroy(final ThreadedRegionizer.ThreadedRegion<TickRegionData, TickRegionSectionData> region) {
+         // nothing for now
+         io.canvasmc.canvas.tick.SchedulerUtil.getHandle().onRegionDestroy(region); // Canvas - region profiler
++        // Canvas start - region threading
++        region.getData().canvas$saveAllTicket.consumeIfPresent((ticket) -> {
++
++            // if a region is destroyed when they have a ticket present, this could
++            // make the callback for the save-all command and such never actually
++            // complete, leaving the command execution in an incomplete state
++
++            // if a region dies, it's probably saved, or being merged into a region
++            // of which WILL save the combined data, or being split
++
++            ticket.callback().run();
++        });
++        // Canvas end - region threading
+     }
+ 
+     @Override
 @@ -539,7 +_,7 @@
  
              if (processedChunkTask) {
