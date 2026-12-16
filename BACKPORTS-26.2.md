@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (51)
+## Fixes (52)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -69,6 +69,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`8be62a4d`](https://github.com/CraftCanvasMC/Canvas/commit/8be62a4d) | `included` | `DONE` | Remove unneeded `TickThread` check in `CraftPlayer#setScoreboardOverride` |
 | [`457ac093`](https://github.com/CraftCanvasMC/Canvas/commit/457ac093) | `included` | `DONE` | Restore vanilla `level.getNearestPlayer` in `NaturalSpawner` instead of reusing chunk-level `closestPlayer` |
 | [`d8b03895`](https://github.com/CraftCanvasMC/Canvas/commit/d8b03895) | `included` | `DONE` | Disable `moonrise$executeMidTickTasks()` during `ServerChunkCache#iterateTickingChunksFaster` random-tick iteration |
+| [`0edfd9d1`](https://github.com/CraftCanvasMC/Canvas/commit/0edfd9d1) | `included` | `DONE` | Add `regionScheduler.preventExcessiveVelocityMoveOutOfRegion` config and pre-collision velocity guard in `Entity#move` |
 
 ---
 
