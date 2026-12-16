@@ -1,46 +1,148 @@
-# Canvas 26.3 Backport Stream
+# Backport Triage Report: Canvas 26.3 (`upstream/ver/26.2..upstream/ver/26.3`)
 
-Tracks fixes and performance optimizations backported from `CraftCanvasMC/Canvas` `ver/26.3` (`upstream/ver/26.2..upstream/ver/26.3`, 103 commits from merge-base `4a0ed14a` to tip `7b8da22c`) onto ZenCanvas 26.1.2.
+> **Target:** ZenCanvas `26.1.2` (`BACKPORTS-26.3.md` planning)  
+> **Range:** `upstream/ver/26.2..upstream/ver/26.3` (103 commits, diff-verified)
 
 - **Previous stream:** [`BACKPORTS-26.2.md`](./BACKPORTS-26.2.md) (merged in PR #12)
-- **Upstream range:** `upstream/ver/26.2..upstream/ver/26.3` (`4a0ed14a`..`7b8da22c`, 103 commits)
-- **Branch:** `canvas-26.3/backport-stream`
-
----
+- **Branch:** `canvas-26.3/backport-stream` (PR #20 / Issue #19)
 
 ## Summary
 
 | Category | Count |
 |---|---:|
-| Ported fixes | 0 |
-| Ported performance | 0 |
-| Deferred (temporary skip) | 0 |
-| Skipped (reason required) | 0 |
+| Fixes | 57 |
+| Performance | 13 |
+| Deferred | 3 |
+| Skipped | 30 |
+| **Total** | **103** |
 
 ---
 
-## Fixes (0)
+## Fixes (57)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
+| [`a0176e8e`](https://github.com/CraftCanvasMC/Canvas/commit/a0176e8e) | `TBD` | `TODO` | Fix #349: make `BalancedPrioritisedThreadPool.OrderedStreamGroup.Queue` non-final and extend it in `BalancedChunkSystem` so `ChunkTaskScheduler` executor fields keep upstream type for plugin compat |
+| [`5d695174`](https://github.com/CraftCanvasMC/Canvas/commit/5d695174) | `TBD` | `TODO` | Fix #346: add `TickThread.ensureTickThread` checks to `CraftPlayer` shoulder entity methods and snap deserialized shoulder entity to player release position |
+| [`cc4e7611`](https://github.com/CraftCanvasMC/Canvas/commit/cc4e7611) | `TBD` | `TODO` | Remove obsolete `canvas$isDyingFromWitherRose` hack in `ServerPlayer` and `LivingEntity` (Folia#388) |
+| [`4a717828`](https://github.com/CraftCanvasMC/Canvas/commit/4a717828) | `TBD` | `TODO` | Pass `reason` instead of `this.removalReason` (which was null) into `Entity#preRemove` |
+| [`230cce23`](https://github.com/CraftCanvasMC/Canvas/commit/230cce23) | `TBD` | `TODO` | Properly portal `ShulkerBullet` and `AbstractArrow` by returning early when `handlePortal()` returns `true` |
+| [`9767c6b8`](https://github.com/CraftCanvasMC/Canvas/commit/9767c6b8) | `TBD` | `TODO` | Suppress cancellation of dismount events (`unRide(true)` / `stopRiding(true)`) during teleport/portal paths in `Entity`, `ServerPlayer`, and `TeleportCommand` (Fixes #351) |
+| [`14b91c8a`](https://github.com/CraftCanvasMC/Canvas/commit/14b91c8a) | `TBD` | `TODO` | Respect `ALLOW_ENTERING_NETHER_USING_PORTALS` by checking `isAllowedToEnterPortal(to)` in `Entity#canvas$ensureCanPortalAsync` |
+| [`83815476`](https://github.com/CraftCanvasMC/Canvas/commit/83815476) | `TBD` | `TODO` | Fix wrong level used when updating POI debug subscribers in `GoToPotentialJobSite` (`serverLevel.debugSynchronizers().updatePoi(pos)`) |
+| [`5f3ba31b`](https://github.com/CraftCanvasMC/Canvas/commit/5f3ba31b) | `TBD` | `TODO` | Schedule `closeInventory` on viewer/trader `taskScheduler.scheduleOrExecute` in `ServerLevel` and `Entity` so InvSee plugins don't trip region thread checks |
+| [`91e21cec`](https://github.com/CraftCanvasMC/Canvas/commit/91e21cec) | `TBD` | `TODO` | Move `ServerPlayer#closeContainer` from `preCommonTeleportAsync` to `preCrossRegionTeleportAsync` and add thread checks to new upstream Paper API |
+| [`2949565d`](https://github.com/CraftCanvasMC/Canvas/commit/2949565d) | `TBD` | `TODO` | Skip closing viewer's own inventory in `Entity#preCommonTeleportAsync` when `viewer == this` (handled on cross-region teleports) |
+| [`2d289a0f`](https://github.com/CraftCanvasMC/Canvas/commit/2d289a0f) | `TBD` | `TODO` | Add `TickThread.isTickThreadFor` guards in `MobEffectUtil` and `LivingEntity#canAttack`, and synchronize new Paper scoreboard API |
+| [`546ea293`](https://github.com/CraftCanvasMC/Canvas/commit/546ea293) | `TBD` | `TODO` | Teleport ender pearl owners to `this.oldPosition()` instead of `this.position()` in `ThrownEnderpearl` (Folia#529) |
+| [`9a313338`](https://github.com/CraftCanvasMC/Canvas/commit/9a313338) | `TBD` | `TODO` | Port LeafPile#13: fix `ReentrantAreaLock` node reuse race by allocating a new `Node` after `notifyThreads()` and calling `park.notifier.waitUntilReady()` |
+| [`080f4bf9`](https://github.com/CraftCanvasMC/Canvas/commit/080f4bf9) | `TBD` | `TODO` | Claim exploration map structure via `start.tryReference()` instead of `start.canBeReferenced()` in `ExplorationMapFunction#claimStructureAt` |
+| [`15e77434`](https://github.com/CraftCanvasMC/Canvas/commit/15e77434) | `TBD` | `TODO` | Pass scheduled `theEntity` instead of captured `entity` to `action.act(...)` in `AbstractCommandExecution#executeOnEntity` |
+| [`a5f8c4c7`](https://github.com/CraftCanvasMC/Canvas/commit/a5f8c4c7) | `TBD` | `TODO` | Replace `lastDropTick`/`lastBookTick` with `System.nanoTime()` trackers in `ServerGamePacketListenerImpl` to fix book-editing kicks when stationary |
+| [`bb9abef5`](https://github.com/CraftCanvasMC/Canvas/commit/bb9abef5) | `TBD` | `TODO` | Fix #369: guard `CriteriaTriggers.PLAYER_HURT_ENTITY` in `LivingEntity` with `TickThread.isTickThreadFor(sourcePlayer)` instead of unsafe off-region scheduling |
+| [`c14b095d`](https://github.com/CraftCanvasMC/Canvas/commit/c14b095d) | `TBD` | `TODO` | Clean up `BaseCommandBlock`, `CommandBlockEntity`, and `MinecartCommandBlock` by removing unused `threadCheck()` overrides and disabling async `sendSystemMessage` |
+| [`8cbdb20e`](https://github.com/CraftCanvasMC/Canvas/commit/8cbdb20e) | `TBD` | `TODO` | Fix #359: add `RegionShutdownThread#finishChunkSystemShutdown` and call it when `regions.isEmpty()` on server/world shutdown so region file caches close |
+| [`070f3a9b`](https://github.com/CraftCanvasMC/Canvas/commit/070f3a9b) | `TBD` | `TODO` | Send join `ClientboundPlayerInfoUpdatePacket` in batches of 200 in `PlayerList` to prevent 2MB packet limit kicks at ~1,000+ players (#364) |
+| [`abfb6b92`](https://github.com/CraftCanvasMC/Canvas/commit/abfb6b92) | `TBD` | `TODO` | Add `ServerShutdownHandler` API (`Server#getServerShutdownHandler()`) for running region-contexted shutdown tasks |
+| [`a636063e`](https://github.com/CraftCanvasMC/Canvas/commit/a636063e) | `TBD` | `TODO` | Restore `@NotNull` return annotations on `Server#getLocalRegionizedData` and `Server#getRegionThreadingTickRateManager` (#373, fold with `abfb6b92`) |
+| [`6a5b48e9`](https://github.com/CraftCanvasMC/Canvas/commit/6a5b48e9) | `TBD` | `TODO` | Schedule world unload completion (`worlds.remove`, `removeLevel`, callback) to global tick in `WorldShutdownThread` (Fixes #374) |
+| [`9717e43a`](https://github.com/CraftCanvasMC/Canvas/commit/9717e43a) | `TBD` | `TODO` | Clear and relist regions on each pass of the wait loop in `CraftServer#unloadWorldAsync` (Fixes #375) |
+| [`7c712efc`](https://github.com/CraftCanvasMC/Canvas/commit/7c712efc) | `TBD` | `TODO` | Clear `this.oneTimeDelayed` in `EntityScheduler#retire()` to release retired entity tasks |
+| [`f9398814`](https://github.com/CraftCanvasMC/Canvas/commit/f9398814) | `TBD` | `TODO` | Add and remove `TELEPORT_HOLD_TICKET` on `destination` instead of `originWorld` in `Entity` (Folia#533) |
+| [`f8c39af7`](https://github.com/CraftCanvasMC/Canvas/commit/f8c39af7) | `TBD` | `TODO` | Unload remaining non-player entities on world unload in `WorldShutdownThread` so entity schedulers retire (Fixes #378) |
+| [`df823b4c`](https://github.com/CraftCanvasMC/Canvas/commit/df823b4c) | `TBD` | `TODO` | Use `VarHandle#getVolatile` in `RegionizedTaskQueue`, `FoliaRegionScheduler`, `FoliaEntityScheduler`, `FoliaGlobalRegionScheduler`, and fix `ThreadedRegion#getCenterSection` Z-coordinate sort (Folia#534) |
+| [`fb80aa5c`](https://github.com/CraftCanvasMC/Canvas/commit/fb80aa5c) | `TBD` | `TODO` | Fix client world border listener leak in `CraftPlayer#disconnect` and use `CopyOnWriteArrayList` for `WorldBorder#listeners` (#362) |
+| [`92e2858d`](https://github.com/CraftCanvasMC/Canvas/commit/92e2858d) | `TBD` | `TODO` | Initialize `ServerPlayer#lastSave = System.nanoTime()` on creation and remove `LAST_SAVE_ABSENT` workaround in `PlayerList` |
+| [`7bd764a3`](https://github.com/CraftCanvasMC/Canvas/commit/7bd764a3) | `TBD` | `TODO` | Fix Folia visibility API races in `CraftPlayer` by making `unlistedEntities` a concurrent key set and synchronizing `pluginWeakReferences` (Folia#536) |
+| [`2f76331c`](https://github.com/CraftCanvasMC/Canvas/commit/2f76331c) | `TBD` | `TODO` | Find ender pearl owner via `findOwnerIncludingDeadPlayer` in `ThrownEnderpearl` so teleporting owners are still resolved (Folia#510) |
+| [`e5a620c9`](https://github.com/CraftCanvasMC/Canvas/commit/e5a620c9) | `TBD` | `TODO` | Guard `CraftPlayer#unregisterEntity` and tracker updates with `TickThread.isTickThreadFor` so entity trackers are only touched from their own region (Folia#536) |
+| [`abb02f1a`](https://github.com/CraftCanvasMC/Canvas/commit/abb02f1a) | `TBD` | `TODO` | Fix `Raids#tick` double-incrementing `this.tick` and restore periodic `setDirty()` every 200 ticks in `Raids#globalTick()` |
+| [`d700964d`](https://github.com/CraftCanvasMC/Canvas/commit/d700964d) | `TBD` | `TODO` | Make `Rotations.SKIP_VALIDATION` a `ThreadLocal<Boolean>` to prevent cross-region validation races |
+| [`2563264d`](https://github.com/CraftCanvasMC/Canvas/commit/2563264d) | `TBD` | `TODO` | Position `EnderDragon` sub-entity parts on first `aiStep()` before use so dragons summoned away from origin don't trip region checks |
+| [`3969b5f7`](https://github.com/CraftCanvasMC/Canvas/commit/3969b5f7) | `TBD` | `TODO` | Fix `PlayerList#countConnection` counting the same connection twice against the player limit (Folia#544) |
+| [`cffe27f8`](https://github.com/CraftCanvasMC/Canvas/commit/cffe27f8) | `TBD` | `TODO` | Use `Mth.floor(pileToCheck.x/z) >> 4` in `SpreadPlayersCommand` so negative coordinates queue on the owning region |
+| [`fed5e4b1`](https://github.com/CraftCanvasMC/Canvas/commit/fed5e4b1) | `TBD` | `TODO` | Fix region profiler picking up other region threads on manual stop by using `ThreadDumper.Specific` in Spark `SamplerModule` (#381) |
+| [`85078754`](https://github.com/CraftCanvasMC/Canvas/commit/85078754) | `TBD` | `TODO` | Make `LockedReference#value` `volatile` and fix `WeakConcurrentCollection` iterator snapshot and dead-entry compaction |
+| [`0f485c1d`](https://github.com/CraftCanvasMC/Canvas/commit/0f485c1d) | `TBD` | `TODO` | Fix NPE in `CraftPlayer#setShoulderEntityLeft/Right` when `entity == null` by moving thread check inside `if (entity != null)` (fold with `5d695174`) |
+| [`99106478`](https://github.com/CraftCanvasMC/Canvas/commit/99106478) | `TBD` | `TODO` | Fix swapped `minChunkX/maxChunkX/minChunkZ/maxChunkZ` argument order in `Level#canvas$loadOrRunAtChunksAsync` |
+| [`34aeaa04`](https://github.com/CraftCanvasMC/Canvas/commit/34aeaa04) | `TBD` | `TODO` | Fix error message typo (`"command action"` instead of `"on complete"`) in `AbstractCommandExecution` |
+| [`681ece82`](https://github.com/CraftCanvasMC/Canvas/commit/681ece82) | `TBD` | `TODO` | Use `this.getWorld(name)` instead of `this.worlds.get(name)` in `CraftServer#unloadWorldAsync` so world names are lowercased |
+| [`b6c3a681`](https://github.com/CraftCanvasMC/Canvas/commit/b6c3a681) | `TBD` | `TODO` | Improve `AllayAi` safety check by guarding `shouldDepositItemsAtLikedNoteblock` with `TickThread.isTickThreadFor` instead of erasing memory |
+| [`b519be89`](https://github.com/CraftCanvasMC/Canvas/commit/b519be89) | `TBD` | `TODO` | Guard `handleJigsawGenerate` with `TickThread.isTickThreadFor` and move sign thread check after `UncheckedSignChangeEvent` in `ServerGamePacketListenerImpl` |
+| [`2e94f36d`](https://github.com/CraftCanvasMC/Canvas/commit/2e94f36d) | `TBD` | `TODO` | Re-validate `RespawnAnchorBlock` and charge > 0 inside async callback in `ServerPlayer` before consuming anchor charge |
+| [`82c2c551`](https://github.com/CraftCanvasMC/Canvas/commit/82c2c551) | `TBD` | `TODO` | Fix `AbstractCommandExecution` null `LockedReference` and throw `CANNOT_DO_X_CROSS_REGION` in `ExecuteCommand` so `unless block` fails cross-region |
+| [`b9375295`](https://github.com/CraftCanvasMC/Canvas/commit/b9375295) | `TBD` | `TODO` | Make `TickRegions#started` `volatile` |
+| [`a106962b`](https://github.com/CraftCanvasMC/Canvas/commit/a106962b) | `TBD` | `TODO` | Bound `TickRegionScheduler#setTickRate` to Vanilla `[0.01F, 10000.0F]` and use `thrownEnderpearl.level()` in `RegionShutdownThread` pearl saving |
+| [`7f706c0a`](https://github.com/CraftCanvasMC/Canvas/commit/7f706c0a) | `TBD` | `TODO` | Adjust cloned scheduled tick `triggerTick` by `toDimension.getRedstoneGameTime() - fromRedstoneTime` and report failure when `count == 0` in `CloneCommands` |
+| [`6c44b2db`](https://github.com/CraftCanvasMC/Canvas/commit/6c44b2db) | `TBD` | `TODO` | Guard `AxolotlAi` fluid state lookup with `TickThread.isTickThreadFor(level, pos)` |
+| [`2621fedb`](https://github.com/CraftCanvasMC/Canvas/commit/2621fedb) | `TBD` | `TODO` | Call `setExitPosition(...)` instead of assigning `exitPortal` directly in `TheEndGatewayBlockEntity` so the chunk is marked dirty |
+| [`4f19441f`](https://github.com/CraftCanvasMC/Canvas/commit/4f19441f) | `TBD` | `TODO` | Use `DecimalFormats` (root locale) for TPS/MSPT/util numbers in `CommandServerHealth` |
+| [`bf0cda37`](https://github.com/CraftCanvasMC/Canvas/commit/bf0cda37) | `TBD` | `TODO` | Preserve `ScheduledTick#priority()` when offsetting ticks on region merge in `LevelChunkTicks` |
+| [`97ae024c`](https://github.com/CraftCanvasMC/Canvas/commit/97ae024c) | `TBD` | `TODO` | Call `this.resetPosition()` when `this.tickCount == 0` in `ServerGamePacketListenerImpl` to fix "moved too quickly" warnings on join |
 
 ---
 
-## Performance (0)
+## Performance (13)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
+| [`458a3a18`](https://github.com/CraftCanvasMC/Canvas/commit/458a3a18) | `TBD` | `TODO` | Add `AtomicBoolean hasVillageUpdates` in `PoiManager` so `PoiManager#tick` avoids synchronizing on `villageDistanceTracker` when there are no updates (Canvas#372 / Folia#530) |
+| [`2aee8627`](https://github.com/CraftCanvasMC/Canvas/commit/2aee8627) | `TBD` | `TODO` | Add `networking.strip-lore-from-entity-items` option in `GlobalConfiguration` and `EntityDataSerializers` to skip encoding item lore for dropped items/frames/displays (#368) |
+| [`c43bd4ac`](https://github.com/CraftCanvasMC/Canvas/commit/c43bd4ac) | `TBD` | `TODO` | Use `TickThreadRunner#currentTickingWorldRegionizedData` field directly instead of `world.worldRegionData.get()` in `TickThread` entity checks |
+| [`0d51fb8c`](https://github.com/CraftCanvasMC/Canvas/commit/0d51fb8c) | `TBD` | `TODO` | Add range-based `TickThread.isTickThreadFor(world, minX, minZ, maxX, maxZ, buf)` upfront in `CollisionUtil` to skip per-chunk thread checks |
+| [`b54ce4d0`](https://github.com/CraftCanvasMC/Canvas/commit/b54ce4d0) | `TBD` | `TODO` | Add per-world `redstone.disable-signals` config option (`0005-Per-world-Redstone-Toggle.patch`) to short-circuit redstone signal queries (#365) |
+| [`b679d034`](https://github.com/CraftCanvasMC/Canvas/commit/b679d034) | `TBD` | `TODO` | Add `canvas$nearestPlayerDistanceSqr` in `NaturalSpawner` using `regionizedWorldData.getLocalPlayers()` with early-out at `<= 576.0` |
+| [`0bfe3590`](https://github.com/CraftCanvasMC/Canvas/commit/0bfe3590) | `TBD` | `TODO` | Suspend/resume flushing around `TickRegions` packet drain and track `canvas$flushSuspender` / `sentNonFlushPacketCount` in `ServerCommonPacketListenerImpl` |
+| [`1d772418`](https://github.com/CraftCanvasMC/Canvas/commit/1d772418) | `TBD` | `TODO` | Avoid allocating a new `ObjectArrayList` copy of `localPlayers` when suspending/resuming flushing in `TickRegions` (fold with `0bfe3590`) |
+| [`0b3d2978`](https://github.com/CraftCanvasMC/Canvas/commit/0b3d2978) | `TBD` | `TODO` | Optimize `CraftEntityType` `MINECRAFT_TO_BUKKIT_KEY_CACHE` lookup (`putIfAbsent`) and enable `cacheMinecraft2BukkitEntityTypeConversion` by default |
+| [`24034fe6`](https://github.com/CraftCanvasMC/Canvas/commit/24034fe6) | `TBD` | `TODO` | Cache `worldData.regionData.getCurrentTick()` in `ActivationRange` and `Entity` to avoid repeated `RegionizedServer.getCurrentTick()` thread lookups |
+| [`6c907c03`](https://github.com/CraftCanvasMC/Canvas/commit/6c907c03) | `TBD` | `TODO` | Avoid copying entire `seenBy` set in `ChunkMap.TrackedEntity` by collecting only players that left before calling `removePlayer` |
+| [`958848ff`](https://github.com/CraftCanvasMC/Canvas/commit/958848ff) | `TBD` | `TODO` | Batch consecutive `Connection` packet sends and flushes into a single Netty event-loop task (`0007-Batch-Connection-Packet-Writes.patch`) |
+| [`846f94a9`](https://github.com/CraftCanvasMC/Canvas/commit/846f94a9) | `TBD` | `TODO` | Only call `chunkHolderManager.processTicketUpdates()` in `RegionizedTaskQueue` when chunk/global tasks actually executed |
 
 ---
 
-## Deferred (0)
+## Deferred (3)
 
-| Upstream | Status | Reason | Summary |
-|---|---|---|---|
+| Upstream | Status | Reason |
+|---|---|---|
+| [`fd6328d3`](https://github.com/CraftCanvasMC/Canvas/commit/fd6328d3) | `DEFERRED` | Large rewrite (~1,204 lines across 9 files): adds `MapDataCache` (256 lines) and reworks map holder tracking/unloading across `MapItemSavedData`, `Player`, `ServerPlayer`, `ServerEntity`, and `RegionizedServer` (Folia#540) |
+| [`8f1bc5c1`](https://github.com/CraftCanvasMC/Canvas/commit/8f1bc5c1) | `DEFERRED` | Structural rewrite (~180+ lines): replaces Folia's per-player packet drain in `TickRegions` with an `ObjectHeapPriorityQueue<PacketSource>` oldest-packet-first drain system |
+| [`7b701ef3`](https://github.com/CraftCanvasMC/Canvas/commit/7b701ef3) | `DEFERRED` | Large cross-cutting refactor (~416 lines across 9 patch files): caches `RegionizedWorldData` / `currentRegion` lookups across `ChunkHolderManager`, `RegionizedWorldData`, `ServerLevel`, `Level`, `LevelChunk`, etc. |
 
 ---
 
-## Skipped (0)
+## Skipped (30)
 
-| Upstream | Status | Reason | Summary |
-|---|---|---|---|
+| Upstream | Reason |
+|---|---|
+| [`64c87f4e`](https://github.com/CraftCanvasMC/Canvas/commit/64c87f4e) | Upstream Paper ref bump (`e5fe7172` -> `9240f586`) + patch offset refresh only |
+| [`2a3bf65c`](https://github.com/CraftCanvasMC/Canvas/commit/2a3bf65c) | Build/CI only: bumps Gradle wrapper to 9.8.0 |
+| [`1a05366b`](https://github.com/CraftCanvasMC/Canvas/commit/1a05366b) | 26.3 Minecraft/Paper major version update (132 files, 19k lines); not applicable to 26.1.2 |
+| [`5f177995`](https://github.com/CraftCanvasMC/Canvas/commit/5f177995) | Upstream Paper ref bump (`bd9daa8f` -> `03226a58`) + patch offset refresh only |
+| [`b35f6a3f`](https://github.com/CraftCanvasMC/Canvas/commit/b35f6a3f) | Upstream Paper ref bump (`03226a58` -> `cc7ee9ae`) + patch offset refresh only |
+| [`46505a25`](https://github.com/CraftCanvasMC/Canvas/commit/46505a25) | Upstream Paper ref bump (`cc7ee9ae` -> `c927bd34`) + patch offset refresh only |
+| [`69c370ae`](https://github.com/CraftCanvasMC/Canvas/commit/69c370ae) | Upstream Paper ref bump (`c927bd34` -> `39887673`) + patch offset refresh only |
+| [`80e6f1f5`](https://github.com/CraftCanvasMC/Canvas/commit/80e6f1f5) | Upstream Paper ref bump (`39887673` -> `e13b4b3d`) + patch offset refresh only |
+| [`ca9238f0`](https://github.com/CraftCanvasMC/Canvas/commit/ca9238f0) | Comment/header-only fixup: restores patch header description in `0004-Region-Threading.patch` |
+| [`f52da325`](https://github.com/CraftCanvasMC/Canvas/commit/f52da325) | Upstream Paper ref bump (`e13b4b3d` -> `2d602d68`) + patch refresh (drops upstreamed LeafPile#13 patch) |
+| [`346d02b1`](https://github.com/CraftCanvasMC/Canvas/commit/346d02b1) | Upstream Paper ref bump (`2d602d68` -> `4f490492`) + patch offset refresh only |
+| [`b6f24868`](https://github.com/CraftCanvasMC/Canvas/commit/b6f24868) | Upstream Paper ref bump (`4f490492` -> `7e88a0da`) + patch offset refresh only |
+| [`65042016`](https://github.com/CraftCanvasMC/Canvas/commit/65042016) | Upstream Paper ref bump (`7e88a0da` -> `5050b0f3`) + patch offset refresh only |
+| [`86c64851`](https://github.com/CraftCanvasMC/Canvas/commit/86c64851) | Upstream Paper ref bump (`5050b0f3` -> `1a995d67`) + patch offset refresh only |
+| [`efcf4af8`](https://github.com/CraftCanvasMC/Canvas/commit/efcf4af8) | Upstream Paper ref bump (`1a995d67` -> `da964e3d`) + patch offset refresh only |
+| [`31a7f9ac`](https://github.com/CraftCanvasMC/Canvas/commit/31a7f9ac) | Upstream Paper ref bump (`da964e3d` -> `5184e9c0`) only |
+| [`8c30aaf2`](https://github.com/CraftCanvasMC/Canvas/commit/8c30aaf2) | Build/CI only: adds `paperweight.patch-roulette-auth` in `build.gradle.kts` and `gradle.properties` |
+| [`7ae3e107`](https://github.com/CraftCanvasMC/Canvas/commit/7ae3e107) | Upstream Paper ref bump (`5184e9c0` -> `63e41db9`) + patch offset refresh only |
+| [`a8f528b0`](https://github.com/CraftCanvasMC/Canvas/commit/a8f528b0) | Upstream Paper ref bump (`63e41db9` -> `c22378f6`) + drops upstreamed `FoliaEntityScheduler`/`FoliaGlobalRegionScheduler` hunks |
+| [`ab0721cc`](https://github.com/CraftCanvasMC/Canvas/commit/ab0721cc) | Upstream Paper ref bump (`c22378f6` -> `1eda666f`) only |
+| [`e5eef446`](https://github.com/CraftCanvasMC/Canvas/commit/e5eef446) | Dead-code cleanup only: removes unused `moverType` field from `EntityMoveOutOfRegionException` |
+| [`5af07a56`](https://github.com/CraftCanvasMC/Canvas/commit/5af07a56) | Dead-code cleanup only: removes empty `preCommonTeleportAsync()` override in `ServerPlayer` |
+| [`80a997f4`](https://github.com/CraftCanvasMC/Canvas/commit/80a997f4) | Upstream Paper ref bump (`1eda666f` -> `d81ca50a`) + patch offset refresh only |
+| [`23ea235d`](https://github.com/CraftCanvasMC/Canvas/commit/23ea235d) | Upstream Paper ref bump (`d81ca50a` -> `9ee1facb`) + patch offset refresh only |
+| [`59357cb7`](https://github.com/CraftCanvasMC/Canvas/commit/59357cb7) | Upstream Paper ref bump (`9ee1facb` -> `c7097a98`) + patch offset refresh only |
+| [`70574dff`](https://github.com/CraftCanvasMC/Canvas/commit/70574dff) | Upstream Paper ref bump (`c7097a98` -> `894b2e1e`) + patch offset refresh only |
+| [`2bd1c4e9`](https://github.com/CraftCanvasMC/Canvas/commit/2bd1c4e9) | Upstream Paper ref bump (`894b2e1e` -> `f03aa8b3`) + drops upstreamed map-rework hunks |
+| [`e42f3bcb`](https://github.com/CraftCanvasMC/Canvas/commit/e42f3bcb) | Upstream Paper ref bump (`f03aa8b3` -> `d749869f`) + patch offset refresh only |
+| [`430b40f5`](https://github.com/CraftCanvasMC/Canvas/commit/430b40f5) | Upstream Paper ref bump (`d749869f` -> `d03ab77e`) + patch offset refresh only |
+| [`7b8da22c`](https://github.com/CraftCanvasMC/Canvas/commit/7b8da22c) | Build/CI only: updates weaver plugin and Gradle wrapper |
