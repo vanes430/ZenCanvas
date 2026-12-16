@@ -594,6 +594,16 @@
                      ca.spottedleaf.concurrentutil.util.Priority.HIGH,
                      (chunks) -> {
                          BlockUtil.FoundRectangle portal =
+@@ -4875,6 +_,9 @@
+         if (to != null && to.canvas$unloadTicket.isPresent()) {
+             throw new TeleportValidationException("Destination world is marked for unload");
+         }
++        if (to != null && !((ServerLevel) this.level).isAllowedToEnterPortal(to)) {
++            throw new TeleportValidationException("Not allowed to enter portal(gamerule?)");
++        }
+     }
+     // Canvas end - region threading
+ 
 @@ -4882,6 +_,17 @@
  
      }
