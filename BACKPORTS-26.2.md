@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (71)
+## Fixes (72)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -89,6 +89,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`2d8cd129`](https://github.com/CraftCanvasMC/Canvas/commit/2d8cd129) | `included` | `DONE` | Use `minecraft:tp` namespace in `/tps` click-to-teleport commands in `CommandServerHealth` |
 | [`9ad41deb`](https://github.com/CraftCanvasMC/Canvas/commit/9ad41deb) | `included` | `DONE` | Schedule `BRED_ANIMALS` criterion trigger and `ANIMALS_BRED` stat in `Animal` and `Turtle` onto player task scheduler |
 | [`66e84257`](https://github.com/CraftCanvasMC/Canvas/commit/66e84257) | `included` | `DONE` | Use `ServerLevel#getLocalPlayers` in `LightningBolt` and `EnderDragonFight#updatePlayers()` instead of global `getPlayers` + `TickThread` filter |
+| [`021409f8`](https://github.com/CraftCanvasMC/Canvas/commit/021409f8) | `included` | `DONE` | Schedule `BRED_ANIMALS` criterion trigger and `ANIMALS_BRED` stat in `Fox.FoxBreedGoal#breed()` onto player task scheduler |
 
 ---
 
