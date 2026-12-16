@@ -30,7 +30,7 @@
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
-| [`31f55e0b`](https://github.com/CraftCanvasMC/Canvas/commit/31f55e0b) | `TBD` | `TODO` | Remove redundant `!input.isPushable()` check in `EntitySelector#pushableBy` since `canCollideWithBukkit` already checks `isPushable()` |
+| [`31f55e0b`](https://github.com/CraftCanvasMC/Canvas/commit/31f55e0b) | `included` | `DONE` | Remove redundant `!input.isPushable()` check in `EntitySelector#pushableBy` since `canCollideWithBukkit` already checks `isPushable()` |
 | [`43e2e9a5`](https://github.com/CraftCanvasMC/Canvas/commit/43e2e9a5) | `TBD` | `TODO` | Optimize `PoiAccess#findNearestPoiRecords` with an `anyNearestCandidate` / `anyNearestCandidateInChunk` fast-path pre-check before allocating `Double2ObjectRBTreeMap` |
 | [`b8fb1e95`](https://github.com/CraftCanvasMC/Canvas/commit/b8fb1e95) | `TBD` | `TODO` | Reuse a single `Trigger<PathfinderMob>` lambda in `AcquirePoi` instead of allocating a new trigger per `BehaviorBuilder.apply` call |
 
