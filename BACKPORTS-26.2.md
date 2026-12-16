@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (69)
+## Fixes (70)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -87,6 +87,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`9d9403bc`](https://github.com/CraftCanvasMC/Canvas/commit/9d9403bc) | `included` | `DONE` | Guard delayed leash restore in `Leashable#restoreLeashFromSave` with `TickThread.isTickThreadFor` |
 | [`649a3c36`](https://github.com/CraftCanvasMC/Canvas/commit/649a3c36) | `included` | `DONE` | Exempt `EnderDragon` from `ServerEntity` velocity-packet filter so summoned dragons don't flap abnormally fast |
 | [`2d8cd129`](https://github.com/CraftCanvasMC/Canvas/commit/2d8cd129) | `included` | `DONE` | Use `minecraft:tp` namespace in `/tps` click-to-teleport commands in `CommandServerHealth` |
+| [`9ad41deb`](https://github.com/CraftCanvasMC/Canvas/commit/9ad41deb) | `included` | `DONE` | Schedule `BRED_ANIMALS` criterion trigger and `ANIMALS_BRED` stat in `Animal` and `Turtle` onto player task scheduler |
 
 ---
 
