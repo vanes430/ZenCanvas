@@ -1,6 +1,15 @@
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-@@ -1435,7 +_,12 @@
+@@ -1360,7 +_,7 @@
+ 
+     @Override
+     public void unloadWorldAsync(@NotNull final String name, final boolean save, final @NotNull Consumer<io.canvasmc.canvas.WorldUnloadResult> callback) {
+-        unloadWorldAsync(Preconditions.checkNotNull(this.worlds.get(name), "Unknown world with name " + name), save, callback);
++        unloadWorldAsync(Preconditions.checkNotNull(this.getWorld(name), "Unknown world with name " + name), save, callback);
+     }
+ 
+     @Override
+@@ -1436,7 +_,12 @@
  
                          checker:
                          for (final io.papermc.paper.threadedregions.ThreadedRegionizer.ThreadedRegion<io.papermc.paper.threadedregions.TickRegions.TickRegionData, io.papermc.paper.threadedregions.TickRegions.TickRegionSectionData> region : regions) {
@@ -14,7 +23,7 @@
                                  hasAliveRegion = true;
                                  break checker;
                              }
-@@ -3217,6 +_,67 @@
+@@ -3218,6 +_,67 @@
          }
      }
      // Folia end - region TPS API
@@ -82,7 +91,7 @@
      // Canvas start - region threading
      // note: in impl the world is provided, same as 'getWorld()'
      @Override
-@@ -3235,6 +_,24 @@
+@@ -3236,6 +_,24 @@
      @Override
      public io.canvasmc.canvas.region.RegionThreadingTickManager getRegionThreadingTickRateManager() {
          return io.canvasmc.canvas.tick.ServerRegionTickManager.API_INSTANCE;
