@@ -1,13 +1,5 @@
 --- a/io/papermc/paper/threadedregions/TickRegions.java
 +++ b/io/papermc/paper/threadedregions/TickRegions.java
-@@ -9,6 +_,7 @@
- import io.papermc.paper.configuration.GlobalConfiguration;
- import it.unimi.dsi.fastutil.longs.Long2ReferenceMap;
- import it.unimi.dsi.fastutil.longs.Long2ReferenceOpenHashMap;
-+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
- import it.unimi.dsi.fastutil.objects.Reference2ReferenceMap;
- import it.unimi.dsi.fastutil.objects.Reference2ReferenceOpenHashMap;
- import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 @@ -34,7 +_,7 @@
      }
  
@@ -37,13 +29,12 @@
      }
  
      @Override
-@@ -275,18 +_,33 @@
+@@ -275,18 +_,28 @@
              }
  
              final RegionizedWorldData worldData = this.world.getCurrentWorldData();
 +            final java.util.List<ServerPlayer> localPlayers = worldData.getLocalPlayers();
-+            final ObjectArrayList<ServerPlayer> suspended = new ObjectArrayList<>(localPlayers);
-+            for (final ServerPlayer player : suspended) {
++            for (final ServerPlayer player : localPlayers) {
 +                player.connection.suspendFlushing();
 +            }
 +
@@ -73,11 +64,7 @@
 +                    }
 +                }
 +            } finally {
-+                for (final ServerPlayer player : suspended) {
-+                    if (!TickThread.isTickThreadFor(player)) {
-+                        // moved out of region
-+                        continue;
-+                    }
++                for (final ServerPlayer player : localPlayers) {
 +                    player.connection.resumeFlushing();
                  }
              }
