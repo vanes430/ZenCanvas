@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (66)
+## Fixes (67)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -84,6 +84,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`a6c8e792`](https://github.com/CraftCanvasMC/Canvas/commit/a6c8e792) | `included` | `DONE (adapted)` | Port Folia upstream fix: private `ReferenceList<Connection>` with `hasConnection`/`addConnection`/`removeConnection` + flush suspend/resume in `MinecraftServer#tickChildren` |
 | [`4addbe88`](https://github.com/CraftCanvasMC/Canvas/commit/4addbe88) | `included` | `DONE` | Fix waypoint jitteriness: make `updateWaypointCache()` public and restore live `getAttributeValue` checks in `isTransmittingWaypoint()` / `isReceivingWaypoints()` |
 | [`6a4e150e`](https://github.com/CraftCanvasMC/Canvas/commit/6a4e150e) | `included` | `DONE (adapted)` | Pull Leaf 216 (#312): add `networking.flushLocationWhileKnockback` config to flush player channels and sync location on knockback |
+| [`9d9403bc`](https://github.com/CraftCanvasMC/Canvas/commit/9d9403bc) | `included` | `DONE` | Guard delayed leash restore in `Leashable#restoreLeashFromSave` with `TickThread.isTickThreadFor` |
 
 ---
 
