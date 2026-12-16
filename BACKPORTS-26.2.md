@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (48)
+## Fixes (49)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -66,6 +66,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`df0f2ebb`](https://github.com/CraftCanvasMC/Canvas/commit/df0f2ebb) | `included` | `DONE` | Refresh `EnderDragonFight` player list before triggering `SUMMONED_ENTITY` on respawn stage change (#295) |
 | [`653a85c5`](https://github.com/CraftCanvasMC/Canvas/commit/653a85c5) | `included` | `DONE` | Disable `CraftServer#reloadData`, `CraftServer#restart`, and `RestartCommand#restart`, remove dead `dispatchCmdAsync`, and add `TickThread` checks to `PaperMobGoals` |
 | [`f569db16`](https://github.com/CraftCanvasMC/Canvas/commit/f569db16) | `included` | `DONE` | Use `ConcurrentHashMap` for `PlayerList#playersByName` under region threading (#297) |
+| [`8be62a4d`](https://github.com/CraftCanvasMC/Canvas/commit/8be62a4d) | `included` | `DONE` | Remove unneeded `TickThread` check in `CraftPlayer#setScoreboardOverride` |
 
 ---
 
@@ -106,6 +107,9 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 |---|---|---|---|
 | [`052303e0`](https://github.com/CraftCanvasMC/Canvas/commit/052303e0) | `SKIP` | Comment-only cleanup; no code change. | Clean comment |
 | [`454bf18f`](https://github.com/CraftCanvasMC/Canvas/commit/454bf18f) | `ALREADY-PRESENT` | Already backported in `c089fbc5` (`-DCanvas.AggressiveChunkSystem` / `AGGRESSIVE_VARIANT` in `MoonriseCommon`). | Make aggressive chunk system configurable and disabled by default |
+| [`63da288c`](https://github.com/CraftCanvasMC/Canvas/commit/63da288c) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`abd7a65b` precipitation opt fixes). | Remove broken precipitation optimization |
+| [`b3b09576`](https://github.com/CraftCanvasMC/Canvas/commit/b3b09576) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`abd7a65b` precipitation opt fixes). | Remove isRaining early-return in precipitation optimizations |
+| [`a6c7b343`](https://github.com/CraftCanvasMC/Canvas/commit/a6c7b343) | `SKIP` | Only contains Paper 26.2 API adaptations (`TeleportTransition.PassengerTeleportationMode`, `EndGatewayBlock#withCause()`, `PaperMSPTCommand`); no new Folia fixes for 26.1.2. | Update Upstream (Paper & Folia) |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |
