@@ -87,7 +87,6 @@ public class WorldShutdownThread extends RegionShutdownThread {
         // - process players
 
         // - save chunks
-        // - save pearls
         // - save level data
         // - close saved data storage
         // - remove world from maps

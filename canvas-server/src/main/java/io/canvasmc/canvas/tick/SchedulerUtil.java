@@ -119,16 +119,10 @@ public class SchedulerUtil {
             case AFFINITY: {
                 final GlobalConfiguration.RegionScheduler.AffinityScheduler affinityConfig = GlobalConfiguration.getInstance().regionScheduler.affinityScheduler;
 
-                long runBufferNanos = (long) (affinityConfig.runTasksBufferMillis * 1_000_000L);
-                long stealThresh = affinityConfig.stealThresholdMillis * 1_000_000L;
-                boolean enableStealing = affinityConfig.enableWorkStealing;
-                boolean enableAffinity = affinityConfig.enableAffinitySchedulerCpuAffinity;
-                boolean enableIntermediateTasks = affinityConfig.enableMidTickTasks;
-
                 HANDLER = new AffinityHandler();
 
                 return new AffinitySchedulerThreadPool(
-                    initialThreads, threadFactory, runBufferNanos, stealThresh, SchedulerUtil::doesSupportRegionProfiler, enableStealing, enableAffinity, enableIntermediateTasks,
+                    initialThreads, threadFactory, (long) (affinityConfig.runTasksBufferMillis * 1_000_000L), affinityConfig.stealThresholdMillis * 1_000_000L, SchedulerUtil::doesSupportRegionProfiler, affinityConfig.enableWorkStealing, affinityConfig.enableAffinitySchedulerCpuAffinity, affinityConfig.enableMidTickTasks,
                     (thrown) -> {
                         TickRegionScheduler.LOGGER.error("Uncaught exception in scheduler internals", thrown);
 
