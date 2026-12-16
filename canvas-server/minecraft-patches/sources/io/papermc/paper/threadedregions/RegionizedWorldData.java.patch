@@ -1,5 +1,14 @@
 --- a/io/papermc/paper/threadedregions/RegionizedWorldData.java
 +++ b/io/papermc/paper/threadedregions/RegionizedWorldData.java
+@@ -16,6 +_,8 @@
+ import net.minecraft.ReportedException;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.network.Connection;
++import net.minecraft.network.DisconnectionDetails;
++import net.minecraft.network.PacketListener;
+ import net.minecraft.network.PacketSendListener;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.chat.MutableComponent;
 @@ -120,7 +_,13 @@
              }
              for (final TickingBlockEntity tileEntityWrapped : from.blockEntityTickers) {
@@ -123,11 +132,56 @@
      }
  
      public NearbyPlayers getNearbyPlayers() {
-@@ -493,11 +_,30 @@
+@@ -487,17 +_,75 @@
+     private static void cleanUpConnection(final Connection conn) {
+         // note: ALL connections HERE have a player
+         final ServerPlayer player = conn.getPlayer();
++        try { // Canvas - region threading debug
+         // now that the connection is removed, we can allow this region to die
+         player.level().moonrise$getChunkTaskScheduler().chunkHolderManager.removeTicketAtLevel(
+             ServerGamePacketListenerImpl.DISCONNECT_TICKET, player.connection.disconnectPos,
              ChunkHolderManager.MAX_TICKET_LEVEL,
              player.connection.disconnectTicketId
          );
 +        player.connection.resumeFlushing();
++        // Canvas start - region threading debug
++        } catch (final Throwable thrown) {
++
++            // sometimes, plugins can do really funky fucking things
++            // and cause this to fail. as such, we should dump all entity
++            // information of the player as to provide as much info as
++            // possible for people to find the actual issue
++
++            if (player != null) {
++                LOGGER.error("An unexpected error occurred when cleaning up connection for \"{}\"", player.getScoreboardName());
++                LOGGER.error("Dumping all entity context information and error stack: {}", TickThread.getEntityContext(player), thrown);
++            }
++            else {
++                // see note at head, this SHOULD be impossible
++                LOGGER.error("Player for connection was null when trying to clean connection in region!");
++                LOGGER.error("This is normally basically impossible, this is most likely a plugin issue. Aysnc removal of the player?");
++            }
++
++            // debug connection
++            final StringBuilder connectionDump = new StringBuilder();
++
++            connectionDump.append("{");
++            {
++                connectionDump.append("address:").append(conn.getLoggableAddress(MinecraftServer.getServer().logIPs()));
++                final DisconnectionDetails disconnectionDetails = conn.getDisconnectionDetails();
++                connectionDump.append(",disconnect_details:").append(disconnectionDetails == null ? "null" : disconnectionDetails.toString());
++                final PacketListener packetListener = conn.getPacketListener();
++                connectionDump.append(",packet_listener:").append(packetListener == null ? "null" : packetListener.getClass().getName());
++                connectionDump.append(",protocol:").append(packetListener == null ? "unknown" : packetListener.protocol().name());
++            }
++            connectionDump.append("}");
++
++            LOGGER.error("Dumping connection state data: {}", connectionDump, thrown);
++
++            // rethrow the exception, we just wanted to log extra debug
++            throw thrown;
++        }
++        // Canvas end - region threading debug
 +    }
 +
 +    public boolean hasConnection(final Connection conn) {

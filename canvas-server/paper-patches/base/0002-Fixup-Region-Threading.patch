@@ -4,11 +4,210 @@ Date: Tue, 21 Apr 2026 19:46:53 -0700
 Subject: [PATCH] Fixup Region Threading
 
 
+diff --git a/src/main/java/ca/spottedleaf/moonrise/common/util/EntityUtil.java b/src/main/java/ca/spottedleaf/moonrise/common/util/EntityUtil.java
+index db5805298d33fbde3f3ed23d706dbc6af814122d..ec24d4a1723f8b70482c0e13241a5d1f50e6f5ef 100644
+--- a/src/main/java/ca/spottedleaf/moonrise/common/util/EntityUtil.java
++++ b/src/main/java/ca/spottedleaf/moonrise/common/util/EntityUtil.java
+@@ -28,6 +28,7 @@ public final class EntityUtil {
+             + ",passenger_count=" + entity.getPassengers().size();
+     }
+ 
++    @Deprecated // Canvas - region threading
+     public static String dumpEntity(final Entity entity) {
+         final List<Entity> passengers = entity.getPassengers();
+         final List<String> passengerStrings = new ArrayList<>(passengers.size());
 diff --git a/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java b/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
-index 9933517d4671d46530c840b14f559f382c7f46ab..5b9f0949716f0e82043ebe8b29a3e9f4e64bf5b4 100644
+index 9933517d4671d46530c840b14f559f382c7f46ab..c16e4484ea54aec16b4b83969fc4b07f054d17eb 100644
 --- a/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
 +++ b/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
-@@ -147,7 +147,7 @@ public class TickThread extends Thread {
+@@ -21,10 +21,15 @@ public class TickThread extends Thread {
+ 
+     private static final Logger LOGGER = LoggerFactory.getLogger(TickThread.class);
+ 
+-    private static String getRegionInfo(final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> region) {
++    // Canvas start - region threading
++    private static String getRegionInfo() {
++        final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>
++            region = TickRegionScheduler.getCurrentRegion();
++
+         if (region == null) {
+-            return "{null}";
++            return RegionizedServer.isGlobalTickThread() ? "{god-tick}" : "{null}";
+         }
++    // Canvas end - region threading
+ 
+         final ChunkPos center = region.getCenterChunk();
+         final net.minecraft.server.level.ServerLevel world = region.regioniser.world;
+@@ -39,17 +44,99 @@ public class TickThread extends Thread {
+             return "[thread=" + thread + ",class=" + thread.getClass().getName() + "]";
+         }
+ 
+-        return "[thread=" + thread.getName() + ",class=" + thread.getClass().getName() + ",region=" + getRegionInfo(TickRegionScheduler.getCurrentRegion()) + "]";
++        return "[thread=" + thread.getName() + ",class=" + thread.getClass().getName() + ",region=" + getRegionInfo() + "]";
++
++    }
++    // Canvas start - region threading
++
++    private static final ThreadLocal<java.text.DecimalFormat> TWO_DECIMALS = ThreadLocal.withInitial(() -> {
++        return new java.text.DecimalFormat("#,##0.00");
++    });
++
++    private static String formatVec(final Vec3 vec) {
++        final java.text.DecimalFormat format = TWO_DECIMALS.get();
+ 
++        return "(" + format.format(vec.x) + "," + format.format(vec.y) + "," + format.format(vec.z) + ")";
+     }
+ 
++    private static String dumpEntityWithoutReferences(final Entity entity) {
++        if (entity == null) {
++            return "{null}";
++        }
++
++        final String base = "{" +
++            "type=" + entity.getClass().getSimpleName() +
++            ",entity_id=" + entity.getId() +
++            ",uuid=" + entity.getStringUUID() +
++            ",position=" + formatVec(entity.position()) +
++            ",delta=" + formatVec(entity.getDeltaMovement()) +
++            ",aabb=" + entity.getBoundingBox() +
++            ",removed=" + entity.getRemovalReason() +
++            ",has_vehicle=" + (entity.getVehicle() != null) +
++            ",passenger_count=" + entity.getPassengers().size();
++
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState transferState =
++            entity.getRegionTransferState();
++
++        if (transferState != null) {
++            final StringBuilder stateTransferDump = new StringBuilder(base + "\n\tregion_transfer_state=[reason=\"" + transferState.getReason() + "\",type=\"" + transferState.getType() + "\"],called_by=[\n");
++            final java.util.List<StackTraceElement> callTrace = transferState.getCallTrace();
++
++            for (final StackTraceElement ste : callTrace) {
++                stateTransferDump.append("\t\tat ").append(ste.toString()).append("\n");
++            }
++
++            stateTransferDump.append("\t],extra=[").append(transferState.getExtra()).append("]");
++            return stateTransferDump.toString();
++        }
++
++        return base + "}";
++    }
++
++    public static String getEntityContext(final Entity entity) {
++        final java.util.List<Entity> passengers = entity.getPassengers();
++        final java.util.List<String> passengerStrings = new java.util.ArrayList<>(passengers.size());
++        final Entity vehicle = entity.getVehicle();
++
++        for (final Entity passenger : passengers) {
++            passengerStrings.add("(" + dumpEntityWithoutReferences(passenger) + ")");
++        }
++
++        final StringBuilder builder = new StringBuilder();
++        builder.append("EntityContext:{");
++
++        builder.append("self=[").append(dumpEntityWithoutReferences(entity)).append("]");
++
++        boolean addedIndented = false;
++
++        if (!passengers.isEmpty()) {
++            builder.append("\t\npassengers=[\n\t").append(String.join(",\n\t", passengerStrings)).append("\n]");
++            addedIndented = true;
++        }
++
++        if (vehicle != null) {
++            builder.append("\t\nvehicle[").append(dumpEntityWithoutReferences(vehicle)).append("]");
++            addedIndented = true;
++        }
++
++        if (addedIndented) {
++            builder.append("\n}");
++        }
++
++        return builder.toString();
++    }
++
++    public static final class ThreadViolationException extends RuntimeException {
++    }
++    // Canvas end - region threading
++
+     /**
+      * @deprecated
+      */
+     @Deprecated
+     public static void ensureTickThread(final String reason) {
+         if (!isTickThread()) {
+-            LOGGER.error("Thread failed main thread check: " + reason + ", context=" + getThreadContext(), new Throwable());
++            LOGGER.error("Thread failed main thread check: " + reason + ", context=" + getThreadContext(), new ThreadViolationException()); // Canvas - region threading
+             throw new IllegalStateException(reason);
+         }
+     }
+@@ -58,7 +145,7 @@ public class TickThread extends Thread {
+         if (!isTickThreadFor(world, pos)) {
+             final String ex = "Thread failed main thread check: " +
+                                reason + ", context=" + getThreadContext() + ", world=" + WorldUtil.getWorldName(world) + ", block_pos=" + pos;
+-            LOGGER.error(ex, new Throwable());
++            LOGGER.error(ex, new ThreadViolationException()); // Canvas - region threading
+             throw new IllegalStateException(ex);
+         }
+     }
+@@ -67,7 +154,7 @@ public class TickThread extends Thread {
+         if (!isTickThreadFor(world, pos, blockRadius)) {
+             final String ex = "Thread failed main thread check: " +
+                 reason + ", context=" + getThreadContext() + ", world=" + WorldUtil.getWorldName(world) + ", block_pos=" + pos + ", block_radius=" + blockRadius;
+-            LOGGER.error(ex, new Throwable());
++            LOGGER.error(ex, new ThreadViolationException()); // Canvas - region threading
+             throw new IllegalStateException(ex);
+         }
+     }
+@@ -76,7 +163,7 @@ public class TickThread extends Thread {
+         if (!isTickThreadFor(world, pos)) {
+             final String ex = "Thread failed main thread check: " +
+                 reason + ", context=" + getThreadContext() + ", world=" + WorldUtil.getWorldName(world) + ", chunk_pos=" + pos;
+-            LOGGER.error(ex, new Throwable());
++            LOGGER.error(ex, new ThreadViolationException()); // Canvas - region threading
+             throw new IllegalStateException(ex);
+         }
+     }
+@@ -85,7 +172,7 @@ public class TickThread extends Thread {
+         if (!isTickThreadFor(world, chunkX, chunkZ)) {
+             final String ex = "Thread failed main thread check: " +
+                 reason + ", context=" + getThreadContext() + ", world=" + WorldUtil.getWorldName(world) + ", chunk_pos=" + new ChunkPos(chunkX, chunkZ);
+-            LOGGER.error(ex, new Throwable());
++            LOGGER.error(ex, new ThreadViolationException()); // Canvas - region threading
+             throw new IllegalStateException(ex);
+         }
+     }
+@@ -93,8 +180,10 @@ public class TickThread extends Thread {
+     public static void ensureTickThread(final Entity entity, final String reason) {
+         if (!isTickThreadFor(entity)) {
+             final String ex = "Thread failed main thread check: " +
+-                reason + ", context=" + getThreadContext() + ", entity=" + EntityUtil.dumpEntity(entity);
+-            LOGGER.error(ex, new Throwable());
++            // Canvas start - region threading
++                reason + ", context=" + getThreadContext() + ", entity=" + getEntityContext(entity);
++            LOGGER.error(ex, new ThreadViolationException());
++            // Canvas end - region threading
+             throw new IllegalStateException(ex);
+         }
+     }
+@@ -103,7 +192,7 @@ public class TickThread extends Thread {
+         if (!isTickThreadFor(world, aabb)) {
+             final String ex = "Thread failed main thread check: " +
+                 reason + ", context=" + getThreadContext() + ", world=" + WorldUtil.getWorldName(world) + ", aabb=" + aabb;
+-            LOGGER.error(ex, new Throwable());
++            LOGGER.error(ex, new ThreadViolationException()); // Canvas - region threading
+             throw new IllegalStateException(ex);
+         }
+     }
+@@ -112,7 +201,7 @@ public class TickThread extends Thread {
+         if (!isTickThreadFor(world, blockX, blockZ)) {
+             final String ex = "Thread failed main thread check: " +
+                 reason + ", context=" + getThreadContext() + ", world=" + WorldUtil.getWorldName(world) + ", block_pos=" + new Vec3(blockX, 0.0, blockZ);
+-            LOGGER.error(ex, new Throwable());
++            LOGGER.error(ex, new ThreadViolationException()); // Canvas - region threading
+             throw new IllegalStateException(ex);
+         }
+     }
+@@ -147,7 +236,7 @@ public class TickThread extends Thread {
      }
  
      public static boolean isShutdownThread() {
@@ -17,7 +216,7 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..5b9f0949716f0e82043ebe8b29a3e9f4
      }
  
      public static boolean isTickThreadFor(final Level world, final BlockPos pos) {
-@@ -171,10 +171,19 @@ public class TickThread extends Thread {
+@@ -171,10 +260,19 @@ public class TickThread extends Thread {
      }
  
      public static boolean isTickThreadFor(final Level world, final int chunkX, final int chunkZ) {
@@ -40,7 +239,7 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..5b9f0949716f0e82043ebe8b29a3e9f4
          }
          return ((net.minecraft.server.level.ServerLevel)world).regioniser.getRegionAtUnsynchronised(chunkX, chunkZ) == region;
      }
-@@ -209,10 +218,19 @@ public class TickThread extends Thread {
+@@ -209,10 +307,19 @@ public class TickThread extends Thread {
      }
  
      public static boolean isTickThreadFor(final Level world, final int fromChunkX, final int fromChunkZ, final int toChunkX, final int toChunkZ) {
@@ -63,7 +262,7 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..5b9f0949716f0e82043ebe8b29a3e9f4
          }
  
          final int shift = ((net.minecraft.server.level.ServerLevel)world).regioniser.sectionChunkShift;
-@@ -243,10 +261,25 @@ public class TickThread extends Thread {
+@@ -243,10 +350,25 @@ public class TickThread extends Thread {
          if (entity == null) {
              return true;
          }
@@ -92,7 +291,7 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..5b9f0949716f0e82043ebe8b29a3e9f4
                  if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                      final net.minecraft.server.network.ServerGamePacketListenerImpl possibleBad = serverPlayer.connection;
                      if (possibleBad == null) {
-@@ -265,9 +298,7 @@ public class TickThread extends Thread {
+@@ -265,9 +387,7 @@ public class TickThread extends Thread {
                      return false;
                  }
              }
@@ -103,7 +302,7 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..5b9f0949716f0e82043ebe8b29a3e9f4
              if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
                  // off-main access to server player is never ok, server player is owned by one of global context or region context always
                  return false;
-@@ -286,7 +317,7 @@ public class TickThread extends Thread {
+@@ -286,7 +406,7 @@ public class TickThread extends Thread {
              return false;
          }
  
@@ -112,7 +311,7 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..5b9f0949716f0e82043ebe8b29a3e9f4
  
          // pass through the check if the entity is removed and we own its chunk
          if (worldData.hasEntity(entity)) {
-@@ -295,7 +326,7 @@ public class TickThread extends Thread {
+@@ -295,7 +415,7 @@ public class TickThread extends Thread {
          
          if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
              net.minecraft.server.network.ServerGamePacketListenerImpl conn = serverPlayer.connection;
@@ -679,6 +878,72 @@ index 3b2220d895a6231372595ccf0c249e1bb2b042f0..397c1c23356b53598975b3464327c426
      }
  
      @Override
+diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..5026baf39fa8a67833200843216c91497cd51894 100644
+--- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
++++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+@@ -1147,13 +1147,36 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+                 ret.complete(Boolean.FALSE);
+             }
+         };
++        // Canvas start - region threading
++
++        // we have to create this early so that the call-trace is
++        // properly created, or else we risk losing the caller
++
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState transferState =
++            new io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState(
++                "api-fronted teleport async call" + (
++                    // include this bit of debug since this can be called async from the entity context
++                    org.bukkit.Bukkit.isOwnedByCurrentRegion(this) ? " - synchronous" : " - to be scheduled"
++                ),
++                io.canvasmc.canvas.util.ServerLocation.fromBukkit(getLocation()),
++                io.canvasmc.canvas.util.ServerLocation.fromBukkit(locationClone)
++            );
++        // Canvas end - region threading
++
+         if (org.bukkit.Bukkit.isOwnedByCurrentRegion(this)) {
++            setPluginTransferState(transferState); // Canvas - region threading
+             run.accept(this.getHandle());
+             return ret;
+         }
+         boolean scheduled = this.taskScheduler.schedule(
+             // success
+-            run,
++            // Canvas start - region threading
++            (newEntity) -> {
++                // set the transfer state first, then teleport
++                setPluginTransferState(transferState);
++                run.accept(newEntity);
++            },
++            // Canvas end - region threading
+             // retired
+             (Entity nmsEntity) -> {
+                 ret.complete(Boolean.FALSE);
+@@ -1168,6 +1191,23 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+         return ret;
+         // Folia end - region threading
+     }
++    // Canvas start - region threading
++
++    // API-fronted teleport requests need to be specifically handled differently than
++    // generic teleport states, so we have a utility method for doing this to just avoid
++    // copy-pasting this
++
++    private void setPluginTransferState(
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState setTo
++    ) {
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState previousTransferState = getHandleRaw().getRegionTransferState();
++        if (previousTransferState != null) {
++            throw new IllegalStateException("Cannot teleport async when another region handoff is present! Current: " + previousTransferState);
++        }
++
++        getHandleRaw().setRegionTransferState(setTo);
++    }
++    // Canvas end - region threading
+     // Paper end - more teleport API / async chunk API
+ 
+     private final org.bukkit.entity.Entity.Spigot spigot = new org.bukkit.entity.Entity.Spigot() {
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java
 index 58d7cdd484b76cfbd7123f1f88e70eb2e51c87f9..9ec6b1f853f6ef9a4c9df48d129156154d18e146 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftHumanEntity.java

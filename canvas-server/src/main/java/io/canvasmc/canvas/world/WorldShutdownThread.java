@@ -2,6 +2,7 @@ package io.canvasmc.canvas.world;
 
 import com.google.common.base.Preconditions;
 import com.mojang.logging.LogUtils;
+import io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState;
 import io.canvasmc.canvas.util.ServerLocation;
 import io.canvasmc.canvas.util.Util;
 import io.papermc.paper.threadedregions.RegionShutdownThread;
@@ -9,6 +10,7 @@ import io.papermc.paper.threadedregions.RegionizedServer;
 import io.papermc.paper.threadedregions.ThreadedRegionizer;
 import io.papermc.paper.threadedregions.TickRegions;
 import java.util.List;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Supplier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -128,26 +130,33 @@ public class WorldShutdownThread extends RegionShutdownThread {
         int fixedPlayers = 0;
 
         for (ServerPlayer localPlayer : this.level.players()) {
-            io.canvasmc.canvas.util.ServerLocation lastTeleportPos = localPlayer.canvas$lastTeleportOrigin;
+            final EntityRegionTransferState transferState = localPlayer.getRegionTransferState();
 
             // inc fixed players, we are fixing any players that are in this list
             fixedPlayers += 1;
 
-            if (lastTeleportPos == null) {
-                LOGGER.warn("Player doesn't contain teleport origin, kicking");
+            if (transferState == null) {
+                LOGGER.warn("Player doesn't contain transfer state, kicking");
                 localPlayer.connection.disconnect(Component.literal("Destination world is unloading"), PlayerKickEvent.Cause.UNKNOWN);
                 continue;
             }
 
             // the teleport origin methods should never have null return values
-            teleportPlayer(localPlayer, lastTeleportPos);
+            teleportPlayer(localPlayer, transferState.getOrigin());
         }
 
         for (final ServerPlayer entityPlayer : MinecraftServer.getServer().getPlayerList().players) {
-            ServerLevel teleportingToDimension = entityPlayer.canvas$teleportingToDimension;
-            ServerLocation teleportingFrom = entityPlayer.canvas$lastTeleportOrigin;
+            final EntityRegionTransferState transferState = entityPlayer.getRegionTransferState();
 
-            if (teleportingToDimension != null && teleportingFrom != null && teleportingToDimension == this.level) {
+            // if they don't have a transfer state, we don't care
+            if (transferState == null) {
+                continue;
+            }
+
+            final ServerLocation teleportingFrom = transferState.getOrigin();
+            final ServerLevel teleportingToDimension = transferState.getDestinationDimension();
+
+            if (teleportingToDimension == this.level) {
                 // someone is trying to teleport here... no
 
                 if (entityPlayer.isRemoved()) {
@@ -156,9 +165,18 @@ public class WorldShutdownThread extends RegionShutdownThread {
                 else {
                     // if the player isn't removed yet, they are still processing
                     // the initial teleport/portal, so we should delay this a bit
-                    RegionizedServer.getInstance().blockOn(() -> {
-                        teleportPlayer(entityPlayer, teleportingFrom);
-                    });
+
+                    // we HAVE to block and then execute here, since this thread owns
+                    // the entity once it's removed
+
+                    LOGGER.info("Player \"{}\" not removed yet but trying to teleport to unloading world, blocking waiting for removal", entityPlayer.getScoreboardName());
+
+                    while (!transferState.hasFinishedInitialRemoval()) {
+                        // park 1ms on each iteration waiting for removal
+                        LockSupport.parkNanos("waiting for removal", 1_000_000);
+                    }
+
+                    teleportPlayer(entityPlayer, teleportingFrom);
                 }
 
                 fixedPlayers += 1;

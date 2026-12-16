@@ -1,5 +1,62 @@
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
+@@ -278,6 +_,56 @@
+     // Canvas start - region threading
+     private volatile float canvas$threadSafeYRot;
+     private volatile float canvas$threadSafeXRot;
++
++    // region transfer state logic, this is specifically for debugging
++    // and tracking callers of cross-region transfers
++
++    // also can i just say how much i hate that jspecify wont let me do
++    // @Nullable outside of the FQCN :/
++
++    // note: this is still placed for SAME-REGION teleports!
++
++    private io.canvasmc.canvas.threadedregions.entities.@Nullable EntityRegionTransferState regionTransferState;
++    private final Object transferStateLock = new Object();
++
++    public void setRegionTransferState(
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState newState
++    ) {
++        synchronized (transferStateLock) {
++            regionTransferState = newState;
++        }
++    }
++
++    public io.canvasmc.canvas.threadedregions.entities.@Nullable EntityRegionTransferState getRegionTransferState() {
++        synchronized (transferStateLock) {
++            return regionTransferState;
++        }
++    }
++
++    public boolean hasRegionTransferState() {
++        synchronized(transferStateLock) {
++            return regionTransferState != null;
++        }
++    }
++
++    public void advancePortalTransferState(final io.canvasmc.canvas.util.ServerLocation newTarget) {
++        synchronized (transferStateLock) {
++            if (regionTransferState instanceof io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PortalStartTransferState portalStartState) {
++                regionTransferState = new io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PortalFinishTransferState(
++                    portalStartState, newTarget
++                );
++            }
++            else {
++                throw new IllegalStateException("Transfer state is not applicable for portal advancement, current: " + regionTransferState);
++            }
++        }
++    }
++
++    public void clearRegionTransferState() {
++        synchronized (transferStateLock) {
++            regionTransferState = null;
++        }
++    }
+     // Canvas end - region threading
+     public float yRotO;
+     public float xRotO;
 @@ -360,7 +_,7 @@
      // CraftBukkit start
      public boolean forceDrops;
@@ -9,14 +66,12 @@
      public boolean valid;
      public boolean inWorld = false;
      public boolean generation;
-@@ -400,8 +_,8 @@
+@@ -400,8 +_,6 @@
          return this.dimensions.makeBoundingBox(x, y, z);
      }
      // Paper end
 -    public io.canvasmc.canvas.util.@Nullable ServerLocation canvas$lastTeleportOrigin = null; // Canvas - region threading
 -    public @Nullable ServerLevel canvas$teleportingToDimension = null; // Canvas - region threading
-+    public volatile io.canvasmc.canvas.util.@Nullable ServerLocation canvas$lastTeleportOrigin = null; // Canvas - region threading
-+    public volatile @Nullable ServerLevel canvas$teleportingToDimension = null; // Canvas - region threading
      // Paper start - rewrite chunk system
      private final boolean isHardColliding = this.moonrise$isHardCollidingUncached();
      private net.minecraft.server.level.FullChunkStatus chunkStatus;
@@ -180,6 +235,57 @@
          // Paper end - Forward CraftEntity in teleport command
          try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
              TagValueOutput entityData = TagValueOutput.createWithContext(reporter, oldEntity.registryAccess());
+@@ -4261,6 +_,7 @@
+                 destination,
+                 ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkZ(pos),
+                 () -> {
++                    try { // Canvas - region threading debug
+                     if (!destination.removePendingTeleport(pendingTeleport)) {
+                         // shutdown logic placed the entity already, and we are shutting down - do nothing to ensure
+                         // we do not produce any errors here
+@@ -4284,6 +_,20 @@
+                     for (EntityTreeNode node : fullTree) {
+                         node.root.postChangeDimension();
+                     }
++                    // Canvas start - region threading debug
++                    } catch (final Throwable thrown) {
++
++                        // if a weird issue happens where a plugin maybe incorrectly
++                        // scheduled this or some other issue may have happened, we should
++                        // log as much info as possible to help diagnose the issue
++
++                        LOGGER.error("An unexpected error occurred when trying to place entity back in world");
++                        LOGGER.error("Dumping all entity context information and error stack: {}", ca.spottedleaf.moonrise.common.util.TickThread.getEntityContext(this), thrown);
++
++                        // rethrow the exception, we just wanted to log extra debug
++                        throw thrown;
++                    }
++                    // Canvas end - region threading debug
+ 
+                     if (teleportComplete != null) {
+                         teleportComplete.accept(Entity.this);
+@@ -4291,6 +_,21 @@
+                 }
+             );
+         };
++        // Canvas start - region threading
++
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState regionTransferState = getRegionTransferState();
++        if (regionTransferState != null) {
++            regionTransferState.markFinishedRemoval();
++        }
++
++        if (destination.canvas$unloadTicket.isPresent()) {
++
++            // destination world is unloading, we need to abort this,
++            // the shutdown thread will clean up for us
++
++            return;
++        }
++        // Canvas end - region threading
+ 
+         if ((teleportFlags & TELEPORT_FLAG_LOAD_CHUNK) != 0L) {
+             destination.loadChunksForMoveAsync(
 @@ -4409,6 +_,31 @@
      private void canvas$ensureCanTeleportAsync(ServerLevel destination, Vec3 pos, long teleportFlags) throws TeleportValidationException {
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot teleport entity async");
@@ -212,15 +318,155 @@
          if (!ServerLevel.isInSpawnableBounds(new BlockPos(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockY(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockZ(pos)))) {
              throw new TeleportValidationException("Destination pos not in spawnable bounds");
          }
-@@ -4595,13 +_,35 @@
+@@ -4483,8 +_,9 @@
+         //     (i.e wrong tick thread, entity removed, or any other check it made before) then
+         //     the code needs to throw an exception." - SpottedLeaf
+         // fire teleport events
+-        Vec3 currPos = this.position();
+-        ServerLevel originWorld = (ServerLevel) this.level();
++
++        final Vec3 currPos = this.position();
++        final ServerLevel originWorld = (ServerLevel) this.level();
+         final boolean isSameRegion = destination == this.level()
+             && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(destination, ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkZ(pos), 8)
+             && (((teleportFlags & TELEPORT_FLAG_LOAD_CHUNK) == 0L) || destination.areChunksLoadedForMove(this.getBoundingBoxAt(pos.x, pos.y, pos.z)));
+@@ -4499,18 +_,28 @@
+             io.canvasmc.canvas.event.EntityTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0;
+         if (shouldCallEvents) {
+             // we have listeners, call
+-            org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
+-            org.bukkit.Location bukkitTo = new org.bukkit.Location(destination.getWorld(), pos.x, pos.y, pos.z, yaw == null ? this.getYRot() : yaw, pitch == null ? this.getXRot() : pitch);
++            final org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
++            final org.bukkit.Location bukkitTo = new org.bukkit.Location(destination.getWorld(), pos.x, pos.y, pos.z, yaw == null ? this.getYRot() : yaw, pitch == null ? this.getXRot() : pitch);
+ 
+-            io.canvasmc.canvas.event.EntityTeleportAsyncEvent teleportAsyncEvent =
++            final io.canvasmc.canvas.event.EntityTeleportAsyncEvent teleportAsyncEvent =
+                 new io.canvasmc.canvas.event.EntityTeleportAsyncEvent(this.getBukkitEntity(), bukkitFrom, bukkitTo, cause, teleportType);
+             if (!teleportAsyncEvent.callEvent()) {
+                 // event was cancelled
++
++                // essentially, there shouldn't be a transfer state already here unless it's a plugin transfer state
++                final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState previousTransferState = getRegionTransferState();
++                if (previousTransferState instanceof io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState) {
++                    clearRegionTransferState();
++                }
++                else if (previousTransferState != null) {
++                    throw new IllegalStateException("Teleport event was cancelled, but transfer state was present? Currently: " + previousTransferState);
++                }
++
+                 return false;
+             }
+ 
+             // set the new teleport location
+-            org.bukkit.Location resultLocation = teleportAsyncEvent.getTo();
++            final org.bukkit.Location resultLocation = teleportAsyncEvent.getTo();
+             pos = new Vec3(teleportAsyncEvent.getTo().x(), teleportAsyncEvent.getTo().y(), teleportAsyncEvent.getTo().z());
+             destination = resultLocation.getWorld() == null ? destination : ((org.bukkit.craftbukkit.CraftWorld) resultLocation.getWorld()).getHandle();
+             yaw = resultLocation.getYaw();
+@@ -4519,6 +_,38 @@
+             // if plugin did something funky, kill
+             canvas$ensureCanTeleportAsync(destination, pos, teleportFlags);
+         }
++
++        // verify and set the transfer state
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState previousTransferState = getRegionTransferState();
++        if (previousTransferState == null) {
++            // no transfer state set currently, place one
++            final String teleportReason = "teleporting " + (isSameRegion ? "sync-region" : "cross-region " + (
++                destination == originWorld ? "[same-world," + io.canvasmc.canvas.util.Util.getLevelName(destination) + "]" :
++                    "[cross-world," + io.canvasmc.canvas.util.Util.getLevelName(originWorld) + "->" + io.canvasmc.canvas.util.Util.getLevelName(destination) + "]"
++            ));
++
++            // LOGGER.info("Teleporting entity {}, {}", this, teleportReason);
++            setRegionTransferState(new io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.GenericTeleportTransferState(
++                teleportReason,
++                // origin
++                new io.canvasmc.canvas.util.ServerLocation(
++                    originWorld,
++                    currPos,
++                    getYRot(),
++                    getXRot()
++                ),
++                // target
++                new io.canvasmc.canvas.util.ServerLocation(
++                    destination,
++                    pos,
++                    yaw == null ? this.getYRot() : yaw,
++                    pitch == null ? this.getXRot() : pitch
++                )
++            ));
++        }
++        else if (!(previousTransferState instanceof io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState)) {
++            throw new IllegalStateException("Transfer state was already set? Current: " + previousTransferState.getType());
++        }
+     // Canvas end - region threading
+ 
+         // check for same region
+@@ -4552,13 +_,26 @@
+                 // performs add/remove from world logic which will also perform add/remove tracker logic
+             }
+ 
++            // Canvas start - region threading
++
++            // we need to clear the teleport transfer state BEFORE the post event
++            // and teleport complete since either may trigger another teleport
++
++            clearRegionTransferState();
++            // Canvas end - region threading
++
+             if (teleportComplete != null) {
+                 teleportComplete.accept(this);
+             }
+             // Canvas start - region threading
+-            if (io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0) {
+-                org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
+-                org.bukkit.Location bukkitTo = new org.bukkit.Location(destination.getWorld(), pos.x, pos.y, pos.z, yaw == null ? this.getYRot() : yaw, pitch == null ? this.getXRot() : pitch);
++
++            // check the tick thread for if teleport complete removes the entity again
++            if (
++                ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this) &&
++                io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0
++            ) {
++                final org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
++                final org.bukkit.Location bukkitTo = new org.bukkit.Location(destination.getWorld(), pos.x, pos.y, pos.z, yaw == null ? this.getYRot() : yaw, pitch == null ? this.getXRot() : pitch);
+                 new io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent(
+                     this.getBukkitEntity(), bukkitFrom, bukkitTo, cause, teleportType
+                 ).callEvent();
+@@ -4569,10 +_,6 @@
+ 
+         EntityTreeNode passengerTree = this.detachPassengers();
+         List<EntityTreeNode> fullPassengerTree = passengerTree.getFullTree();
+-        // Canvas start - region threading
+-        this.canvas$lastTeleportOrigin = new io.canvasmc.canvas.util.ServerLocation(originWorld, currPos, this.getYRot(), this.getXRot());
+-        this.canvas$teleportingToDimension = destination;
+-        // Canvas end - region threading
+ 
+         for (EntityTreeNode node : fullPassengerTree) {
+             node.root.preChangeDimension();
+@@ -4582,8 +_,8 @@
+         for (EntityTreeNode node : fullPassengerTree) {
+             node.root = node.root.transformForAsyncTeleport(destination, pos, yaw, pitch, velocity);
+             // Canvas start - region threading
+-            if (io.canvasmc.canvas.GlobalConfiguration.getInstance().displayWorldLoadScreenForTeleporting && node.root instanceof ServerPlayer player) {
+-                player.sendRespawnClientbound(false);
++            if (io.canvasmc.canvas.GlobalConfiguration.getInstance().displayWorldLoadScreenForTeleporting && node.root instanceof ServerPlayer entityPlayer) {
++                entityPlayer.sendRespawnClientbound(false);
+                 displayedScreen.setTrue();
+             }
+             // Canvas end - region threading
+@@ -4595,13 +_,29 @@
          final Float finalYaw = yaw;
          final Float finalPitch = pitch;
          passengerTree.root.placeInAsync(originWorld, destination, teleportFlags, passengerTree, (entity) -> {
-+            // reset the teleporting fields, we finished the teleport
-             this.canvas$teleportingToDimension = null;
-             this.canvas$lastTeleportOrigin = null;
+-            this.canvas$teleportingToDimension = null;
+-            this.canvas$lastTeleportOrigin = null;
 -            if (entity instanceof ServerPlayer serverPlayer && displayedScreen.isTrue()) serverPlayer.refresh(false);
 -            if (teleportComplete != null) teleportComplete.accept(entity);
+-            if (callEvents && io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0) {
+-                org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
+-                org.bukkit.Location bukkitTo = new org.bukkit.Location(finalLevelDest.getWorld(), finalPos.x, finalPos.y, finalPos.z, finalYaw == null ? 0 : finalYaw, finalPitch == null ? 0 : finalPitch);
++            // reset the teleporting fields, we finished the teleport
++            clearRegionTransferState();
 +
 +            // we need to check if the entity displayed the loading screen
 +            if (entity instanceof ServerPlayer serverPlayer && displayedScreen.isTrue()) {
@@ -234,21 +480,14 @@
 +
 +            // we run post event afterward because the event can call another
 +            // teleport, which could cause the teleport complete to fail
-             if (callEvents && io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0) {
--                org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
--                org.bukkit.Location bukkitTo = new org.bukkit.Location(finalLevelDest.getWorld(), finalPos.x, finalPos.y, finalPos.z, finalYaw == null ? 0 : finalYaw, finalPitch == null ? 0 : finalPitch);
-+                final org.bukkit.Location bukkitFrom = new org.bukkit.Location(
-+                    originWorld.getWorld(),
-+                    currPos.x, currPos.y, currPos.z,
-+                    this.getYRot(),
-+                    this.getXRot()
-+                );
-+                final org.bukkit.Location bukkitTo = new org.bukkit.Location(
-+                    finalLevelDest.getWorld(),
-+                    finalPos.x, finalPos.y, finalPos.z,
-+                    finalYaw == null ? 0 : finalYaw,
-+                    finalPitch == null ? 0 : finalPitch
-+                );
++
++            if (
++                callEvents &&
++                ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this) &&
++                io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0
++            ) {
++                final org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
++                final org.bukkit.Location bukkitTo = new org.bukkit.Location(finalLevelDest.getWorld(), finalPos.x, finalPos.y, finalPos.z, finalYaw == null ? 0 : finalYaw, finalPitch == null ? 0 : finalPitch);
                  new io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent(
                      this.getBukkitEntity(), bukkitFrom, bukkitTo, cause, teleportType
                  ).callEvent();
@@ -300,7 +539,7 @@
                      ca.spottedleaf.concurrentutil.util.Priority.HIGH,
                      (chunks) -> {
                          BlockUtil.FoundRectangle portal =
-@@ -4882,6 +_,16 @@
+@@ -4882,6 +_,17 @@
  
      }
  
@@ -314,9 +553,28 @@
 +    }
 +    // Canvas end - safely continue falling block ticks after starting an End portal transfer
 +
++    // note: "portalPos" is NOT the target portal, it's the origin portal
      protected boolean portalToAsync(ServerLevel destination, BlockPos portalPos, boolean takePassengers,
                                      PortalType type, java.util.function.Consumer<Entity> teleportComplete) {
          // Canvas start - region threading
+@@ -4893,14 +_,13 @@
+ 
+         // TODO - all portal events go here
+         // fire portal events
+-        ServerLevel originWorld = (ServerLevel) this.level();
+-
+-        boolean shouldCallEvents =
++        final ServerLevel originWorld = (ServerLevel) this.level();
++        final boolean shouldCallEvents =
+             // this is purely so we don't do unneeded event calls and we don't run checks twice for no reason
+             // TODO - any other events should be added here too, that way we can properly verify validation of the event POST
+             io.canvasmc.canvas.event.EntityPortalAsyncEvent.getHandlerList().getRegisteredListeners().length > 0;
+         if (shouldCallEvents) {
+-            io.canvasmc.canvas.event.EntityPortalAsyncEvent portalAsyncEvent = new io.canvasmc.canvas.event.EntityPortalAsyncEvent(
++            final io.canvasmc.canvas.event.EntityPortalAsyncEvent portalAsyncEvent = new io.canvasmc.canvas.event.EntityPortalAsyncEvent(
+                 this.getBukkitEntity(), originWorld.getWorld(), destination.getWorld(),
+                 switch (type) {
+                     case END -> org.bukkit.PortalType.ENDER;
 @@ -4918,6 +_,10 @@
              canvas$ensureCanPortalAsync(destination, takePassengers);
          }
@@ -328,7 +586,46 @@
          // Canvas end - region threading
  
          Vec3 initialPosition = this.position();
-@@ -4952,6 +_,16 @@
+@@ -4926,8 +_,28 @@
+             ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkZ(initialPosition)
+         );
+         // Canvas start - region threading
+-        this.canvas$lastTeleportOrigin = new io.canvasmc.canvas.util.ServerLocation(originWorld, initialPosition, this.getYRot(), this.getXRot());
+-        this.canvas$teleportingToDimension = destination;
++
++        // we need to set the portal state now, specifically START state
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState previousTransferState = getRegionTransferState();
++        if (previousTransferState == null) {
++            // no state already set, perfect, set the start portal state
++            final String portalReason = "portaling from " + io.canvasmc.canvas.util.Util.getLevelName(originWorld) + " -> " + io.canvasmc.canvas.util.Util.getLevelName(finalDestination);
++
++            // LOGGER.info("Portaling entity {}, {}", this, portalReason);
++            setRegionTransferState(new io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PortalStartTransferState(
++                portalReason,
++                new io.canvasmc.canvas.util.ServerLocation(
++                    originWorld,
++                    position(),
++                    getYRot(),
++                    getXRot()
++                ),
++                finalDestination
++            ));
++        }
++        else {
++            throw new IllegalStateException("Region transfer state already set? Currently: " + previousTransferState);
++        }
+         // Canvas end - region threading
+ 
+         // first, remove entity/passengers from world
+@@ -4946,12 +_,22 @@
+             // set portal cooldown
+             node.root.setPortalCooldown();
+             // Canvas start - region threading
+-            if (io.canvasmc.canvas.GlobalConfiguration.getInstance().displayWorldLoadScreenForPortaling && node.root instanceof ServerPlayer player) {
+-                player.sendRespawnClientbound(false);
++            if (io.canvasmc.canvas.GlobalConfiguration.getInstance().displayWorldLoadScreenForPortaling && node.root instanceof ServerPlayer entityPlayer) {
++                entityPlayer.sendRespawnClientbound(false);
+             }
              // Canvas end - region threading
          }
  
@@ -345,7 +642,67 @@
          // ensure the region is always ticking in case of a shutdown
          // otherwise, the shutdown will not be able to complete the shutdown as it requires a ticking region
          Long teleportHoldId = Long.valueOf(TELEPORT_HOLD_TICKET_GEN.getAndIncrement());
-@@ -5019,6 +_,84 @@
+@@ -4978,6 +_,24 @@
+                 ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL,
+                 teleportHoldId
+             );
++            // Canvas start - region threading
++
++            // we need to advance the transfer state now from START -> FINISH
++
++            final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState existingTransferState = getRegionTransferState();
++            if (existingTransferState == null) {
++                throw new IllegalStateException("Existing transfer state was null?");
++            }
++
++            // try to advance the state
++            advancePortalTransferState(new io.canvasmc.canvas.util.ServerLocation(
++                finalDestination,
++                info.position(),
++                info.yRot(),
++                info.xRot()
++            ));
++
++            // Canvas end - region threading
+             // adjust passenger tree to final pos/rot/speed
+             for (EntityTreeNode node : fullPassengerTree) {
+                 node.root.transform(info);
+@@ -4992,15 +_,19 @@
+                         info.postTeleportTransition().onTransition(teleported);
+                     }
+ 
+-                    // Canvas start - region threading
+-                    this.canvas$teleportingToDimension = null;
+-                    this.canvas$lastTeleportOrigin = null;
+-                    // Canvas end - region threading
++                    clearRegionTransferState(); // Canvas - region threading
+                     if (teleportComplete != null) {
+                         teleportComplete.accept(teleported);
+                     }
+                     // Canvas start - region threading
+-                    if (io.canvasmc.canvas.event.EntityPostPortalAsyncEvent.getHandlerList().getRegisteredListeners().length > 0) {
++
++                    // check if the entity is the same region, since the teleport complete
++                    // can remove the entity for any reason(e.g. teleport out of region)
++
++                    if (
++                        ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this) &&
++                        io.canvasmc.canvas.event.EntityPostPortalAsyncEvent.getHandlerList().getRegisteredListeners().length > 0
++                    ) {
+                         new io.canvasmc.canvas.event.EntityPostPortalAsyncEvent(
+                             this.getBukkitEntity(), originWorld.getWorld(), finalDestination.getWorld(),
+                             switch (type) {
+@@ -5013,12 +_,94 @@
+                 }
+             );
+         });
++        // Canvas start - region threading
+ 
++        // the region transfer state shouldn't be null here...
++        java.util.Objects.requireNonNull(getRegionTransferState(), "wtf").markFinishedRemoval();
++        // Canvas end - region threading
+ 
+         passengerTree.root.findOrCreatePortalAsync(originWorld, portalPos, destination, type, portalInfoCompletable);
  
          return true;
      }

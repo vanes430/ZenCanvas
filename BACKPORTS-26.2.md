@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (75)
+## Fixes (76)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -93,6 +93,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`3c1f3d15`](https://github.com/CraftCanvasMC/Canvas/commit/3c1f3d15) | `included` | `DONE` | Pass `entityPlayer` lambda parameter instead of outer `player` in `PlayerList#reloadAdvancementData()` and `reloadRecipes()` |
 | [`8ecc784d`](https://github.com/CraftCanvasMC/Canvas/commit/8ecc784d) | `included` | `DONE` | Restore safe End portal falling-block duplication (#307) via source-side continuation entity when `allow-unsafe-end-portal-teleportation` is enabled |
 | [`52c9f1f6`](https://github.com/CraftCanvasMC/Canvas/commit/52c9f1f6) | `included` | `DONE` | Stop mob navigation in `Mob#removeAfterChangingDimensions()` on async teleport |
+| [`6836f455`](https://github.com/CraftCanvasMC/Canvas/commit/6836f455) | `included` | `DONE (adapted)` | Add `EntityRegionTransferState` tracking, `TickThread#getEntityContext` / `ThreadViolationException` verbose thread checks, and `WorldShutdownThread` transfer-state integration (#306) |
 
 ---
 
@@ -145,6 +146,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`a9553e44`](https://github.com/CraftCanvasMC/Canvas/commit/a9553e44) | `SKIP` | Upstream logo patch formatting only; no functional change. | Modify logo update patch to match upstream formatting |
 | [`63d2b8b8`](https://github.com/CraftCanvasMC/Canvas/commit/63d2b8b8) | `SKIP` | Upstream logo patch test fix only; no functional change. | Fix logo patch test failure (#323) |
 | [`27c56222`](https://github.com/CraftCanvasMC/Canvas/commit/27c56222) | `SKIP` | Upstream bStats metrics addition only; no functional fix or optimization. | Add scheduler type to BSTATs metrics |
+| [`96005900`](https://github.com/CraftCanvasMC/Canvas/commit/96005900) | `SKIP` | Upstream version-command branding string tweak only; no functional fix. | Better naming when build number isnt present in version command |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |
