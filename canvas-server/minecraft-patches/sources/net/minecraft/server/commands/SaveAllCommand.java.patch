@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/SaveAllCommand.java
 +++ b/net/minecraft/server/commands/SaveAllCommand.java
-@@ -23,48 +_,92 @@
+@@ -23,48 +_,110 @@
      private static int saveAll(final CommandSourceStack source, final boolean flush) throws CommandSyntaxException {
          source.sendSuccess(() -> Component.translatable("commands.save.saving"), false);
          MinecraftServer server = source.getServer();
@@ -83,16 +83,34 @@
 +            // regions next
 +            final java.util.concurrent.atomic.AtomicInteger count = new java.util.concurrent.atomic.AtomicInteger(0);
 +            final java.util.concurrent.atomic.AtomicInteger total = new java.util.concurrent.atomic.AtomicInteger(0);
-+            final Runnable callback = () -> {
-+                if (count.decrementAndGet() <= 0) {
 +
-+                    // copied from MinecraftServer#warnOnLowDiskSpace, this is run after saving is done
-+                    if (server.storageSource.checkForLowDiskSpace()) {
-+                        server.sendLowDiskSpaceWarning();
++            final org.apache.commons.lang3.mutable.MutableLong lastLogTime = new org.apache.commons.lang3.mutable.MutableLong(System.nanoTime());
++            final long startTime = System.nanoTime();
++
++            final Runnable callback = () -> {
++                synchronized (count) {
++                    final double currentPercentage = (double) (total.get() - count.decrementAndGet()) / total.get();
++                    final long now = System.nanoTime();
++
++                    if (currentPercentage < 1 && lastLogTime.longValue() + 1e+9 <= now) {
++                        MinecraftServer.LOGGER.info("Saving all regions ({}/{}, {}%)", total.get() - count.get(), total.get(), String.format("%.2f", currentPercentage * 100));
++                        lastLogTime.setValue(now);
++                    }
++                    else if (currentPercentage == 1) {
++                        // finished, send completion
++                        MinecraftServer.LOGGER.info("Saved {} regions in {}s", total.get(), String.format("%.2f", (now - startTime) / 1.0E9));
 +                    }
 +
-+                    // now we have warned, so we can send success
-+                    source.sendSuccess(() -> Component.translatable("commands.save.success"), true);
++                    if (count.get() <= 0) {
++
++                        // copied from MinecraftServer#warnOnLowDiskSpace, this is run after saving is done
++                        if (server.storageSource.checkForLowDiskSpace()) {
++                            server.sendLowDiskSpaceWarning();
++                        }
++
++                        // now we have warned, so we can send success
++                        source.sendSuccess(() -> Component.translatable("commands.save.success"), true);
++                    }
 +                }
 +            };
 +
@@ -116,9 +134,9 @@
 +
 +                    // propagate the ticket
 +                    region.getData().canvas$saveAllTicket.propagate(
-+                        new io.canvasmc.canvas.util.ticket.SaveAllTicket(callback, (ex) -> {
++                        new io.canvasmc.canvas.util.ticket.SaveAllTicket(callback, (Throwable thrown) -> {
 +                            source.sendFailure(Component.literal(ERROR_FAILED.create().getMessage()));
-+                            MinecraftServer.LOGGER.error(ERROR_FAILED.create().getMessage(), ex);
++                            MinecraftServer.LOGGER.error(ERROR_FAILED.create().getMessage(), thrown);
 +                        }, flush)
 +                    );
 +                });

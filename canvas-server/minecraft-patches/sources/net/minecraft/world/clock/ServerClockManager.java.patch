@@ -1,14 +1,5 @@
 --- a/net/minecraft/world/clock/ServerClockManager.java
 +++ b/net/minecraft/world/clock/ServerClockManager.java
-@@ -31,7 +_,7 @@
-     private final PackedClockStates packedClockStates;
-     private MinecraftServer server;
-     private @org.jspecify.annotations.Nullable ServerLevel level; // Paper - per-world time
--    private final Map<Holder<WorldClock>, ServerClockManager.ClockInstance> clocks = new HashMap<>();
-+    private Map<Holder<WorldClock>, ServerClockManager.ClockInstance> clocks = new HashMap<>();
- 
-     private ServerClockManager(final PackedClockStates packedClockStates) {
-         this.packedClockStates = packedClockStates;
 @@ -57,6 +_,22 @@
              ServerClockManager.ClockInstance instance = this.getInstance((Holder<WorldClock>)definition);
              instance.loadFrom(state);
@@ -53,15 +44,6 @@
          ServerClockManager.ClockInstance instance = this.getInstance(clock);
          action.accept(instance);
          // Paper start - per-world time
-@@ -202,7 +_,7 @@
-     }
- 
-     private static class ClockInstance {
--        private final Map<ResourceKey<ClockTimeMarker>, ClockTimeMarker> timeMarkers = new Reference2ObjectOpenHashMap<>();
-+        private Map<ResourceKey<ClockTimeMarker>, ClockTimeMarker> timeMarkers = new Reference2ObjectOpenHashMap<>();
-         private long totalTicks;
-         private float partialTick;
-         private float rate = 1.0F;
 @@ -216,6 +_,7 @@
          }
  
