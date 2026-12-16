@@ -5,7 +5,7 @@ Subject: [PATCH] Fixup Region Threading
 
 
 diff --git a/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java b/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
-index 9933517d4671d46530c840b14f559f382c7f46ab..b438e47d517e450978ffb2fc4a0568bb5ceb0262 100644
+index 9933517d4671d46530c840b14f559f382c7f46ab..5b9f0949716f0e82043ebe8b29a3e9f4e64bf5b4 100644
 --- a/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
 +++ b/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
 @@ -147,7 +147,7 @@ public class TickThread extends Thread {
@@ -112,6 +112,15 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..b438e47d517e450978ffb2fc4a0568bb
  
          // pass through the check if the entity is removed and we own its chunk
          if (worldData.hasEntity(entity)) {
+@@ -295,7 +326,7 @@ public class TickThread extends Thread {
+         
+         if (entity instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
+             net.minecraft.server.network.ServerGamePacketListenerImpl conn = serverPlayer.connection;
+-            return conn != null && worldData.connections.contains(conn.connection);
++            return conn != null && worldData.hasConnection(conn.connection);
+         } else {
+             return ((entity.hasNullCallback() || entity.isRemoved())) && isTickThreadFor((net.minecraft.server.level.ServerLevel)world, entity.chunkPosition());
+         }
 diff --git a/src/main/java/com/destroystokyo/paper/entity/ai/PaperMobGoals.java b/src/main/java/com/destroystokyo/paper/entity/ai/PaperMobGoals.java
 index a617e3d6182611be42eae210554b3922cd8f44d7..3934f300204f6c11f64adac277cad27dda387737 100644
 --- a/src/main/java/com/destroystokyo/paper/entity/ai/PaperMobGoals.java

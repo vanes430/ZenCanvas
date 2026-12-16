@@ -151,6 +151,15 @@
          }, org.bukkit.event.player.PlayerRespawnEvent.RespawnReason.END_PORTAL, true);
      }
  
+@@ -1767,7 +_,7 @@
+             ServerPlayer.this.reset();
+         }
+         // must be manually removed from connections, delay until after reset() so that we do not trip any thread checks
+-        this.level().getCurrentWorldData().connections.remove(this.connection.connection);
++        this.level().getCurrentWorldData().removeConnection(this);
+ 
+         ca.spottedleaf.concurrentutil.completable.CallbackCompletable<org.bukkit.Location> spawnPosComplete =
+             new ca.spottedleaf.concurrentutil.completable.CallbackCompletable<>();
 @@ -1860,7 +_,7 @@
          // find and modify respawn block state
          if (respawnWorld == null || respawnConfig == null) {
@@ -169,6 +178,43 @@
                          return;
                      }
  
+@@ -1936,7 +_,7 @@
+     @Override
+     protected ServerPlayer transformForAsyncTeleport(ServerLevel destination, Vec3 pos, Float yaw, Float pitch, Vec3 velocity) {
+         // must be manually removed from connections
+-        this.level().getCurrentWorldData().connections.remove(this.connection.connection);
++        this.level().getCurrentWorldData().removeConnection(this);
+         this.level().removePlayerImmediately(this, Entity.RemovalReason.CHANGED_DIMENSION);
+ 
+         this.spawnIn(destination);
+@@ -1949,9 +_,6 @@
+     public void preChangeDimension() {
+         super.preChangeDimension();
+         this.stopUsingItem();
+-        // if not suspending, we resume flushing. we check this on pre dimension change
+-        // since this is called for portaling *and* cross-region teleports
+-        if (!this.connection.suspendFlushingOnServerThread) this.connection.resumeFlushing(); // Canvas - optimize flush calls with region threading
+     }
+     // Canvas start - region threading
+ 
+@@ -1969,7 +_,7 @@
+             destination.addDuringTeleport(this);
+ 
+             // must be manually added to connections
+-            this.level().getCurrentWorldData().connections.add(this.connection.connection);
++            this.level().getCurrentWorldData().addConnection(this);
+ 
+             // required to set up the pending teleport stuff to the client, and to actually update
+             // the player's position clientside
+@@ -2022,7 +_,7 @@
+             destination.addDuringTeleport(this);
+ 
+             // must be manually added to connections
+-            this.level().getCurrentWorldData().connections.add(this.connection.connection);
++            this.level().getCurrentWorldData().addConnection(this);
+ 
+             // required to set up the pending teleport stuff to the client, and to actually update
+             // the player's position clientside
 @@ -2167,6 +_,7 @@
              this.connection.internalTeleport(PositionMoveRotation.of(transition), transition.relatives()); // CraftBukkit  
              this.connection.resetPosition();

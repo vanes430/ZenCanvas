@@ -35,12 +35,13 @@
                  final int chunkX = pos.getX() >> 4;
                  final int chunkZ = pos.getZ() >> 4;
  
-@@ -327,7 +_,7 @@
+@@ -327,7 +_,8 @@
      private RegionizedServer.WorldLevelData tickData;
  
      // connections
 -    public final List<Connection> connections = new ArrayList<>();
-+    public final List<Connection> connections = new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(); // Canvas - optimized collection
++    private static final Connection[] EMPTY_CONNECTION_ARRAY = new Connection[0];
++    private final ReferenceList<Connection> connections = new ReferenceList<>(EMPTY_CONNECTION_ARRAY);
  
      // misc. fields
      private boolean isHandlingTick;
@@ -122,6 +123,38 @@
      }
  
      public NearbyPlayers getNearbyPlayers() {
+@@ -493,11 +_,30 @@
+             ChunkHolderManager.MAX_TICKET_LEVEL,
+             player.connection.disconnectTicketId
+         );
++        player.connection.resumeFlushing();
++    }
++
++    public boolean hasConnection(final Connection conn) {
++        return this.connections.contains(conn);
++    }
++
++    public void removeConnection(final ServerPlayer player) {
++        final ServerGamePacketListenerImpl gamePacketListener = player.connection;
++        gamePacketListener.resumeFlushing();
++
++        this.connections.remove(gamePacketListener.connection);
++    }
++
++    public void addConnection(final ServerPlayer player) {
++        final ServerGamePacketListenerImpl gamePacketListener = player.connection;
++        gamePacketListener.resumeFlushing();
++
++        this.connections.add(gamePacketListener.connection);
+     }
+ 
+     // connections
+     public void tickConnections() {
+-        final List<Connection> connections = new ArrayList<>(this.connections);
++        final List<Connection> connections = new ArrayList<>(Arrays.asList(Arrays.copyOf(this.connections.getRawDataUnchecked(), this.connections.size())));
+         Collections.shuffle(connections);
+         for (final Connection conn : connections) {
+             if (!conn.isConnected()) {
 @@ -512,6 +_,17 @@
                  // removed by connection tick?
                  continue;

@@ -31,6 +31,15 @@
                  return false;
              }
              this.usersCountedAgainstLimit.add(conn);
+@@ -235,7 +_,7 @@
+         ServerGamePacketListenerImpl playerConnection = new ServerGamePacketListenerImpl(this.server, connection, player, cookie);
+         // Folia start - rewrite login process
+         // only after setting the connection listener to game type, add the connection to this regions list
+-        level.getCurrentWorldData().connections.add(connection);
++        level.getCurrentWorldData().addConnection(player);
+         // Folia end - rewrite login process
+         connection.setupInboundProtocol(
+             GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), playerConnection), playerConnection
 @@ -257,7 +_,7 @@
                  !immediateRespawn,
                  doLimitedCrafting,

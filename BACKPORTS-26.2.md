@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (63)
+## Fixes (64)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -81,6 +81,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`29615ea1`](https://github.com/CraftCanvasMC/Canvas/commit/29615ea1) | `included` | `DONE` | Skip `conn.tick()` when `conn.handleConnectionDisconnectOnNextTick` is set in `RegionizedServer` and `RegionizedWorldData` |
 | [`0530aafa`](https://github.com/CraftCanvasMC/Canvas/commit/0530aafa) | `included` | `DONE (adapted)` | Add `@io.canvasmc.canvas.Unsupported` annotation and mark unsupported Bukkit/Paper APIs (`Datapack#setEnabled`, `Server#reload*`/`unloadWorld`, `ServerTickManager`, `BukkitScheduler`, `Entity#teleport`, `World#getTickableTileEntityCount`) |
 | [`990ca258`](https://github.com/CraftCanvasMC/Canvas/commit/990ca258) | `included` | `DONE (adapted)` | Improve non-player waypoint handling: concurrent sets in `RegionThreadingWaypointManager`, cached volatile transmit/receive ranges, volatile `Entity#visibleByDefault`, and `CraftPlayer#canSeeNMS` |
+| [`a6c8e792`](https://github.com/CraftCanvasMC/Canvas/commit/a6c8e792) | `included` | `DONE (adapted)` | Port Folia upstream fix: private `ReferenceList<Connection>` with `hasConnection`/`addConnection`/`removeConnection` + flush suspend/resume in `MinecraftServer#tickChildren` |
 
 ---
 
