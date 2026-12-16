@@ -804,3 +804,21 @@
              for (Entity passenger : this.getPassengers()) {
                  if (passenger instanceof ServerPlayer player && !player.seenCredits) {
                      return false;
+@@ -6147,7 +_,7 @@
+         org.bukkit.craftbukkit.event.CraftEventFactory.callEntityRemoveEvent(this, cause); // CraftBukkit
+         final boolean alreadyRemoved = this.removalReason != null; // Paper - Folia schedulers
+         // Folia start - region threading
+-        this.preRemove(removalReason);
++        this.preRemove(reason);
+         // Folia end - region threading
+         if (this.removalReason == null) {
+             this.removalReason = reason;
+@@ -6173,7 +_,7 @@
+     }
+ 
+     // Folia start - region threading
+-    protected void preRemove(Entity.RemovalReason reason) {}
++    protected void preRemove(final Entity.RemovalReason reason) {}
+     // Folia end - region threading
+ 
+     // Paper start - Folia schedulers
