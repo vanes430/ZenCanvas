@@ -76,8 +76,8 @@ public class RegionThreadingWaypointManager extends ServerWaypointManager {
 
     @Override
     public void trackWaypoint(@NonNull WaypointTransmitter waypoint) {
-        if (isLocatorBarDisabled()) return;
         if (!waypoints.contains(waypoint)) waypoints.add(waypoint);
+        if (isLocatorBarDisabled()) return;
 
         for (ServerPlayer player : players) {
             player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
@@ -208,6 +208,7 @@ public class RegionThreadingWaypointManager extends ServerWaypointManager {
 
     @Override
     public void remakeConnections(@NonNull WaypointTransmitter waypoint) {
+        if (isLocatorBarDisabled()) return;
         for (ServerPlayer player : players) {
             player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
                 createConnection(entityPlayer, waypoint);

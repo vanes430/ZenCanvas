@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (90)
+## Fixes (91)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -108,6 +108,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`42ab9439`](https://github.com/CraftCanvasMC/Canvas/commit/42ab9439) | `included` | `DONE (adapted)` | Synchronize `TicketHolder#pop()`/`propagate()`, consume pending `canvas$saveAllTicket` in `TickRegions#onRegionDestroy`, and check dead regions in `CraftServer` world-unload waiter |
 | [`0dfaf2e0`](https://github.com/CraftCanvasMC/Canvas/commit/0dfaf2e0) | `included` | `DONE (adapted)` | Catch `Throwable` instead of `Exception` around `conn.tick()` in `RegionizedServer` and `RegionizedWorldData` |
 | [`3e7736fa`](https://github.com/CraftCanvasMC/Canvas/commit/3e7736fa) | `included` | `DONE (adapted)` | Port Folia #278: per-region `EnvironmentAttributeSystem` sampler cloning (`AttributeTrackSampler#copy()`, `RegionizedWorldData#attributeSamplers`, global tick `invalidateTickCache()`) |
+| [`902d2611`](https://github.com/CraftCanvasMC/Canvas/commit/902d2611) | `included` | `DONE (adapted)` | Track waypoint transmitters before `isLocatorBarDisabled()` early return and guard `remakeConnections()` in `RegionThreadingWaypointManager` |
 
 ---
 
