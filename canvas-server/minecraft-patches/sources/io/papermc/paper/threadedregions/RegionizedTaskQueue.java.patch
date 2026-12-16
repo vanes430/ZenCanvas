@@ -132,9 +132,22 @@
              } else {
                  throw new IllegalStateException("Negative reference count");
              }
-@@ -298,7 +_,7 @@
+@@ -289,16 +_,19 @@
+             boolean executeTickTasks = allowedTickTasks > 0;
+             boolean executeChunkTasks = allowedChunkTasks > 0;
+             boolean executeGlobalTasks = true;
++            boolean processTicketUpdates = false;
  
-             if (allowedChunkTasks > 0) {
+             do {
+                 executeTickTasks = executeTickTasks && allowedTickTasks-- > 0 && tickTaskQueue.executeTask();
+                 executeChunkTasks = executeChunkTasks && allowedChunkTasks-- > 0 && chunkTaskQueue.executeTask();
+                 executeGlobalTasks = executeGlobalTasks && this.worldRegionTaskData.executeGlobalChunkTask();
++
++                processTicketUpdates |= (executeChunkTasks | executeGlobalTasks);
+             } while (executeTickTasks | executeChunkTasks | executeGlobalTasks);
+ 
+-            if (allowedChunkTasks > 0) {
++            if (processTicketUpdates) {
                  // if we executed chunk tasks, we should try to process ticket updates for full status changes
 -                this.worldRegionTaskData.world.moonrise$getChunkTaskScheduler().chunkHolderManager.processTicketUpdates();
 +                this.worldRegionTaskData.world.moonrise$getChunkTaskScheduler().chunkHolderManager.processTicketUpdates(false); // Anonymous - Reduce conflict blocking for unnecessary situations
