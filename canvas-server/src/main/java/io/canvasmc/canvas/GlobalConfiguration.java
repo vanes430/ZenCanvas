@@ -579,7 +579,7 @@ public class GlobalConfiguration extends Part {
     public String serverModName = ServerBuildInfo.buildInfo().brandName();
     public boolean displayWorldLoadScreenForPortaling = true;
     public boolean displayWorldLoadScreenForTeleporting = true;
-    public boolean cacheMinecraft2BukkitEntityTypeConversion = false;
+    public boolean cacheMinecraft2BukkitEntityTypeConversion = true;
     public boolean tileEntitySnapshotCreation = false;
     public String defaultRespawnDimensionKey = Level.OVERWORLD.identifier().toString();
 
