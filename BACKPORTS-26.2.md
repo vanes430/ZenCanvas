@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (70)
+## Fixes (71)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -88,6 +88,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`649a3c36`](https://github.com/CraftCanvasMC/Canvas/commit/649a3c36) | `included` | `DONE` | Exempt `EnderDragon` from `ServerEntity` velocity-packet filter so summoned dragons don't flap abnormally fast |
 | [`2d8cd129`](https://github.com/CraftCanvasMC/Canvas/commit/2d8cd129) | `included` | `DONE` | Use `minecraft:tp` namespace in `/tps` click-to-teleport commands in `CommandServerHealth` |
 | [`9ad41deb`](https://github.com/CraftCanvasMC/Canvas/commit/9ad41deb) | `included` | `DONE` | Schedule `BRED_ANIMALS` criterion trigger and `ANIMALS_BRED` stat in `Animal` and `Turtle` onto player task scheduler |
+| [`66e84257`](https://github.com/CraftCanvasMC/Canvas/commit/66e84257) | `included` | `DONE` | Use `ServerLevel#getLocalPlayers` in `LightningBolt` and `EnderDragonFight#updatePlayers()` instead of global `getPlayers` + `TickThread` filter |
 
 ---
 

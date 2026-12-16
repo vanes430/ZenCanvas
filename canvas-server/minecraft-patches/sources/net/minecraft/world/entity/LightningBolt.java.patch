@@ -5,7 +5,7 @@
                          );
  
 -                    for (ServerPlayer player : ((ServerLevel)this.level()).getPlayers(playerx -> playerx.distanceTo(this) < 256.0F)) {
-+                    for (ServerPlayer player : ((ServerLevel)this.level()).getPlayers(playerx -> ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(playerx) && playerx.distanceTo(this) < 256.0F)) { // Canvas - region threading - while unlikely, it's good to be sure that they are in the same region anyway
++                    for (ServerPlayer player : ((ServerLevel)this.level()).getLocalPlayers(playerx -> playerx.distanceTo(this) < 256.0F)) { // Canvas - region threading
                          CriteriaTriggers.LIGHTNING_STRIKE.trigger(player, this, viewers);
                      }
                  }
