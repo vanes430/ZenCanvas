@@ -26,7 +26,7 @@
 | [`5d695174`](https://github.com/CraftCanvasMC/Canvas/commit/5d695174) | `included` | `DONE (adapted)` | Fix #346: add `TickThread.ensureTickThread` checks to `CraftPlayer` shoulder entity methods and snap deserialized shoulder entity to player release position |
 | [`cc4e7611`](https://github.com/CraftCanvasMC/Canvas/commit/cc4e7611) | `included` | `DONE` | Remove obsolete `canvas$isDyingFromWitherRose` hack in `ServerPlayer` and `LivingEntity` (Folia#388) |
 | [`4a717828`](https://github.com/CraftCanvasMC/Canvas/commit/4a717828) | `included` | `DONE` | Pass `reason` instead of `this.removalReason` (which was null) into `Entity#preRemove` |
-| [`230cce23`](https://github.com/CraftCanvasMC/Canvas/commit/230cce23) | `TBD` | `TODO` | Properly portal `ShulkerBullet` and `AbstractArrow` by returning early when `handlePortal()` returns `true` |
+| [`230cce23`](https://github.com/CraftCanvasMC/Canvas/commit/230cce23) | `included` | `DONE` | Properly portal `ShulkerBullet` and `AbstractArrow` by returning early when `handlePortal()` returns `true` |
 | [`9767c6b8`](https://github.com/CraftCanvasMC/Canvas/commit/9767c6b8) | `TBD` | `TODO` | Suppress cancellation of dismount events (`unRide(true)` / `stopRiding(true)`) during teleport/portal paths in `Entity`, `ServerPlayer`, and `TeleportCommand` (Fixes #351) |
 | [`14b91c8a`](https://github.com/CraftCanvasMC/Canvas/commit/14b91c8a) | `TBD` | `TODO` | Respect `ALLOW_ENTERING_NETHER_USING_PORTALS` by checking `isAllowedToEnterPortal(to)` in `Entity#canvas$ensureCanPortalAsync` |
 | [`83815476`](https://github.com/CraftCanvasMC/Canvas/commit/83815476) | `TBD` | `TODO` | Fix wrong level used when updating POI debug subscribers in `GoToPotentialJobSite` (`serverLevel.debugSynchronizers().updatePoi(pos)`) |
