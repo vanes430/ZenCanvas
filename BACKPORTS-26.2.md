@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (73)
+## Fixes (74)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -91,6 +91,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`66e84257`](https://github.com/CraftCanvasMC/Canvas/commit/66e84257) | `included` | `DONE` | Use `ServerLevel#getLocalPlayers` in `LightningBolt` and `EnderDragonFight#updatePlayers()` instead of global `getPlayers` + `TickThread` filter |
 | [`021409f8`](https://github.com/CraftCanvasMC/Canvas/commit/021409f8) | `included` | `DONE` | Schedule `BRED_ANIMALS` criterion trigger and `ANIMALS_BRED` stat in `Fox.FoxBreedGoal#breed()` onto player task scheduler |
 | [`3c1f3d15`](https://github.com/CraftCanvasMC/Canvas/commit/3c1f3d15) | `included` | `DONE` | Pass `entityPlayer` lambda parameter instead of outer `player` in `PlayerList#reloadAdvancementData()` and `reloadRecipes()` |
+| [`8ecc784d`](https://github.com/CraftCanvasMC/Canvas/commit/8ecc784d) | `included` | `DONE` | Restore safe End portal falling-block duplication (#307) via source-side continuation entity when `allow-unsafe-end-portal-teleportation` is enabled |
 
 ---
 
@@ -142,6 +143,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`ad63055e`](https://github.com/CraftCanvasMC/Canvas/commit/ad63055e) | `SKIP` | Only modifies Paper 26.2 netty task helper (absent in 26.1.2) and equivalent `flushingQueue` CAS refactor; no new Folia bugfix for 26.1.2. | Update Upstream (Folia & Paper) |
 | [`a9553e44`](https://github.com/CraftCanvasMC/Canvas/commit/a9553e44) | `SKIP` | Upstream logo patch formatting only; no functional change. | Modify logo update patch to match upstream formatting |
 | [`63d2b8b8`](https://github.com/CraftCanvasMC/Canvas/commit/63d2b8b8) | `SKIP` | Upstream logo patch test fix only; no functional change. | Fix logo patch test failure (#323) |
+| [`27c56222`](https://github.com/CraftCanvasMC/Canvas/commit/27c56222) | `SKIP` | Upstream bStats metrics addition only; no functional fix or optimization. | Add scheduler type to BSTATs metrics |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |

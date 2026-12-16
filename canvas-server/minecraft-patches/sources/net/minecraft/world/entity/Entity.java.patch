@@ -159,6 +159,27 @@
          if (level instanceof ServerLevel serverLevel) {
              RandomSource random = level.getRandom();
  
+@@ -4016,12 +_,20 @@
+     }
+ 
+     public void restoreFrom(final Entity oldEntity) {
++        // Canvas start - copy entity data without forwarding the Bukkit handle
++        this.restoreFrom(oldEntity, true);
++    }
++
++    public void restoreFrom(final Entity oldEntity, final boolean forwardBukkitEntity) {
++        // Canvas end - copy entity data without forwarding the Bukkit handle
+         // Paper start - Forward CraftEntity in teleport command
++        if (forwardBukkitEntity) { // Canvas - copy entity data without forwarding the Bukkit handle
+         org.bukkit.craftbukkit.entity.CraftEntity bukkitEntity = oldEntity.bukkitEntity;
+         if (bukkitEntity != null) {
+             bukkitEntity.setHandle(this);
+             this.bukkitEntity = bukkitEntity;
+         }
++        } // Canvas - copy entity data without forwarding the Bukkit handle
+         // Paper end - Forward CraftEntity in teleport command
+         try (ProblemReporter.ScopedCollector reporter = new ProblemReporter.ScopedCollector(this.problemPath(), LOGGER)) {
+             TagValueOutput entityData = TagValueOutput.createWithContext(reporter, oldEntity.registryAccess());
 @@ -4409,6 +_,31 @@
      private void canvas$ensureCanTeleportAsync(ServerLevel destination, Vec3 pos, long teleportFlags) throws TeleportValidationException {
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot teleport entity async");
@@ -279,6 +300,51 @@
                      ca.spottedleaf.concurrentutil.util.Priority.HIGH,
                      (chunks) -> {
                          BlockUtil.FoundRectangle portal =
+@@ -4882,6 +_,16 @@
+ 
+     }
+ 
++    // Canvas start - safely continue falling block ticks after starting an End portal transfer
++    protected @Nullable Runnable canvas$preparePortalTransferContinuation(
++        final ServerLevel origin,
++        final ServerLevel destination,
++        final PortalType type
++    ) {
++        return null;
++    }
++    // Canvas end - safely continue falling block ticks after starting an End portal transfer
++
+     protected boolean portalToAsync(ServerLevel destination, BlockPos portalPos, boolean takePassengers,
+                                     PortalType type, java.util.function.Consumer<Entity> teleportComplete) {
+         // Canvas start - region threading
+@@ -4918,6 +_,10 @@
+             canvas$ensureCanPortalAsync(destination, takePassengers);
+         }
+         final ServerLevel finalDestination = destination;
++
++        // set the portal transfer continuation for falling block ticks for portal transfers
++        final java.lang.Runnable portalTransferContinuation =
++            this.canvas$preparePortalTransferContinuation(originWorld, finalDestination, type);
+         // Canvas end - region threading
+ 
+         Vec3 initialPosition = this.position();
+@@ -4952,6 +_,16 @@
+             // Canvas end - region threading
+         }
+ 
++        // Canvas start - safely continue falling block ticks after starting an End portal transfer
++        if (portalTransferContinuation != null) {
++            try {
++                portalTransferContinuation.run();
++            } catch (final Throwable thrown) {
++                LOGGER.error("Failed to run a source-side portal transfer continuation", thrown);
++            }
++        }
++
++        // Canvas end - safely continue falling block ticks after starting an End portal transfer
+         // ensure the region is always ticking in case of a shutdown
+         // otherwise, the shutdown will not be able to complete the shutdown as it requires a ticking region
+         Long teleportHoldId = Long.valueOf(TELEPORT_HOLD_TICKET_GEN.getAndIncrement());
 @@ -5019,6 +_,84 @@
  
          return true;
