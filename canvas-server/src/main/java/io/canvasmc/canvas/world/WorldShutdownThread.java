@@ -104,8 +104,7 @@ public class WorldShutdownThread extends RegionShutdownThread {
         LOGGER.info("Halting chunk system for {}", getWorldName());
 
         try {
-            // we don't need to try and soft halt the chunk system first,
-            // this does the exact same thing, but waits 60s
+            this.level.moonrise$getChunkTaskScheduler().halt(false, 0L);
             haltChunkSystem(this.level);
         } catch (final Throwable thrown) {
             LOGGER.error("Failed to halt chunk system for {}", getWorldName(), thrown);
@@ -195,6 +194,10 @@ public class WorldShutdownThread extends RegionShutdownThread {
                 final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>
                     region = regions.get(i);
                 saveRegionChunks(region, (i + 1) == regions.size());
+            }
+
+            if (regions.isEmpty()) {
+                finishChunkSystemShutdown(this.level);
             }
         } catch (final Throwable thrown) {
             LOGGER.error("Failed to save chunks in {}", getWorldName(), thrown);
