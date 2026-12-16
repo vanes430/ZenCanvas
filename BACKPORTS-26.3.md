@@ -10,15 +10,15 @@
 
 | Category | Count |
 |---|---:|
-| Fixes | 57 |
+| Fixes | 60 |
 | Performance | 13 |
 | Deferred | 3 |
-| Skipped | 30 |
+| Skipped | 27 |
 | **Total** | **103** |
 
 ---
 
-## Fixes (57)
+## Fixes (60)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -80,6 +80,10 @@
 | [`bf0cda37`](https://github.com/CraftCanvasMC/Canvas/commit/bf0cda37) | `TBD` | `TODO` | Preserve `ScheduledTick#priority()` when offsetting ticks on region merge in `LevelChunkTicks` |
 | [`97ae024c`](https://github.com/CraftCanvasMC/Canvas/commit/97ae024c) | `TBD` | `TODO` | Call `this.resetPosition()` when `this.tickCount == 0` in `ServerGamePacketListenerImpl` to fix "moved too quickly" warnings on join |
 
+| [`b35f6a3f`](https://github.com/CraftCanvasMC/Canvas/commit/b35f6a3f) | `TBD` | `TODO` | `PlayerList#pushPendingJoin`: count only LOGIN phase (`ServerLoginPacketListenerImpl`) against `maxJoinsPerTick` and use `Object2ObjectOpenHashMap` (bundled in Update Upstream) |
+| [`69c370ae`](https://github.com/CraftCanvasMC/Canvas/commit/69c370ae) | `TBD` | `TODO` | `PaperPotionBrewer#resetPotionMixes`: replace `AsyncCatcher.catchOp` with `RegionizedServer.ensureGlobalTickThread` (bundled in Update Upstream) |
+| [`80e6f1f5`](https://github.com/CraftCanvasMC/Canvas/commit/80e6f1f5) | `TBD` | `TODO` | `ServerPlayer`: move `stopUsingItem()` from `preCommonTeleportAsync` to `preChangeDimension` so common teleports don't cancel item use (bundled in Update Upstream) |
+
 ---
 
 ## Performance (13)
@@ -112,7 +116,7 @@
 
 ---
 
-## Skipped (30)
+## Skipped (27)
 
 | Upstream | Reason |
 |---|---|
@@ -120,10 +124,7 @@
 | [`2a3bf65c`](https://github.com/CraftCanvasMC/Canvas/commit/2a3bf65c) | Build/CI only: bumps Gradle wrapper to 9.8.0 |
 | [`1a05366b`](https://github.com/CraftCanvasMC/Canvas/commit/1a05366b) | 26.3 Minecraft/Paper major version update (132 files, 19k lines); not applicable to 26.1.2 |
 | [`5f177995`](https://github.com/CraftCanvasMC/Canvas/commit/5f177995) | Upstream Paper ref bump (`bd9daa8f` -> `03226a58`) + patch offset refresh only |
-| [`b35f6a3f`](https://github.com/CraftCanvasMC/Canvas/commit/b35f6a3f) | Upstream Paper ref bump (`03226a58` -> `cc7ee9ae`) + patch offset refresh only |
 | [`46505a25`](https://github.com/CraftCanvasMC/Canvas/commit/46505a25) | Upstream Paper ref bump (`cc7ee9ae` -> `c927bd34`) + patch offset refresh only |
-| [`69c370ae`](https://github.com/CraftCanvasMC/Canvas/commit/69c370ae) | Upstream Paper ref bump (`c927bd34` -> `39887673`) + patch offset refresh only |
-| [`80e6f1f5`](https://github.com/CraftCanvasMC/Canvas/commit/80e6f1f5) | Upstream Paper ref bump (`39887673` -> `e13b4b3d`) + patch offset refresh only |
 | [`ca9238f0`](https://github.com/CraftCanvasMC/Canvas/commit/ca9238f0) | Comment/header-only fixup: restores patch header description in `0004-Region-Threading.patch` |
 | [`f52da325`](https://github.com/CraftCanvasMC/Canvas/commit/f52da325) | Upstream Paper ref bump (`e13b4b3d` -> `2d602d68`) + patch refresh (drops upstreamed LeafPile#13 patch) |
 | [`346d02b1`](https://github.com/CraftCanvasMC/Canvas/commit/346d02b1) | Upstream Paper ref bump (`2d602d68` -> `4f490492`) + patch offset refresh only |
