@@ -428,6 +428,32 @@ index bbd709529c58d8b690f56c6f523008d7a04bfbcd..113b858e507326a6ebbc4d9b1658fed3
          final MinecraftServer server = MinecraftServer.getServer();
          final List<Pack> enabledPacks = new ArrayList<>(server.getPackRepository().getSelectedPacks());
          final Pack packToChange = server.getPackRepository().getPack(this.getName());
+diff --git a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
+index 811b8efd155540beac19b70afa1885bff570cd3e..79664c8fd6135a26fd03709c54aed71b9bc394ba 100644
+--- a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
++++ b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
+@@ -135,7 +135,7 @@ public final class FoliaEntityScheduler implements EntityScheduler {
+         }
+ 
+         private final int getStateVolatile() {
+-            return (int)STATE_HANDLE.get(this);
++            return (int)STATE_HANDLE.getVolatile(this);
+         }
+ 
+         private final int compareAndExchangeStateVolatile(final int expect, final int update) {
+diff --git a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
+index 14ffbcb66006878eacf310547dad53718f8308eb..c8644a5705fd9ec2f33805bb9eed5c0ed019ac28 100644
+--- a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
++++ b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
+@@ -155,7 +155,7 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
+         }
+ 
+         private final int getStateVolatile() {
+-            return (int)STATE_HANDLE.get(this);
++            return (int)STATE_HANDLE.getVolatile(this);
+         }
+ 
+         private final int compareAndExchangeStateVolatile(final int expect, final int update) {
 diff --git a/src/main/java/io/papermc/paper/util/MCUtil.java b/src/main/java/io/papermc/paper/util/MCUtil.java
 index 08367eaa9f93d6213502d76be2acfe95c723c556..db1f8352204122a6d37e8ee1fcce0eaf715e6220 100644
 --- a/src/main/java/io/papermc/paper/util/MCUtil.java
