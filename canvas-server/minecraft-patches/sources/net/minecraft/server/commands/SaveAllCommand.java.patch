@@ -1,9 +1,11 @@
 --- a/net/minecraft/server/commands/SaveAllCommand.java
 +++ b/net/minecraft/server/commands/SaveAllCommand.java
-@@ -25,45 +_,79 @@
+@@ -23,48 +_,92 @@
+     private static int saveAll(final CommandSourceStack source, final boolean flush) throws CommandSyntaxException {
+         source.sendSuccess(() -> Component.translatable("commands.save.saving"), false);
          MinecraftServer server = source.getServer();
- 
-         // Canvas start - region threading
+-
+-        // Canvas start - region threading
 -        final java.util.concurrent.atomic.AtomicInteger regionCount = new java.util.concurrent.atomic.AtomicInteger();
 -        final java.util.concurrent.atomic.AtomicInteger totalCount = new java.util.concurrent.atomic.AtomicInteger();
 -        Runnable callback = () -> {
@@ -43,6 +45,13 @@
 -        // if no regions loaded, run callback
 -        source.sendSuccess(() -> Component.literal("Saving " + totalCount.get() + " regions"), true);
 -        if (totalCount.get() == 0) callback.run();
+-        // Canvas end - region threading
++        triggerSaveEverything(source, server, flush); // Canvas - region threading
+         return 1;
+     }
++    // Canvas start - region threading
++
++    public static void triggerSaveEverything(final CommandSourceStack source, final MinecraftServer server, final boolean flush) {
 +
 +        // we are going to order this in a chain-like fashion:
 +        // - global data
@@ -76,6 +85,13 @@
 +            final java.util.concurrent.atomic.AtomicInteger total = new java.util.concurrent.atomic.AtomicInteger(0);
 +            final Runnable callback = () -> {
 +                if (count.decrementAndGet() <= 0) {
++
++                    // copied from MinecraftServer#warnOnLowDiskSpace, this is run after saving is done
++                    if (server.storageSource.checkForLowDiskSpace()) {
++                        server.sendLowDiskSpaceWarning();
++                    }
++
++                    // now we have warned, so we can send success
 +                    source.sendSuccess(() -> Component.translatable("commands.save.success"), true);
 +                }
 +            };
@@ -116,6 +132,6 @@
 +                source.sendSuccess(() -> Component.literal("Saving " + total.get() + " regions"), true);
 +            }
 +        });
-         // Canvas end - region threading
-         return 1;
-     }
++    }
++    // Canvas end - region threading
+ }

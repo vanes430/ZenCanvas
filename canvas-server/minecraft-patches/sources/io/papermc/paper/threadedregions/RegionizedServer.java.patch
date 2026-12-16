@@ -15,16 +15,17 @@
          // call init event _before_ scheduling anything
          new RegionizedServerInitEvent().callEvent();
  
-@@ -363,7 +_,7 @@
+@@ -363,7 +_,8 @@
          // connection tick
          // ender pearls
          // gui tick
 -        // scoreboard
-+        // scoreboard, stopwatches
++        // global tick autosave
++        // management protocol tick
  
          // tick player ping sample
          this.tickPlayerSample();
-@@ -380,16 +_,151 @@
+@@ -380,16 +_,157 @@
          MinecraftServer.getServer().getPlayerList().tick();
          // Canvas start - region threading
  
@@ -36,8 +37,14 @@
  
 -        // scoreboard
 -        MinecraftServer.getServer().getScoreboard().autosave();
-+        // scoreboards, stopwatches
++        // global tick autosave
 +        autosaveSafeGlobalData(false, false);
++
++        // management protocol tick
++        final DedicatedServer minecraftServer = (DedicatedServer) MinecraftServer.getServer();
++        if (minecraftServer.jsonRpcServer != null) {
++            minecraftServer.jsonRpcServer.tick();
++        }
          // Canvas end - region threading
      }
 +    // Canvas start - region threading
