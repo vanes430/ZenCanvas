@@ -94,6 +94,18 @@
  
              this.player
                  .absSnapTo(
+@@ -821,6 +_,11 @@
+             this.lastGoodZ = this.awaitingPositionFromClient.z;
+             this.player.hasChangedDimension();
+             this.awaitingPositionFromClient = null;
++            // Canvas start - fix moved too quickly loop on join
++            if (this.tickCount == 0) {
++                this.resetPosition();
++            }
++            // Canvas end - fix moved too quickly loop on join
+             this.player.level().getChunkSource().move(this.player); // CraftBukkit
+         }
+     }
 @@ -1074,7 +_,7 @@
          PacketUtils.ensureRunningOnSameThread(packet, this, level);
          BlockPos pos = packet.pos();
