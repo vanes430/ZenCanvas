@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (65)
+## Fixes (66)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -83,6 +83,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`990ca258`](https://github.com/CraftCanvasMC/Canvas/commit/990ca258) | `included` | `DONE (adapted)` | Improve non-player waypoint handling: concurrent sets in `RegionThreadingWaypointManager`, cached volatile transmit/receive ranges, volatile `Entity#visibleByDefault`, and `CraftPlayer#canSeeNMS` |
 | [`a6c8e792`](https://github.com/CraftCanvasMC/Canvas/commit/a6c8e792) | `included` | `DONE (adapted)` | Port Folia upstream fix: private `ReferenceList<Connection>` with `hasConnection`/`addConnection`/`removeConnection` + flush suspend/resume in `MinecraftServer#tickChildren` |
 | [`4addbe88`](https://github.com/CraftCanvasMC/Canvas/commit/4addbe88) | `included` | `DONE` | Fix waypoint jitteriness: make `updateWaypointCache()` public and restore live `getAttributeValue` checks in `isTransmittingWaypoint()` / `isReceivingWaypoints()` |
+| [`6a4e150e`](https://github.com/CraftCanvasMC/Canvas/commit/6a4e150e) | `included` | `DONE (adapted)` | Pull Leaf 216 (#312): add `networking.flushLocationWhileKnockback` config to flush player channels and sync location on knockback |
 
 ---
 
@@ -131,6 +132,8 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`6390316b`](https://github.com/CraftCanvasMC/Canvas/commit/6390316b) | `SKIP` | Large 15-file removal of C2ME/structure chunkgen opts and config keys (#292); kept in 26.1.2 to preserve config compatibility. | Remove ineffective chunkgen opts (#292) |
 | [`0d4958ba`](https://github.com/CraftCanvasMC/Canvas/commit/0d4958ba) | `SKIP` | Fixes NPE in 26.2 `CanvasRegionizedWorldData` refactor; 26.1.2 `Projectile.java:67-68` already null-checks `getCurrentWorldData()` directly. | Fix nullable canvasWorldData in Projectiles (#314) |
 | [`41de6d49`](https://github.com/CraftCanvasMC/Canvas/commit/41de6d49) | `SKIP` | Targets Paper 26.2 netty task-scheduling helper not present in 26.1.2; 26.1.2 `Connection.java` already carries Folia queue-and-flush guards. | Fix Folia packet ordering issue with latest upstream |
+| [`ad63055e`](https://github.com/CraftCanvasMC/Canvas/commit/ad63055e) | `SKIP` | Only modifies Paper 26.2 netty task helper (absent in 26.1.2) and equivalent `flushingQueue` CAS refactor; no new Folia bugfix for 26.1.2. | Update Upstream (Folia & Paper) |
+| [`a9553e44`](https://github.com/CraftCanvasMC/Canvas/commit/a9553e44) | `SKIP` | Upstream logo patch formatting only; no functional change. | Modify logo update patch to match upstream formatting |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |
