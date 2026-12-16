@@ -47,7 +47,7 @@
 | [`a636063e`](https://github.com/CraftCanvasMC/Canvas/commit/a636063e) | `included` | `DONE` | Restore `@NotNull` return annotations on `Server#getLocalRegionizedData` and `Server#getRegionThreadingTickRateManager` (#373, preserved in `abfb6b92`) |
 | [`6a5b48e9`](https://github.com/CraftCanvasMC/Canvas/commit/6a5b48e9) | `included` | `DONE` | Schedule world unload completion (`worlds.remove`, `removeLevel`, callback) to global tick in `WorldShutdownThread` (Fixes #374) |
 | [`9717e43a`](https://github.com/CraftCanvasMC/Canvas/commit/9717e43a) | `included` | `DONE` | Clear and relist regions on each pass of the wait loop in `CraftServer#unloadWorldAsync` (Fixes #375) |
-| [`7c712efc`](https://github.com/CraftCanvasMC/Canvas/commit/7c712efc) | `TBD` | `TODO` | Clear `this.oneTimeDelayed` in `EntityScheduler#retire()` to release retired entity tasks |
+| [`7c712efc`](https://github.com/CraftCanvasMC/Canvas/commit/7c712efc) | `included` | `DONE` | Clear `this.oneTimeDelayed` in `EntityScheduler#retire()` to release retired entity tasks |
 | [`f9398814`](https://github.com/CraftCanvasMC/Canvas/commit/f9398814) | `TBD` | `TODO` | Add and remove `TELEPORT_HOLD_TICKET` on `destination` instead of `originWorld` in `Entity` (Folia#533) |
 | [`f8c39af7`](https://github.com/CraftCanvasMC/Canvas/commit/f8c39af7) | `TBD` | `TODO` | Unload remaining non-player entities on world unload in `WorldShutdownThread` so entity schedulers retire (Fixes #378) |
 | [`df823b4c`](https://github.com/CraftCanvasMC/Canvas/commit/df823b4c) | `TBD` | `TODO` | Use `VarHandle#getVolatile` in `RegionizedTaskQueue`, `FoliaRegionScheduler`, `FoliaEntityScheduler`, `FoliaGlobalRegionScheduler`, and fix `ThreadedRegion#getCenterSection` Z-coordinate sort (Folia#534) |
