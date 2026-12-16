@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (86)
+## Fixes (87)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -104,6 +104,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`62451aa1`](https://github.com/CraftCanvasMC/Canvas/commit/62451aa1) | `included` | `DONE` | Port Folia upstream fixes: `TickThread` guards in `RedstoneWireTurbo#breadthFirstWalk` and `GameEventDispatcher#post` |
 | [`a7d7a7b6`](https://github.com/CraftCanvasMC/Canvas/commit/a7d7a7b6) | `included` | `DONE (adapted)` | Add `/canvas mobcaps get|set|reset <category> [value]` subcommand + `StringSuggestionProvider` + `CraftServer#spawnCategoryLimit` AT |
 | [`54115b94`](https://github.com/CraftCanvasMC/Canvas/commit/54115b94) | `included` | `DONE` | Use `upper` in `MobCapsSubCommand` `SpawnCategory.valueOf(upper)` parsing (folded with `a7d7a7b6`) |
+| [`e63c4aa7`](https://github.com/CraftCanvasMC/Canvas/commit/e63c4aa7) | `included` | `DONE` | Add `-DCanvas.isRunningInIDE` system property override for `SharedConstants#IS_RUNNING_IN_IDE` (#332) |
 
 ---
 
