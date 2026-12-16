@@ -1,5 +1,13 @@
 --- a/io/papermc/paper/threadedregions/RegionizedServer.java
 +++ b/io/papermc/paper/threadedregions/RegionizedServer.java
+@@ -21,6 +_,7 @@
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.network.ServerGamePacketListenerImpl;
+ import net.minecraft.world.level.gamerules.GameRules;
++import org.apache.commons.lang3.mutable.MutableLong;
+ import org.bukkit.Bukkit;
+ import org.slf4j.Logger;
+ import java.util.ArrayList;
 @@ -63,6 +_,14 @@
      }
  
@@ -25,7 +33,7 @@
  
          // tick player ping sample
          this.tickPlayerSample();
-@@ -380,16 +_,157 @@
+@@ -380,16 +_,158 @@
          MinecraftServer.getServer().getPlayerList().tick();
          // Canvas start - region threading
  
@@ -49,7 +57,7 @@
      }
 +    // Canvas start - region threading
 +
-+    private static final java.util.concurrent.atomic.AtomicLong LAST_GLOBAL_AUTOSAVE = new java.util.concurrent.atomic.AtomicLong(System.nanoTime());
++    private static final MutableLong LAST_GLOBAL_AUTOSAVE = new MutableLong(System.nanoTime());
 +
 +    // note: not every saved data type is thread-safe, only a few things are thread-safe
 +    //       due to specific design of these reimplementations. these are listed in the
@@ -75,9 +83,10 @@
 +        if (autoSavePeriod <= 0 && !force) return;
 +        final long periodNanos = autoSavePeriod * TickRegionScheduler.getTimeBetweenTicks();
 +        final long currTime = System.nanoTime();
-+        final long last = LAST_GLOBAL_AUTOSAVE.get();
++        final long last = LAST_GLOBAL_AUTOSAVE.longValue();
 +
-+        if (force || ((currTime - last) > periodNanos && LAST_GLOBAL_AUTOSAVE.compareAndSet(last, currTime))) {
++        if (force || ((currTime - last) > periodNanos)) {
++            LAST_GLOBAL_AUTOSAVE.setValue(currTime);
 +
 +            // needs
 +            // pearls - our rewrite

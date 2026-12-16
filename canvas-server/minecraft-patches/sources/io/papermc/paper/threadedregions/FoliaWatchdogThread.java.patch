@@ -13,7 +13,7 @@
              } catch (final InterruptedException ex) {}
  
 -            if (MinecraftServer.getServer() == null || MinecraftServer.getServer().hasStopped()) {
-+            if (RegionShutdownThread.canvas$isShutdown()) {
++            if (RegionShutdownThread.isShuttingDown()) {
 +                return;
 +            }
 +

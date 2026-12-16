@@ -71,82 +71,22 @@
      }
  
      public final Component getDisplayName() {
-@@ -101,60 +_,21 @@
-     }
+@@ -104,6 +_,7 @@
+         Set<UUID> toRemove = Sets.newHashSet();
+         Set<ServerPlayer> toAdd = Sets.newHashSet();
  
-     public boolean setPlayers(final Collection<ServerPlayer> players) {
--        Set<UUID> toRemove = Sets.newHashSet();
--        Set<ServerPlayer> toAdd = Sets.newHashSet();
--
--        for (UUID uuid : this.players) {
--            boolean found = false;
--
--            for (ServerPlayer player : players) {
--                if (player.getUUID().equals(uuid)) {
--                    found = true;
--                    break;
--                }
--            }
--
--            if (!found) {
--                toRemove.add(uuid);
--            }
--        }
--
--        for (ServerPlayer player : players) {
--            boolean found = false;
--
--            for (UUID uuid : this.players) {
--                if (player.getUUID().equals(uuid)) {
--                    found = true;
--                    break;
--                }
--            }
--
--            if (!found) {
--                toAdd.add(player);
--            }
--        }
--
--        for (UUID uuid : toRemove) {
--            for (ServerPlayer player : this.getPlayers()) {
--                if (player.getUUID().equals(uuid)) {
--                    this.removePlayer(player);
--                    break;
--                }
--            }
--
--            this.players.remove(uuid);
--        }
--
--        for (ServerPlayer player : toAdd) {
--            this.addPlayer(player);
--        }
--
--        boolean playersChanged = !toRemove.isEmpty() || !toAdd.isEmpty();
--        if (playersChanged) {
--            this.setDirty();
--        }
--
--        return playersChanged;
-+        // Canvas start - region threading
-+
-+        // to be completely blunt, this doesn't matter. if anything,
-+        // when this function is executed, it will flicker the bossbar
-+        // once for any players in both the before and after sets
-+
-+        synchronized (playerLock) {
-+            this.removeAllPlayers();
-+            for (final ServerPlayer player : players) {
-+                addPlayer(player);
-+            }
-+        }
-+
-+        return true;
-+        // Canvas end - region threading
-     }
++        synchronized (playerLock) { // Canvas - region threading
+         for (UUID uuid : this.players) {
+             boolean found = false;
  
-     public static CustomBossEvent load(final UUID id, final Identifier customId, final CustomBossEvent.Packed packed, final Runnable setDirty) {
+@@ -148,6 +_,7 @@
+         for (ServerPlayer player : toAdd) {
+             this.addPlayer(player);
+         }
++        } // Canvas - region threading
+ 
+         boolean playersChanged = !toRemove.isEmpty() || !toAdd.isEmpty();
+         if (playersChanged) {
 @@ -172,6 +_,7 @@
      }
  

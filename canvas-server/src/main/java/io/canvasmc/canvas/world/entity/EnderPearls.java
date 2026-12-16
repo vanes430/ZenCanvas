@@ -16,6 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
+import io.papermc.paper.threadedregions.RegionShutdownThread;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -34,6 +35,7 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
+import org.apache.commons.lang3.mutable.MutableBoolean;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
@@ -66,22 +68,32 @@ public final class EnderPearls extends SavedData {
 
     public EnderPearls(final Map<UUID, List<Pearl>> pearls) {
         this.pearls = new ConcurrentHashMap<>(pearls);
+        setDirty(); // the data may be populated with unsaved data
     }
 
     @Override
     public boolean isDirty() {
-        // we must assume always dirty
-        return true;
+        // assume dirty in shutdown to ensure that all data is saved correctly
+        return super.isDirty() || RegionShutdownThread.isShuttingDown();
     }
 
     public void spawnPearls(final ServerPlayer player) {
+        final MutableBoolean setDirty = new MutableBoolean(false);
+
+        // if the map has the player UUID, we should spawn pearls
         pearls.computeIfPresent(player.getUUID(), (_, enderPearls) -> {
             for (final Pearl enderPearl : new ArrayList<>(enderPearls)) {
                 enderPearl.spawn();
                 enderPearls.remove(enderPearl);
             }
+            setDirty.setTrue();
             return null;
         });
+
+        // we should only set dirty if we spawned pearls
+        if (setDirty.isTrue()) {
+            setDirty();
+        }
     }
 
     public void addPearl(final UUID uuid, final ThrownEnderpearl thrownEnderpearl) {
@@ -93,16 +105,22 @@ public final class EnderPearls extends SavedData {
             LOGGER.warn("Trying to add removed ({}) ender pearl, skipping", thrownEnderpearl.getRemovalReason(), new Throwable());
             return;
         }
-        List<Pearl> pearls = pearls().computeIfAbsent(uuid, (ignored) -> new CopyOnWriteArrayList<>());
-        Pearl encoded = Pearl.of(thrownEnderpearl);
-        pearls.remove(encoded); // remove if it's already in the list, we don't want duplicates
-        pearls.add(encoded);
+        final List<Pearl> pearlsForUUID = pearls.computeIfAbsent(uuid, (ignored) -> new CopyOnWriteArrayList<>());
+        final Pearl encoded = Pearl.of(thrownEnderpearl);
+
+        // remove if it's already in the list, we don't want duplicates
+        pearlsForUUID.remove(encoded);
+        pearlsForUUID.add(encoded);
+
+        // mark dirty, we added a pearl(even if the pearl was present already)
+        setDirty();
+
         if (GlobalConfiguration.getInstance().logs.logEnderPearlRewriteActions) {
             LOGGER.info("Saved pearl at [{}] for {}", thrownEnderpearl.blockPosition().toShortString(), uuid);
         }
     }
 
-    public Map<UUID, List<Pearl>> pearls() {
+    private Map<UUID, List<Pearl>> pearls() {
         return pearls;
     }
 

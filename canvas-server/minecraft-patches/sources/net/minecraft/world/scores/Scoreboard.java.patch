@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/scores/Scoreboard.java
++++ b/net/minecraft/world/scores/Scoreboard.java
+@@ -52,7 +_,7 @@
+ 
+     public void ensureMainThread(final String reason) {
+         // if in startup, we don't care, and if we are in shutdown, we don't care
+-        if (io.papermc.paper.threadedregions.TickRegions.started && !io.papermc.paper.threadedregions.RegionShutdownThread.canvas$isShutdown()) {
++        if (io.papermc.paper.threadedregions.TickRegions.started && !io.papermc.paper.threadedregions.RegionShutdownThread.isShuttingDown()) {
+             io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread(reason);
+         }
+     }

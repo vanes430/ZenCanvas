@@ -67,6 +67,15 @@
              BlockState state = this.player.level().getBlockState(blockPos);
              if (this.player.level().getBlockEntity(blockPos) instanceof JigsawBlockEntity jigsaw) {
                  jigsaw.setName(packet.getName());
+@@ -2420,7 +_,7 @@
+     public void handleChat(final ServerboundChatPacket packet) {
+         // CraftBukkit start - async chat
+         // SPIGOT-3638
+-        if (io.papermc.paper.threadedregions.RegionShutdownThread.canvas$isShutdown()) { // Canvas - region threading
++        if (io.papermc.paper.threadedregions.RegionShutdownThread.isShuttingDown()) { // Canvas - region threading
+             return;
+         }
+         // CraftBukkit end
 @@ -2475,7 +_,7 @@
          command = event.getMessage().substring(1);
          // CraftBukkit end
