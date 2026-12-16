@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (35)
+## Fixes (36)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -53,6 +53,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`ed2a35d0`](https://github.com/CraftCanvasMC/Canvas/commit/ed2a35d0) | `included` | `DONE (adapted)` | Schedule `WorldShutdownThread` uncaught exceptions to global tick and make `Entity` teleport origin/destination fields `volatile` |
 | [`d5553b6f`](https://github.com/CraftCanvasMC/Canvas/commit/d5553b6f) | `included` | `DONE (adapted)` | Allow global tick thread to own disconnecting `ServerPlayer` during `Scoreboard` operations via `tryThreadCheckScoreHolder` |
 | [`989ae18b`](https://github.com/CraftCanvasMC/Canvas/commit/989ae18b) | `included` | `DONE` | Fix `EntitySelector#addEntities` tripping region thread checks when selection AABB exceeds region bounds |
+| [`98102b62`](https://github.com/CraftCanvasMC/Canvas/commit/98102b62) | `included` | `DONE` | Fix tamable entity cross-region teleports to owners (`TamableAnimal#canTeleportTo` `getBlockStateIfLoaded` + `TickThread.isTickThreadFor`) |
 
 ---
 
