@@ -82,3 +82,28 @@
      // Canvas start - region threading
      // note: in impl the world is provided, same as 'getWorld()'
      @Override
+@@ -3235,6 +_,24 @@
+     @Override
+     public io.canvasmc.canvas.region.RegionThreadingTickManager getRegionThreadingTickRateManager() {
+         return io.canvasmc.canvas.tick.ServerRegionTickManager.API_INSTANCE;
++    }
++
++    @Override
++    public io.canvasmc.canvas.ServerShutdownHandler getServerShutdownHandler() {
++        if (!io.papermc.paper.threadedregions.RegionShutdownThread.isShuttingDown()) {
++            return null;
++        }
++
++        final Thread current = Thread.currentThread();
++        if (
++            current instanceof io.papermc.paper.threadedregions.RegionShutdownThread regionShutdownThread
++            && !(regionShutdownThread instanceof io.canvasmc.canvas.world.WorldShutdownThread)
++        ) {
++            return regionShutdownThread.shutdownHandler;
++        }
++
++        // not on shutdown thread
++        return null;
+     }
+     // Canvas end - region threading
+ }

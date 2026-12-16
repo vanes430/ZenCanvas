@@ -16,8 +16,12 @@
      }
  
      protected abstract boolean initServer() throws IOException;
-@@ -1057,11 +_,6 @@
-         new io.papermc.paper.threadedregions.RegionShutdownThread("Region shutdown thread").start();
+@@ -1054,14 +_,9 @@
+             // already started shutdown
+             return;
+         }
+-        new io.papermc.paper.threadedregions.RegionShutdownThread("Region shutdown thread").start();
++        new io.papermc.paper.threadedregions.RegionShutdownThread("Region shutdown thread", true).start();
      }
  
 -    public void haltCurrentRegion() {

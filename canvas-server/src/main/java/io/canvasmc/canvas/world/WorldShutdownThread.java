@@ -53,7 +53,7 @@ public class WorldShutdownThread extends RegionShutdownThread {
     ) {
         final String worldName = Util.getLevelName(level);
 
-        super(worldName + " shutdown thread");
+        super(worldName + " shutdown thread", false);
         this.setUncaughtExceptionHandler((_, thrown) -> {
 
             // we have to schedule to the global tick for this, since this
