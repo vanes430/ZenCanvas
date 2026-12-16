@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (54)
+## Fixes (55)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -72,6 +72,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`0edfd9d1`](https://github.com/CraftCanvasMC/Canvas/commit/0edfd9d1) | `included` | `DONE` | Add `regionScheduler.preventExcessiveVelocityMoveOutOfRegion` config and pre-collision velocity guard in `Entity#move` |
 | [`28c7ab99`](https://github.com/CraftCanvasMC/Canvas/commit/28c7ab99) | `included` | `DONE` | Throw `IllegalStateException` in `Entity#canvas$ensureCanTeleportAsync` when teleporting a `ServerPlayer` during login or logout |
 | [`843d9d71`](https://github.com/CraftCanvasMC/Canvas/commit/843d9d71) | `included` | `DONE (adapted)` | Null-check `PlayerScores#get(objective)` before wrapping in `ReadOnlyScore` in `Scoreboard#getPlayerScoreInfo` |
+| [`f404f274`](https://github.com/CraftCanvasMC/Canvas/commit/f404f274) | `included` | `DONE` | Remove duplicate `TickThread` check in `CraftWorld#createExplosion` |
 
 ---
 

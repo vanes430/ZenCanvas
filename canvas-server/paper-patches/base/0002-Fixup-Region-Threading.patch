@@ -573,10 +573,18 @@ index f147590110205f9896c4dea2e88c4169bd20fabf..1c94a6eb624a5f366803a93e94d1ad85
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 0eeef1e8ab14f25db5089e4d389ef7e49eed6d0f..e4fe4cbcf68daaa3a9dafc5fb915a15e2a1ff973 100644
+index 0eeef1e8ab14f25db5089e4d389ef7e49eed6d0f..38c2b58f77d4b50eda7d7d2e64a3eeb60a558277 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-@@ -1152,12 +1152,13 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -865,7 +865,6 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+             explosionType = net.minecraft.world.level.Level.ExplosionInteraction.MOB; // Respect mobGriefing gamerule
+         }
+ 
+-        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.world, x, z, "Cannot create explosion asynchronously"); // Folia - region threading
+         net.minecraft.world.entity.Entity entity = (source == null) ? null : ((CraftEntity) source).getHandle();
+         return !this.world.explode0(entity, Explosion.getDefaultDamageSource(this.world, entity), null, x, y, z, power, setFire, explosionType, ParticleTypes.EXPLOSION, ParticleTypes.EXPLOSION_EMITTER, Level.DEFAULT_EXPLOSION_BLOCK_PARTICLES, SoundEvents.GENERIC_EXPLODE, configurator).wasCanceled; // Paper - expand explosion API
+     }
+@@ -1152,12 +1151,13 @@ public class CraftWorld extends CraftRegionAccessor implements World {
      public void save(boolean flush) {
          org.spigotmc.AsyncCatcher.catchOp("world save"); // Spigot
          this.server.checkSaveState();
@@ -596,7 +604,7 @@ index 0eeef1e8ab14f25db5089e4d389ef7e49eed6d0f..e4fe4cbcf68daaa3a9dafc5fb915a15e
      }
  
      @Override
-@@ -2093,4 +2094,11 @@ public class CraftWorld extends CraftRegionAccessor implements World {
+@@ -2093,4 +2093,11 @@ public class CraftWorld extends CraftRegionAccessor implements World {
          return POINTERS_SUPPLIER.view(this);
      }
      // Paper end
