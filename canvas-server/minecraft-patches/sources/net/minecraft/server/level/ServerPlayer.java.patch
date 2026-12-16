@@ -139,6 +139,19 @@
                  waypointManager.addPlayer(this);
              } else {
                  waypointManager.removePlayer(this);
+@@ -1667,7 +_,11 @@
+             if (!forced && consumeSpawnBlock && standUpPosition.isPresent()) {
+                 // Canvas start - region threading
+                 consumeAnchorCharge = () -> level.canvas$loadOrRunAtChunksAsync(pos, 1, ca.spottedleaf.concurrentutil.util.Priority.NORMAL, () -> {
+-                    level.setBlock(pos, blockState.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, blockState.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
++                    final BlockState respawnBlock = level.getBlockState(pos);
++                    if (respawnBlock.getBlock() instanceof RespawnAnchorBlock && blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) {
++                        // respawn block still valid, update
++                        level.setBlock(pos, blockState.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, blockState.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
++                    }
+                 });
+                 // Canvas end - region threading
+             }
 @@ -1727,15 +_,22 @@
          }
          // Canvas end - region threading

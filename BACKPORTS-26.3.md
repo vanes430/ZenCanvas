@@ -69,7 +69,7 @@
 | [`681ece82`](https://github.com/CraftCanvasMC/Canvas/commit/681ece82) | `included` | `DONE` | Use `this.getWorld(name)` instead of `this.worlds.get(name)` in `CraftServer#unloadWorldAsync` so world names are lowercased |
 | [`b6c3a681`](https://github.com/CraftCanvasMC/Canvas/commit/b6c3a681) | `included` | `DONE` | Improve `AllayAi` safety check by guarding `shouldDepositItemsAtLikedNoteblock` with `TickThread.isTickThreadFor` instead of erasing memory |
 | [`b519be89`](https://github.com/CraftCanvasMC/Canvas/commit/b519be89) | `included` | `DONE` | Guard `handleJigsawGenerate` with `TickThread.isTickThreadFor` and move sign thread check after `UncheckedSignChangeEvent` in `ServerGamePacketListenerImpl` |
-| [`2e94f36d`](https://github.com/CraftCanvasMC/Canvas/commit/2e94f36d) | `TBD` | `TODO` | Re-validate `RespawnAnchorBlock` and charge > 0 inside async callback in `ServerPlayer` before consuming anchor charge |
+| [`2e94f36d`](https://github.com/CraftCanvasMC/Canvas/commit/2e94f36d) | `included` | `DONE` | Re-validate `RespawnAnchorBlock` and charge > 0 inside async callback in `ServerPlayer` before consuming anchor charge |
 | [`82c2c551`](https://github.com/CraftCanvasMC/Canvas/commit/82c2c551) | `TBD` | `TODO` | Fix `AbstractCommandExecution` null `LockedReference` and throw `CANNOT_DO_X_CROSS_REGION` in `ExecuteCommand` so `unless block` fails cross-region |
 | [`b9375295`](https://github.com/CraftCanvasMC/Canvas/commit/b9375295) | `TBD` | `TODO` | Make `TickRegions#started` `volatile` |
 | [`a106962b`](https://github.com/CraftCanvasMC/Canvas/commit/a106962b) | `TBD` | `TODO` | Bound `TickRegionScheduler#setTickRate` to Vanilla `[0.01F, 10000.0F]` and use `thrownEnderpearl.level()` in `RegionShutdownThread` pearl saving |
