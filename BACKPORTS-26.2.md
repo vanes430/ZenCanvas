@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (56)
+## Fixes (57)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -74,6 +74,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`843d9d71`](https://github.com/CraftCanvasMC/Canvas/commit/843d9d71) | `included` | `DONE (adapted)` | Null-check `PlayerScores#get(objective)` before wrapping in `ReadOnlyScore` in `Scoreboard#getPlayerScoreInfo` |
 | [`f404f274`](https://github.com/CraftCanvasMC/Canvas/commit/f404f274) | `included` | `DONE` | Remove duplicate `TickThread` check in `CraftWorld#createExplosion` |
 | [`73bef3f8`](https://github.com/CraftCanvasMC/Canvas/commit/73bef3f8) | `included` | `DONE` | Remove unused dead-code `MinecraftServer#haltCurrentRegion()` method |
+| [`992acfc9`](https://github.com/CraftCanvasMC/Canvas/commit/992acfc9) | `included` | `DONE` | Restore read-only `/datapack list` and `/datapack list enabled` without reloading `PackRepository` |
 
 ---
 
