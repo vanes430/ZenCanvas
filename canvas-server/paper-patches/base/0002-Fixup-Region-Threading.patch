@@ -152,6 +152,18 @@ index b332645ed65928100f580221d8a9948bc77e362e..8cfabe08364d14db1c7c28b814e69f38
      }
  
      public static final class CommandImpl extends Command {
+diff --git a/src/main/java/io/papermc/paper/util/MCUtil.java b/src/main/java/io/papermc/paper/util/MCUtil.java
+index 08367eaa9f93d6213502d76be2acfe95c723c556..db1f8352204122a6d37e8ee1fcce0eaf715e6220 100644
+--- a/src/main/java/io/papermc/paper/util/MCUtil.java
++++ b/src/main/java/io/papermc/paper/util/MCUtil.java
+@@ -130,6 +130,7 @@ public final class MCUtil {
+      */
+     public static <T> T ensureMain(String reason, Supplier<T> run) {
+         if (!isMainThread()) {
++            if (true) throw new UnsupportedOperationException("Unsupported in region threading"); // Canvas - region threading
+             if (reason != null) {
+                 MinecraftServer.LOGGER.warn("Asynchronous " + reason + "! Blocking thread until it returns ", new IllegalStateException());
+             }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 index 825d69075ef95586d187e79eea0fc200aaf888bb..880ed8cbae969366cd58bdb6bc19fbcc9388f35a 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
