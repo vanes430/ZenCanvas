@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (91)
+## Fixes (93)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -109,6 +109,8 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`0dfaf2e0`](https://github.com/CraftCanvasMC/Canvas/commit/0dfaf2e0) | `included` | `DONE (adapted)` | Catch `Throwable` instead of `Exception` around `conn.tick()` in `RegionizedServer` and `RegionizedWorldData` |
 | [`3e7736fa`](https://github.com/CraftCanvasMC/Canvas/commit/3e7736fa) | `included` | `DONE (adapted)` | Port Folia #278: per-region `EnvironmentAttributeSystem` sampler cloning (`AttributeTrackSampler#copy()`, `RegionizedWorldData#attributeSamplers`, global tick `invalidateTickCache()`) |
 | [`902d2611`](https://github.com/CraftCanvasMC/Canvas/commit/902d2611) | `included` | `DONE (adapted)` | Track waypoint transmitters before `isLocatorBarDisabled()` early return and guard `remakeConnections()` in `RegionThreadingWaypointManager` |
+| [`2d9de2ea`](https://github.com/CraftCanvasMC/Canvas/commit/2d9de2ea) | `included` | `DONE (adapted)` | Fix `RegionProfiler.STATE` check-then-get NPE races and restore thread interrupt flag in `FoliaWorldInfoProvider` |
+| [`1862e7ff`](https://github.com/CraftCanvasMC/Canvas/commit/1862e7ff) | `included` | `DONE (adapted)` | Spark `FoliaWorldInfoProvider` race & interrupt fixes (folded with `2d9de2ea`) |
 
 ---
 
