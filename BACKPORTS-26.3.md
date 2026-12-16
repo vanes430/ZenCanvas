@@ -62,7 +62,7 @@
 | [`3969b5f7`](https://github.com/CraftCanvasMC/Canvas/commit/3969b5f7) | `included` | `DONE` | Fix `PlayerList#countConnection` counting the same connection twice against the player limit (Folia#544) |
 | [`cffe27f8`](https://github.com/CraftCanvasMC/Canvas/commit/cffe27f8) | `included` | `DONE` | Use `Mth.floor(pileToCheck.x/z) >> 4` in `SpreadPlayersCommand` so negative coordinates queue on the owning region |
 | [`fed5e4b1`](https://github.com/CraftCanvasMC/Canvas/commit/fed5e4b1) | `included` | `DONE` | Fix region profiler picking up other region threads on manual stop by using `ThreadDumper.Specific` in Spark `SamplerModule` (#381) |
-| [`85078754`](https://github.com/CraftCanvasMC/Canvas/commit/85078754) | `TBD` | `TODO` | Make `LockedReference#value` `volatile` and fix `WeakConcurrentCollection` iterator snapshot and dead-entry compaction |
+| [`85078754`](https://github.com/CraftCanvasMC/Canvas/commit/85078754) | `included` | `DONE` | Make `LockedReference#value` `volatile` and fix `WeakConcurrentCollection` iterator snapshot and dead-entry compaction |
 | [`0f485c1d`](https://github.com/CraftCanvasMC/Canvas/commit/0f485c1d) | `TBD` | `TODO` | Fix NPE in `CraftPlayer#setShoulderEntityLeft/Right` when `entity == null` by moving thread check inside `if (entity != null)` (fold with `5d695174`) |
 | [`99106478`](https://github.com/CraftCanvasMC/Canvas/commit/99106478) | `TBD` | `TODO` | Fix swapped `minChunkX/maxChunkX/minChunkZ/maxChunkZ` argument order in `Level#canvas$loadOrRunAtChunksAsync` |
 | [`34aeaa04`](https://github.com/CraftCanvasMC/Canvas/commit/34aeaa04) | `TBD` | `TODO` | Fix error message typo (`"command action"` instead of `"on complete"`) in `AbstractCommandExecution` |
