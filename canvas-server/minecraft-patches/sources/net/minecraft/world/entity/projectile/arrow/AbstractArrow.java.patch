@@ -35,31 +35,3 @@
      }
  
      private ProjectileDeflection hitTargetsOrDeflectSelf(final Collection<EntityHitResult> entityHitResults) {
-@@ -529,13 +_,22 @@
-                     this.piercedAndKilledEntities.add(mob);
-                 }
- 
--                if (!this.level().isClientSide() && currentOwner instanceof ServerPlayer player) {
--                    if (this.piercedAndKilledEntities != null) {
--                        CriteriaTriggers.KILLED_BY_ARROW.trigger(player, this.piercedAndKilledEntities, this.firedFromWeapon);
--                    } else if (!entity.isAlive()) {
--                        CriteriaTriggers.KILLED_BY_ARROW.trigger(player, List.of(entity), this.firedFromWeapon);
-+                // Canvas start - region threading
-+
-+                // Folia makes getOwner return null if the entity is out of region,
-+                // making it so that criterion never gets triggered when the entity
-+                // is out of region, so we use getOwnerRaw and schedule if necessary
-+                // to restore this behavior
-+
-+                if (!this.level().isClientSide() && getOwnerRaw() instanceof ServerPlayer player) {
-+                    final List<Entity> pierced = this.piercedAndKilledEntities != null ? this.piercedAndKilledEntities : !entity.isAlive() ? List.of(entity) : null;
-+                    if (pierced != null) {
-+                        player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
-+                            CriteriaTriggers.KILLED_BY_ARROW.trigger(entityPlayer, pierced, this.firedFromWeapon);
-+                        });
-                     }
-                 }
-+                // Canvas end - region threading
-             }
- 
-             this.playSound(this.soundEvent, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
