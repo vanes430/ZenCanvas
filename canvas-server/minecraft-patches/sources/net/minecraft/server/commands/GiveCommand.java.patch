@@ -1,0 +1,77 @@
+--- a/net/minecraft/server/commands/GiveCommand.java
++++ b/net/minecraft/server/commands/GiveCommand.java
+@@ -54,44 +_,60 @@
+             return 0;
+         }
+ 
+-        for (ServerPlayer player : players) {
++        // Canvas start - region threading
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution.<ServerPlayer>_void()
++            .with(players)
++            // we use "player" instead of "entityPlayer" to minimize diff against Vanilla
++            .executes((ServerPlayer player) -> {
++        // Canvas end - region threading
+             int remaining = count;
+ 
+             while (remaining > 0) {
+                 int size = Math.min(maxStackSize, remaining);
+                 remaining -= size;
+                 ItemStack copyToDrop = prototypeItemStack.copyWithCount(size);
+-                player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer newPlayer) -> { // Folia - region threading
+-                boolean added = newPlayer.getInventory().add(copyToDrop); // Folia - region threading
++                boolean added = player.getInventory().add(copyToDrop);
+                 if (added && copyToDrop.isEmpty()) {
+-                    ItemEntity drop = newPlayer.drop(prototypeItemStack.copy(), false, false, false, null); // Paper - do not fire PlayerDropItemEvent for /give command // Folia - region threading
++                    ItemEntity drop = player.drop(prototypeItemStack.copy(), false, false, false, null); // Paper - do not fire PlayerDropItemEvent for /give command
+                     if (drop != null) {
+                         drop.makeFakeItem();
+                     }
+ 
+-                    newPlayer.level() // Folia - region threading
++                    player.level()
+                         .playSound(
+                             null,
+-                            newPlayer.getX(), // Folia - region threading
+-                            newPlayer.getY(), // Folia - region threading
+-                            newPlayer.getZ(), // Folia - region threading
++                            player.getX(),
++                            player.getY(),
++                            player.getZ(),
+                             SoundEvents.ITEM_PICKUP,
+                             SoundSource.PLAYERS,
+                             0.2F,
+-                            ((newPlayer.getRandom().nextFloat() - newPlayer.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F // Folia - region threading
++                            ((player.getRandom().nextFloat() - player.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
+                         );
+-                    newPlayer.containerMenu.broadcastChanges(); // Folia - region threading
++                    player.containerMenu.broadcastChanges();
+                 } else {
+-                    ItemEntity drop = newPlayer.drop(copyToDrop, false, false, false, null); // Paper - do not fire PlayerDropItemEvent for /give command // Folia - region threading
++                    ItemEntity drop = player.drop(copyToDrop, false, false, false, null); // Paper - do not fire PlayerDropItemEvent for /give command
+                     if (drop != null) {
+                         drop.setNoPickUpDelay();
+-                        drop.setTarget(newPlayer.getUUID()); // Folia - region threading
++                        drop.setTarget(player.getUUID());
+                     }
+                 }
+-                }); // Folia - region threading
+             }
+-        }
++    // Canvas start - region threading
++            return (_) -> null;
++            })
++            .onComplete((_, selected, css) -> giveCallback(css, selected, prototypeItemStack, count))
++            .start(source);
++        return 1;
++    }
+ 
++    private static int giveCallback(
++        final CommandSourceStack source,
++        final Collection<? extends ServerPlayer> players,
++        final ItemStack prototypeItemStack,
++        final int count
++    ) {
++    // Canvas end - region threading
+         if (players.size() == 1) {
+             source.sendSuccess(
+                 () -> Component.translatable(

@@ -1,0 +1,18 @@
+--- a/net/minecraft/server/commands/SetWorldSpawnCommand.java
++++ b/net/minecraft/server/commands/SetWorldSpawnCommand.java
+@@ -31,6 +_,7 @@
+     }
+ 
+     private static int setSpawn(final CommandSourceStack source, final BlockPos pos, final Coordinates rotation) {
++        return io.canvasmc.canvas.command.execution.AbstractCommandExecution.executeOnGlobal(() -> { // Canvas - region threading
+         ServerLevel level = source.getLevel();
+         Vec2 rotationVector = rotation.getRotation(source);
+         float yaw = rotationVector.y;
+@@ -49,6 +_,6 @@
+             ),
+             true
+         );
+-        return 1;
++        }, source); // Canvas - region threading
+     }
+ }

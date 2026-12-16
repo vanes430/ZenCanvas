@@ -9,6 +9,15 @@
          //DebugCommand.register(this.dispatcher); // Folia - region threading - TODO
          DefaultGameModeCommands.register(this.dispatcher);
          DialogCommand.register(this.dispatcher, context);
+@@ -248,7 +_,7 @@
+         StopSoundCommand.register(this.dispatcher);
+         StopwatchCommand.register(this.dispatcher);
+         SummonCommand.register(this.dispatcher, context);
+-        TagCommand.register(this.dispatcher); // Canvas - TODO - do better
++        TagCommand.register(this.dispatcher);
+         TeamCommand.register(this.dispatcher, context);
+         TeamMsgCommand.register(this.dispatcher);
+         TeleportCommand.register(this.dispatcher);
 @@ -261,6 +_,7 @@
          WaypointCommand.register(this.dispatcher, context);
          WeatherCommand.register(this.dispatcher);

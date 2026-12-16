@@ -1,0 +1,31 @@
+--- a/net/minecraft/server/commands/CloneCommands.java
++++ b/net/minecraft/server/commands/CloneCommands.java
+@@ -271,9 +_,14 @@
+ 
+             // we need to schedule to "from" first to collect our snapshot
+ 
++            // physics can spill into neighbor chunks, so we add a buffer for precaution
++            final int buffer = 32;
++
+             fromDimension.canvas$loadOrRunAtChunksAsync(
+-                // min/max x, min/max z
+-                from.minX() >> 4, from.maxX() >> 4, from.minZ() >> 4, from.maxZ() >> 4,
++                (from.minX() - buffer) >> 4,
++                (from.maxX() + buffer) >> 4,
++                (from.minZ() - buffer) >> 4,
++                (from.maxZ() + buffer) >> 4,
+                 ca.spottedleaf.concurrentutil.util.Priority.NORMAL, () -> {
+ 
+                     // we need to collect the blocks in this area now and copy-paste
+@@ -334,7 +_,10 @@
+                         // we have finished our work in the source dimension, now we move to the destination
+ 
+                         toDimension.canvas$loadOrRunAtChunksAsync(
+-                            destination.minX() >> 4, destination.maxX() >> 4, destination.minZ() >> 4, destination.maxZ() >> 4,
++                            (destination.minX() - buffer) >> 4,
++                            (destination.maxX() + buffer) >> 4,
++                            (destination.minZ() - buffer) >> 4,
++                            (destination.maxZ() + buffer) >> 4,
+                             ca.spottedleaf.concurrentutil.util.Priority.NORMAL, () -> {
+ 
+                                 // we need the reversed version of this for later usage

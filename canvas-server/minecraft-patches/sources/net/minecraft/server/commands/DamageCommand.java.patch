@@ -1,0 +1,55 @@
+--- a/net/minecraft/server/commands/DamageCommand.java
++++ b/net/minecraft/server/commands/DamageCommand.java
+@@ -1,5 +_,6 @@
+ package net.minecraft.server.commands;
+ 
++import com.mojang.brigadier.Command;
+ import com.mojang.brigadier.CommandDispatcher;
+ import com.mojang.brigadier.arguments.FloatArgumentType;
+ import com.mojang.brigadier.exceptions.CommandSyntaxException;
+@@ -102,29 +_,20 @@
+         );
+     }
+ 
+-    // Folia start - region threading
+-    private static void sendMessage(CommandSourceStack src, CommandSyntaxException ex) {
+-        src.sendFailure((Component)ex.getRawMessage());
+-    }
+-    // Folia end - region threading
+-
+-    private static int damage(final CommandSourceStack stack, final Entity target, final float amount, final DamageSource source) throws CommandSyntaxException {
+-        // Folia start - region threading
+-        target.getBukkitEntity().taskScheduler.scheduleOrExecute((Entity newTarget) -> {
+-            try {
+-                // Folia end - region threading
+-        if (newTarget.hurtServer(stack.getLevel(), source, amount)) { // Folia - region threading
+-            stack.sendSuccess(() -> Component.translatable("commands.damage.success", amount, newTarget.getDisplayName()), true); // Folia - region threading
+-            return; // Folia - region threading
+-        } else {
+-            throw ERROR_INVULNERABLE.create();
+-        }
+-        // Folia start - region threading
+-        } catch (CommandSyntaxException ex) {
+-            sendMessage(stack, ex);
+-        }
+-        });
+-        return 0;
+-        // Folia end - region threading
+-    }
++    // Canvas start - region threading
++    private static int damage(final CommandSourceStack stack, final Entity selected, final float amount, final DamageSource source) throws CommandSyntaxException {
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._boolean(false)
++            .with(selected)
++            .executes((Entity target) -> (_) -> target.hurtServer(stack.getLevel(), source, amount))
++            .onComplete((passed, targets, css) -> {
++                if (!passed) {
++                    throw ERROR_INVULNERABLE.create();
++                }
++                css.sendSuccess(() -> Component.translatable("commands.damage.success", amount, targets.getFirst().getDisplayName()), true);
++                return Command.SINGLE_SUCCESS;
++            })
++            .start(stack);
++        return Command.SINGLE_SUCCESS;
++    }
++    // Canvas end - region threading
+ }

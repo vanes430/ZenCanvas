@@ -1,0 +1,103 @@
+--- a/net/minecraft/server/commands/RideCommand.java
++++ b/net/minecraft/server/commands/RideCommand.java
+@@ -1,5 +_,6 @@
+ package net.minecraft.server.commands;
+ 
++import com.mojang.brigadier.Command;
+ import com.mojang.brigadier.CommandDispatcher;
+ import com.mojang.brigadier.exceptions.CommandSyntaxException;
+ import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
+@@ -50,22 +_,25 @@
+         );
+     }
+ 
+-    // Folia start - region threading
+-    private static void sendMessage(CommandSourceStack src, CommandSyntaxException ex) {
+-        src.sendFailure((Component)ex.getRawMessage());
+-    }
+-    // Folia end - region threading
+-
+-    private static int mount(final CommandSourceStack source, final Entity targetOld, final Entity vehicleOld) throws CommandSyntaxException { // Folia - region threading
+-        // Folia start - region threading
+-        targetOld.getBukkitEntity().taskScheduler.scheduleOrExecute((Entity target) -> {
+-            try {
+-                Entity vehicle = vehicleOld.getBukkitEntity().getHandleRaw();
++    // Canvas start - region threading
++    private static int mount(final CommandSourceStack source, final Entity target, final Entity vehicle) throws CommandSyntaxException {
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._void()
++            .with(target)
++            .executes((Entity entityTarget) -> {
++                Entity entityVehicle = vehicle.getBukkitEntity().getHandleRaw();
+                 if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(vehicle)) {
+-                    source.sendFailure(Component.literal("Cannot mount entities cross-region"));
+-                    return;
++                    throw io.canvasmc.canvas.command.execution.AbstractCommandExecution.CANNOT_DO_X_CROSS_REGION.create("mount entities");
+                 }
+-                // Folia end - region threading
++                mountAction(source, entityTarget, entityVehicle);
++                return (_) -> null;
++            })
++            .noCompletion()
++            .start(source);
++        return Command.SINGLE_SUCCESS;
++    }
++
++    private static int mountAction(final CommandSourceStack source, final Entity target, final Entity vehicle) throws CommandSyntaxException {
++    // Canvas end - region threading
+         Entity currentVehicle = target.getVehicle();
+         if (currentVehicle != null) {
+             throw ERROR_ALREADY_RIDING.create(target.getDisplayName(), currentVehicle.getDisplayName());
+@@ -88,35 +_,26 @@
+         }
+ 
+         source.sendSuccess(() -> Component.translatable("commands.ride.mount.success", target.getDisplayName(), vehicle.getDisplayName()), true);
+-        return; // Folia - region threading
+-        // Folia start - region threading
+-            } catch (CommandSyntaxException ex) {
+-                sendMessage(source, ex);
+-            }
+-        });
+-        return 0;
+-        // Folia end - region threading
++        return Command.SINGLE_SUCCESS; // Canvas - region threading
+     }
+ 
+-    // Folia start - region threading
+-    private static int dismount(final CommandSourceStack source, final Entity targetOld) throws CommandSyntaxException {
+-        targetOld.getBukkitEntity().taskScheduler.scheduleOrExecute((Entity target) -> { // Canvas - region threading
+-            try {
+-                // Folia end - region threading
+-        Entity vehicle = target.getVehicle();
+-        if (vehicle == null) {
+-            throw ERROR_NOT_RIDING.create(target.getDisplayName());
+-        }
++    // Canvas start - region threading
++    private static int dismount(final CommandSourceStack source, final Entity target) throws CommandSyntaxException {
++        io.canvasmc.canvas.command.execution.AbstractCommandExecution._void()
++            .with(target)
++            .executes((Entity entityTarget) -> {
++                Entity vehicle = entityTarget.getVehicle();
++                if (vehicle == null) {
++                    throw ERROR_NOT_RIDING.create(entityTarget.getDisplayName());
++                }
+ 
+-        target.stopRiding();
+-        source.sendSuccess(() -> Component.translatable("commands.ride.dismount.success", target.getDisplayName(), vehicle.getDisplayName()), true);
+-        return; // Folia - region threading
+-        // Folia start - region threading
+-            } catch (CommandSyntaxException ex) {
+-                sendMessage(source, ex);
+-            }
+-        }); // Canvas - region threading
+-        return 0;
+-        // Folia end - region threading
++                entityTarget.stopRiding();
++                source.sendSuccess(() -> Component.translatable("commands.ride.dismount.success", target.getDisplayName(), vehicle.getDisplayName()), true);
++                return (_) -> null;
++            })
++            .noCompletion()
++            .start(source);
++        return Command.SINGLE_SUCCESS;
++    // Canvas end - region threading
+     }
+ }
