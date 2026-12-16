@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (76)
+## Fixes (77)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -94,6 +94,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`8ecc784d`](https://github.com/CraftCanvasMC/Canvas/commit/8ecc784d) | `included` | `DONE` | Restore safe End portal falling-block duplication (#307) via source-side continuation entity when `allow-unsafe-end-portal-teleportation` is enabled |
 | [`52c9f1f6`](https://github.com/CraftCanvasMC/Canvas/commit/52c9f1f6) | `included` | `DONE` | Stop mob navigation in `Mob#removeAfterChangingDimensions()` on async teleport |
 | [`6836f455`](https://github.com/CraftCanvasMC/Canvas/commit/6836f455) | `included` | `DONE (adapted)` | Add `EntityRegionTransferState` tracking, `TickThread#getEntityContext` / `ThreadViolationException` verbose thread checks, and `WorldShutdownThread` transfer-state integration (#306) |
+| [`ef4570e0`](https://github.com/CraftCanvasMC/Canvas/commit/ef4570e0) | `included` | `DONE` | Remove redundant `TickGuard` check in `ServerLevel#addEntity` (already checked in `ServerEntityLookup`) |
 
 ---
 
