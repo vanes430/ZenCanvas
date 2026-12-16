@@ -348,6 +348,18 @@ public class GlobalConfiguration extends Part {
             LOG,
             THROW
         }
+
+        {
+            option("preventExcessiveVelocityMoveOutOfRegion").docs(
+                "This option prevents the attempted movement of entities with excessive velocity from exceeding the region bounds",
+                "by setting the velocity of the entity to 0 if it attempts to move outside of the region. Note this option does",
+                "not take collisions into account, and it will calculate this from the raw velocity, which is a much stricter way",
+                "to govern this safe guard. By disabling this, if the entity is still attempting to move out of region after applying",
+                "collisions, a warning will show in console and the entity will instead be teleported to prevent the server from crashing."
+            );
+        }
+
+        public boolean preventExcessiveVelocityMoveOutOfRegion = false;
     }
 
     public ChunkSystem chunkSystem = new ChunkSystem();
@@ -362,12 +374,10 @@ public class GlobalConfiguration extends Part {
                         "which can overload the server and cause stuttering when generating new chunks.",
                         "Depending on the algorithm chosen, this can help reduce stutter and improve performance",
                         "when generating chunks"
-                    ).defineEnum(FluidPostProcessingMode.class, (mode) -> {
-                        return switch (mode) {
-                            case VANILLA -> "Normal post processing algorithm, everything is processed";
-                            case DISABLED -> "Disables fluid post processing entirely";
-                            case FILTERED -> "C2MEs algorithm to filter unnecessary post processing tasks";
-                        };
+                    ).defineEnum(FluidPostProcessingMode.class, (mode) -> switch (mode) {
+                        case VANILLA -> "Normal post processing algorithm, everything is processed";
+                        case DISABLED -> "Disables fluid post processing entirely";
+                        case FILTERED -> "C2MEs algorithm to filter unnecessary post processing tasks";
                     })
                 );
 
@@ -429,6 +439,17 @@ public class GlobalConfiguration extends Part {
             public boolean deduplicateShuffledTemplatePoolElementList = false;
             public boolean enable = false;
         }
+
+        {
+            option("optimizeTreasureMapLocating")
+                .docs(
+                    "Treasure map locating is a very expensive operation, leading to most production servers",
+                    "disabling it. This option tries to optimize the treasure map initial search to make this",
+                    "less expensive on item creation"
+                );
+        }
+
+        public boolean optimizeTreasureMapLocating = false;
     }
 
     // TODO - check these on minecraft updates
@@ -447,13 +468,9 @@ public class GlobalConfiguration extends Part {
             //     }
             //     return null;
             // });
-            option("pearlDuplication")
-                .docs(
-                    "There is a Vanilla bug where in-flight pearls are duplicated at shutdown. This fixes that when",
-                    "the option \"restoreVanillaEnderPearlBehavior\" is enabled alongside this."
-                );
         }
 
+        public boolean mc261810 = false;
         public boolean mc298464 = false;
         public boolean mc223153 = false;
         public boolean mc200418 = false;
@@ -470,7 +487,6 @@ public class GlobalConfiguration extends Part {
         public boolean mc30391 = false;
         public boolean mc183990 = false;
         public boolean mc136249 = false;
-        public boolean pearlDuplication = false;
     }
 
     public Networking networking = new Networking();
@@ -512,6 +528,9 @@ public class GlobalConfiguration extends Part {
                     "The disconnect reason sent to the client when the server attempted to send a packet that",
                     "exceeded the max packet size"
                 );
+
+            option("flushLocationWhileKnockback")
+                .docs("Derived from Leaf, this synchronizes the player immediately when knocked back");
         }
 
         public boolean filterVelocityPacket = false;
@@ -523,11 +542,14 @@ public class GlobalConfiguration extends Part {
         public boolean disablePaperPacketOverflowContainerFix = false;
         public String packetTooLargeDisconnectReason = "Clientbound packet exceeded max packet bytes";
         public boolean purpurAlternativeKeepalive = false;
+
+        // Originally from Leaf: https://github.com/Winds-Studio/Leaf/blob/58a4a9cb7994474e63ba49205cd21e89f8dacc9a/leaf-server/minecraft-patches/features/0216-Flush-location-while-knockback.patch
+        // License described in Leaf-Flush-location-while-knockback.patch
+        public boolean flushLocationWhileKnockback = false;
     }
 
     {
         option("serverModName").docs("The server mod name displayed in server listings and client info").word();
-        option("restoreVanillaEnderPearlBehavior").docs("Restores and fixes Vanilla Ender Pearl behavior, broken by Folia");
 
         option("displayWorldLoadScreenForPortaling")
             .docs(
@@ -547,7 +569,6 @@ public class GlobalConfiguration extends Part {
     }
 
     public String serverModName = ServerBuildInfo.buildInfo().brandName();
-    public boolean restoreVanillaEnderPearlBehavior = false;
     public boolean displayWorldLoadScreenForPortaling = true;
     public boolean displayWorldLoadScreenForTeleporting = true;
     public boolean cacheMinecraft2BukkitEntityTypeConversion = false;
@@ -607,10 +628,29 @@ public class GlobalConfiguration extends Part {
             option("enableLogCleaner").docs("Auto-removes old log files from the \"logs\" directory");
             option("length").docs("The amount of the time unit until the log file is marked for deletion");
             option("unit").docs("The type of time unit to use when comparing how old the file is to the current time");
+            option("logEnderPearlRewriteActions").docs("Logs when a pearl is saved or loaded from Canvas' pearl save rewrite");
         }
 
         public boolean enableLogCleaner = false;
         public long length = 30;
         public ChronoUnit unit = ChronoUnit.DAYS;
+
+        public boolean logEnderPearlRewriteActions = true;
     }
+
+    public EnchantCommand enchantCommand = new EnchantCommand();
+    public static class EnchantCommand extends Part {
+
+        {
+            option("uncapMaxLevel").docs("Uncaps the max level, allowing you to enchant to any level, even beyond the max");
+            option("allowEnchantsOnUnsupportedItems").docs("Allows setting enchants on items that normally do not support that enchantment");
+            option("allowEnchantingWithIncompatibleEnchants").docs("Allows setting enchants on items with incompatible enchants. e.g. Protection & Blast Protection");
+        }
+
+        public boolean uncapMaxLevel = false;
+        public boolean allowEnchantsOnUnsupportedItems = false;
+        public boolean allowEnchantingWithIncompatibleEnchants = false;
+    }
+
+    public boolean disableLocatorBarInAllWorlds = false;
 }

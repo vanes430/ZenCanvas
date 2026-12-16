@@ -1,5 +1,13 @@
 --- a/src/main/java/org/bukkit/World.java
 +++ b/src/main/java/org/bukkit/World.java
+@@ -118,6 +_,7 @@
+     /**
+      * @return The amount of tickable block entities in this world
+      */
++    @io.canvasmc.canvas.Unsupported // Canvas - region threading
+     int getTickableTileEntityCount();
+ 
+     /**
 @@ -4691,4 +_,13 @@
              }
          }

@@ -21,3 +21,18 @@
          // Paper end - initialize global and world-defaults configuration
          this.server.spark.enableEarlyIfRequested(); // Paper - spark
          // Paper start - fix converting txt to json file; convert old users earlier after PlayerList creation but before file load/save
+@@ -445,9 +_,11 @@
+                            final io.papermc.paper.threadedregions.TickRegions.TickRegionData region) {
+         super.tickServer(startTime, scheduledEnd, targetBuffer, region);
+         // Folia end - region threading
+-        if (this.jsonRpcServer != null) {
+-            this.jsonRpcServer.tick();
+-        }
++        // Canvas start - region threading - moved to global tick
++        // if (this.jsonRpcServer != null) {
++        //     this.jsonRpcServer.tick();
++        // }
++        // Canvas end - region threading - moved to global tick
+ 
+         long millis = Util.getMillis();
+         int heartbeatInterval = this.statusHeartbeatInterval();

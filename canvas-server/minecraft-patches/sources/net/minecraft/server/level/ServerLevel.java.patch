@@ -22,6 +22,14 @@
      }
  
      // Folia start - region threading
+@@ -715,6 +_,7 @@
+     }
+     public final io.papermc.paper.threadedregions.RegionizedTaskQueue.WorldRegionTaskData taskQueueRegionData = new io.papermc.paper.threadedregions.RegionizedTaskQueue.WorldRegionTaskData(this);
+     // Canvas start - region threading
++    // note: *never* pop the unload ticket, EVER.
+     public final io.canvasmc.canvas.util.ticket.TicketHolder<io.canvasmc.canvas.util.ticket.UnloadTicket>
+         canvas$unloadTicket = new io.canvasmc.canvas.util.ticket.TicketHolder<>();
+     // this lock should be used whenever we need to check or modify the unload state of the world
 @@ -1038,71 +_,84 @@
      // Paper start - optimise random ticking
      private final io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource simpleRandom = io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource.INSTANCE; // Folia - region threading
@@ -182,8 +190,19 @@
  
                  for (ServerPlayer player : this.players) {
                      player.sendOverlayMessage(message);
-@@ -1401,14 +_,14 @@
+@@ -1288,6 +_,7 @@
+     }
+ 
+     public void advanceWeatherCycle() { // Folia - region threading - public
++        io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread("Cannot advance weather cycle async"); // Canvas - region threading
+         boolean wasRaining = this.isRaining();
+         if (this.canHaveWeather()) {
+             WeatherData weatherData = this.getWeatherData();
+@@ -1399,16 +_,17 @@
+ 
+     @VisibleForTesting
      public void resetWeatherCycle() {
++        io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread("Cannot reset weather cycle async"); // Canvas - region threading
          WeatherData weatherData = this.getWeatherData();
          // CraftBukkit start
 -        weatherData.setRaining(false, org.bukkit.event.weather.WeatherChangeEvent.Cause.SLEEP); // Paper - Add cause to Weather/ThunderChangeEvents
@@ -199,7 +218,7 @@
          // CraftBukkit start
          // If we stop due to everyone sleeping we should reset the weather duration to some other random value.
          // Not that everyone ever manages to get the whole server to sleep at the same time....
-@@ -1645,6 +_,27 @@
+@@ -1645,6 +_,28 @@
      }
  
      // Folia start - region threading
@@ -223,6 +242,7 @@
 +
 +        return result;
 +    }
++
 +    // Canvas end - region threading
      @Nullable
      public ServerPlayer getRandomLocalPlayer() {

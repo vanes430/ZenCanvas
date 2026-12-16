@@ -94,3 +94,12 @@
  
      default boolean hasNearbyAlivePlayer(final double x, final double y, final double z, final double range) {
          for (Player player : this.getLocalPlayers()) { // Folia - region threading
+@@ -201,7 +_,7 @@
+     }
+ 
+     default @Nullable Player getPlayerByUUID(final UUID uuid) {
+-        for (Player player : this.getLocalPlayers()) { // Folia - region threading
++        for (Player player : this.getLocalPlayers()) { // Folia - region threading - note: overridden by ServerLevel to fetch from all players in the server
+             if (uuid.equals(player.getUUID())) {
+                 return player;
+             }

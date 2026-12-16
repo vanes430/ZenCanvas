@@ -3,6 +3,8 @@
 default-f io.papermc.paper.threadedregions.RegionShutdownThread
 default-f io.papermc.paper.threadedregions.RegionShutdownThread run()V
 default-f net.minecraft.world.entity.Entity isInvulnerableToBase(Lnet/minecraft/world/damagesource/DamageSource;)Z
+private-f net.minecraft.world.clock.ServerClockManager clocks
+private-f net.minecraft.world.clock.ServerClockManager$ClockInstance timeMarkers
 protected ca.spottedleaf.concurrentutil.executor.thread.BalancedPrioritisedThreadPool groupTimeSliceNS
 protected net.minecraft.world.entity.Entity dimensions
 protected net.minecraft.world.entity.ai.goal.RemoveBlockGoal blockToRemove
@@ -46,6 +48,7 @@ public io.papermc.paper.threadedregions.TickRegions$TickRegionData tickHandle
 public net.minecraft.core.Direction VALUES
 public net.minecraft.server.MinecraftServer isRestarting
 public net.minecraft.server.ServerTickRateManager finishTickSprint()V
+public net.minecraft.server.dedicated.DedicatedServer jsonRpcServer
 public net.minecraft.server.level.ServerChunkCache fullChunks
 public net.minecraft.server.level.ServerChunkCache ticketStorage
 public net.minecraft.server.level.ServerEntity sendDirtyEntityData()V
@@ -55,6 +58,7 @@ public net.minecraft.server.network.ServerCommonPacketListenerImpl suspendFlushi
 public net.minecraft.server.players.PlayerList SEND_PLAYER_INFO_INTERVAL
 public net.minecraft.server.players.PlayerList save(Lnet/minecraft/server/level/ServerPlayer;)V
 public net.minecraft.util.Mth SIN
+public net.minecraft.world.attribute.EnvironmentAttributeSystem$ValueSampler
 public net.minecraft.world.entity.Entity blockPosition
 public net.minecraft.world.entity.Entity position
 public net.minecraft.world.entity.LivingEntity canGlide()Z

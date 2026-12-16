@@ -1,5 +1,33 @@
 --- a/net/minecraft/server/MinecraftServer.java
 +++ b/net/minecraft/server/MinecraftServer.java
+@@ -577,6 +_,7 @@
+         this.clockManager = this.getDataStorage().computeIfAbsent(ServerClockManager.TYPE);
+         this.clockManager.init(this);
+         this.customBossEvents = this.savedDataStorage.computeIfAbsent(CustomBossEvents.TYPE);
++        this.pearls = this.savedDataStorage.computeIfAbsent(io.canvasmc.canvas.world.entity.EnderPearls.TYPE); // Canvas - region threading
+         // Paper - per-level scheduledEvents
+         // CraftBukkit start
+         this.options = options;
+@@ -610,7 +_,6 @@
+         Runtime.getRuntime().addShutdownHook(new org.bukkit.craftbukkit.util.ServerShutdownThread(this));
+         // CraftBukkit end
+         this.paperConfigurations = services.paper().configurations(); // Paper - add paper configuration files
+-        this.pearls = io.canvasmc.canvas.world.entity.EnderPearls.read(storageSource.getLevelPath(LevelResource.DATA)); // Canvas - region threading
+     }
+ 
+     protected abstract boolean initServer() throws IOException;
+@@ -1057,11 +_,6 @@
+         new io.papermc.paper.threadedregions.RegionShutdownThread("Region shutdown thread").start();
+     }
+ 
+-    public void haltCurrentRegion() {
+-        if (!ca.spottedleaf.moonrise.common.util.TickThread.isShutdownThread()) {
+-            throw new IllegalStateException();
+-        }
+-    }
+     // Folia end - region threading
+ 
+     public void stopServer() { // Folia - region threading - public
 @@ -1358,11 +_,7 @@
                  LOGGER.info("*************************************************************************************");
              }
@@ -13,14 +41,87 @@
  
              while (this.running) {
                  final long tickStart = System.nanoTime(); // Paper - improve tick loop
-@@ -1661,6 +_,7 @@
+@@ -1661,11 +_,19 @@
          // Folia start - region threading
          if (region != null) {
              region.getTaskQueueData().drainTasks();
 +            region.world.taskQueueRegionData.tickQueueReferenceTTL(); // Anonymous - RegionizedTaskQueue queue TTL optimization
              // run all player packets
-             for (ServerPlayer player : new java.util.ArrayList<>(region.world.getCurrentWorldData().getLocalPlayers())) {
-                 PacketProcessor packetProcessor = ((org.bukkit.craftbukkit.entity.CraftPlayer)player.getBukkitEntity()).packetProcessor;
+-            for (ServerPlayer player : new java.util.ArrayList<>(region.world.getCurrentWorldData().getLocalPlayers())) {
+-                PacketProcessor packetProcessor = ((org.bukkit.craftbukkit.entity.CraftPlayer)player.getBukkitEntity()).packetProcessor;
+-                while (ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(player) && packetProcessor.executeSinglePacket());
+-            }
++            for (final ServerPlayer player : new java.util.ArrayList<>(region.world.getCurrentWorldData().getLocalPlayers())) {
++                PacketProcessor packetProcessor = player.getBukkitEntity().packetProcessor;
++                while (ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(player) && packetProcessor.executeSinglePacket());
++            }
++            // Canvas start - region threading
++            // we process end credits players HERE
++            for (final ServerPlayer player : new java.util.ArrayList<>(region.world.getCurrentWorldData().endCreditsPlayers)) {
++                PacketProcessor packetProcessor = player.getBukkitEntity().packetProcessor;
++                while (ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(player) && packetProcessor.executeSinglePacket());
++            }
++            // Canvas end - region threading
+             ((io.papermc.paper.threadedregions.scheduler.FoliaRegionScheduler)org.bukkit.Bukkit.getRegionScheduler()).tick();
+             // now run all the entity schedulers
+             for (io.papermc.paper.threadedregions.EntityScheduler scheduler : region.world.getCurrentWorldData().entitySchedulerTickList.getAllSchedulers()) {
+@@ -1676,6 +_,10 @@
+ 
+                 scheduler.executeTick();
+             }
++            // fix passenger desync
++            for (final net.minecraft.world.entity.Entity entity : region.world.getCurrentWorldData().getLocalEntitiesCopy()) {
++                entity.fixPassengerDesync();
++            }
+         }
+         // Canvas start - rewrite world load and unload
+         if (region.world.canvas$unloadTicket.isPresent()) {
+@@ -1686,31 +_,15 @@
+         // Folia end - region threading
+         //this.tickCount++; // Folia - region threading
+         //this.tickRateManager.tick(); // Folia - region threading
+-        // Canvas start - optimize flush calls with region threading
++        // Canvas start - region threading
+         try {
+-            List<ServerPlayer> flushing = new java.util.ArrayList<>(region.world.getCurrentWorldData().getLocalPlayers());
+-            for (final ServerPlayer localPlayer : flushing) {
+-                // by suspending flushing, this will suspend flushing on the owning thread of the player
+-                // however, if a diff thread sends a packet, it automatically flushes
+-                localPlayer.connection.suspendFlushing();
+-            }
+             this.tickChildren(haveTime, region);
+-            for (final ServerPlayer localPlayer : flushing) {
+-                // if this thread doesn't own the player for some reason, or they were marked to
+-                // continue flushing, we don't even try and touch it
+-                if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(localPlayer)
+-                    || !localPlayer.connection.suspendFlushingOnServerThread) {
+-                    continue;
+-                }
+-                // note, this also flushes the channel
+-                localPlayer.connection.resumeFlushing();
+-            }
+-        } catch (Throwable thrown) {
++        } catch (final Throwable thrown) {
+             CrashReport crashReport = CrashReport.forThrowable(thrown, "Exception ticking region");
+             region.world.fillReportDetails(crashReport);
+             throw new ReportedException(crashReport);
+         }
+-        // Canvas end - optimize flush calls with region threading
++        // Canvas end - region threading
+         if (false && nano - this.lastServerStatus >= STATUS_EXPIRE_TIME_NANOS) { // Folia - region threading
+             this.lastServerStatus = nano;
+             this.status = this.buildServerStatus();
+@@ -1833,6 +_,10 @@
+         final io.papermc.paper.threadedregions.RegionizedWorldData regionizedWorldData = io.papermc.paper.threadedregions.TickRegionScheduler.getCurrentRegionizedWorldData(); // Folia - regionised ticking
+         //this.getPlayerList().getPlayers().forEach(playerx -> playerx.connection.suspendFlushing()); // Folia - region threading
+         //this.server.getScheduler().mainThreadHeartbeat(); // CraftBukkit // Folia - region threading
++        final List<ServerPlayer> suspendedFlushes = new java.util.ArrayList<>(regionizedWorldData.getLocalPlayers());
++        for (ServerPlayer player : suspendedFlushes) {
++            player.connection.suspendFlushing();
++        }
+         // Paper start - optimise Folia entity scheduler
+         //((io.papermc.paper.threadedregions.scheduler.FoliaGlobalRegionScheduler)org.bukkit.Bukkit.getGlobalRegionScheduler()).tick(); // Folia - region threading - moved to global tick
+         // Folia start - region threading - move to tickRegion
 @@ -1870,6 +_,8 @@
          if (false) while (!this.processQueue.isEmpty()) { // Folia - region threading
              this.processQueue.remove().run();
@@ -29,6 +130,21 @@
 +        region.world.getCurrentWorldData().rambar.tick(); // Canvas - rambar
  
          this.updateEffectiveRespawnData();
+ 
+@@ -1915,8 +_,12 @@
+             GameTestTicker.SINGLETON.tick();
+         }
+ 
+-        if (false) for (ServerPlayer player : this.playerList.getPlayers()) { // Folia - region threading
+-            player.connection.chunkSender.sendNextChunks(player);
++        // Folia start - region threading
++        for (final ServerPlayer player : suspendedFlushes) {
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(player)) {
++                continue;
++            }
++        // Folia end - region threading
+             player.connection.resumeFlushing();
+         }
  
 @@ -2011,7 +_,7 @@
      }
@@ -53,3 +169,11 @@
      public boolean enforceSecureProfile() {
          return false;
      }
+@@ -2636,6 +_,7 @@
+ 
+     // Paper start - per-level WeatherData
+     public void setWeatherParameters(final ServerLevel level, final int clearTime, final int rainTime, final boolean raining, final boolean thundering) {
++        io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread("Cannot set weather params async"); // Canvas - region threading
+         WeatherData weatherData = level.getWeatherData();
+         // Paper end - per-level WeatherData
+         weatherData.setClearWeatherTime(clearTime);

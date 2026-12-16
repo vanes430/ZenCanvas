@@ -914,7 +914,7 @@ index aca5a23f315f95129204229c25dff6776ab9469a..98d57582ee330644953f9d9b52609e61
                  executeChunkTask = queue.executeChunkTask();
                  executePacketTask = this.region.drainOnePacket();
 diff --git a/io/papermc/paper/threadedregions/commands/CommandServerHealth.java b/io/papermc/paper/threadedregions/commands/CommandServerHealth.java
-index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..c9baa698657aab559476c97687e3508f7b5b4181 100644
+index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9dd8fde32a 100644
 --- a/io/papermc/paper/threadedregions/commands/CommandServerHealth.java
 +++ b/io/papermc/paper/threadedregions/commands/CommandServerHealth.java
 @@ -55,14 +55,14 @@ public final class CommandServerHealth extends Command {
@@ -984,7 +984,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..c9baa698657aab559476c97687e3508f
  
          final TextComponent.Builder lowestRegionsBuilder = Component.text();
  
-@@ -250,11 +242,11 @@ public final class CommandServerHealth extends Command {
+@@ -250,18 +242,18 @@ public final class CommandServerHealth extends Command {
                  .append(Component.text(":\n", PRIMARY))
  
                  .append(Component.text("    ", PRIMARY))
@@ -999,6 +999,14 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..c9baa698657aab559476c97687e3508f
                  .append(Component.text(" TPS\n", PRIMARY))
  
                  .append(Component.text("    ", PRIMARY))
+                 .append(formatRegionStats(region.getData().getRegionStats(), (i + 1) != len))
+                 .build()
+ 
+-                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/minecraft:execute as @s in " + world.getWorld().getKey().toString() + " run tp " + centerBlockX + ".5 " + yLoc + " " + centerBlockZ + ".5"))
++                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/minecraft:execute as @s in " + world.getWorld().getKey().toString() + " run minecraft:tp " + centerBlockX + ".5 " + yLoc + " " + centerBlockZ + ".5"))
+                 .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.text("Click to teleport to " + location, SECONDARY)));
+ 
+             lowestRegionsBuilder.append(line);
 @@ -274,6 +266,87 @@ public final class CommandServerHealth extends Command {
                  .append(Component.text(" - ", LIST, TextDecoration.BOLD))
                  .append(Component.text("Online Players: ", PRIMARY))
@@ -1170,7 +1178,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..c9baa698657aab559476c97687e3508f
 +                .append(formatRegionStats(region.getData().getRegionStats(), (i + 1) != len))
 +                .build()
 +
-+                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/minecraft:execute as @s in " + worldKey + " run tp " + centerBlockX + ".5 " + yLoc + " " + centerBlockZ + ".5"))
++                .clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/minecraft:execute as @s in " + worldKey + " run minecraft:tp " + centerBlockX + ".5 " + yLoc + " " + centerBlockZ + ".5"))
 +                .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.text("Click to teleport to " + location, SECONDARY)));
 +
 +            worldRegionsBuilder.append(line);
@@ -3733,7 +3741,7 @@ index aa9459d62eaea7ccb1d9c7f52c9901e5410182ed..30cdbe646e842403cfe5296b4d52e3e0
              }
  
 diff --git a/net/minecraft/server/level/ServerLevel.java b/net/minecraft/server/level/ServerLevel.java
-index 24450c98da398d13a3f215d464356e7c67a318b6..c6672dfbb0d177ba13cdb8649146af1f57151c97 100644
+index 24450c98da398d13a3f215d464356e7c67a318b6..aaf28b637a43e7f0350e1a94afe0d6fde9591976 100644
 --- a/net/minecraft/server/level/ServerLevel.java
 +++ b/net/minecraft/server/level/ServerLevel.java
 @@ -678,7 +678,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
@@ -3806,15 +3814,6 @@ index 24450c98da398d13a3f215d464356e7c67a318b6..c6672dfbb0d177ba13cdb8649146af1f
                                  entity.checkDespawn();
                                  if (entity.isRemoved()) return; // Folia - region threading - if we despawned, DON'T TICK IT!
                                  if (true) { // Paper - rewrite chunk system
-@@ -1688,7 +1722,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
- 
-     // CraftBukkit start
-     private boolean addEntity(final Entity entity, final org.bukkit.event.entity.CreatureSpawnEvent.@Nullable SpawnReason spawnReason) {
--        org.spigotmc.AsyncCatcher.catchOp("entity add"); // Spigot
-+        io.canvasmc.canvas.util.TickGuard.guard(entity, "Cannot add entity async"); // Canvas - region guards
-         entity.generation = false; // Paper - Don't fire sync event during generation; Reset flag if it was added during a ServerLevel generation process
-         // Paper start - extra debug info
-         if (entity.valid) {
 @@ -2895,7 +2929,7 @@ public class ServerLevel extends Level implements WorldGenLevel, ServerEntityGet
      }
  

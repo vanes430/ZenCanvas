@@ -9,6 +9,76 @@
          this.chatMessageChain = new FutureChain(server.chatExecutor); // CraftBukkit - async chat
          this.tickEndEvent = new io.papermc.paper.event.packet.ClientTickEndEvent(player.getBukkitEntity()); // Paper - add client tick end event
          this.playerGameConnection =  new io.papermc.paper.connection.PaperPlayerGameConnection(this); // Paper
+@@ -731,7 +_,23 @@
+ 
+                     // If the event is cancelled we move the player back to their old location.
+                     if (event.isCancelled()) {
+-                        this.player.getBukkitEntity().teleportAsync(from, PlayerTeleportEvent.TeleportCause.PLUGIN); // Folia - region threading
++                        // Canvas start - region threading
++                        // TODO - should we prevent teleportAsync calls in the move event?
++                        this.player.teleportAsync(
++                            ((org.bukkit.craftbukkit.CraftWorld) from.getWorld()).getHandle(),
++                            CraftLocation.toVec3(from),
++                            from.getYaw(),
++                            from.getPitch(),
++                            Vec3.ZERO,
++                            PlayerTeleportEvent.TeleportCause.PLUGIN,
++
++                            // use these flags specifically because that's what the Paper
++                            // CraftEntity#teleportAsync method would do, so we should match
++
++                            Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS,
++                            null // no callback necessary
++                        );
++                        // Canvas end - region threading
+                         return;
+                     }
+ 
+@@ -739,7 +_,23 @@
+                     // there to avoid any 'Moved wrongly' or 'Moved too quickly' errors.
+                     // We only do this if the Event was not cancelled.
+                     if (!oldTo.equals(event.getTo()) && !event.isCancelled()) {
+-                        this.player.getBukkitEntity().teleportAsync(event.getTo(), PlayerTeleportEvent.TeleportCause.PLUGIN); // Folia - region threading
++                        // Canvas start - region threading
++                        // TODO - should we prevent teleportAsync calls in the move event?
++                        this.player.teleportAsync(
++                            ((org.bukkit.craftbukkit.CraftWorld) event.getTo().getWorld()).getHandle(),
++                            CraftLocation.toVec3(event.getTo()),
++                            event.getTo().getYaw(),
++                            event.getTo().getPitch(),
++                            Vec3.ZERO,
++                            PlayerTeleportEvent.TeleportCause.PLUGIN,
++
++                            // use these flags specifically because that's what the Paper
++                            // CraftEntity#teleportAsync method would do, so we should match
++
++                            Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS,
++                            null // no callback necessary
++                        );
++                        // Canvas end - region threading
+                         return;
+                     }
+ 
+@@ -807,6 +_,19 @@
+                 this.disconnect(Component.translatable("multiplayer.disconnect.invalid_player_movement"), org.bukkit.event.player.PlayerKickEvent.Cause.INVALID_PLAYER_MOVEMENT); // Paper - kick event cause
+                 return;
+             }
++            // Folia start - region threading - do not allow out of region teleport accept
++
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(
++                this.player.level(),
++                ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkCoordinate(this.awaitingPositionFromClient.x),
++                ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkCoordinate(this.awaitingPositionFromClient.z),
++                1
++            )) {
++                LOGGER.warn("Disconnecting '{}' for out of region teleport accept", this.player.getScoreboardName());
++                this.disconnect(Component.translatable("multiplayer.disconnect.invalid_player_movement"), org.bukkit.event.player.PlayerKickEvent.Cause.INVALID_PLAYER_MOVEMENT);
++                return;
++            }
++            // Folia end - region threading - do not allow out of region teleport accept
+ 
+             this.player
+                 .absSnapTo(
 @@ -1074,7 +_,7 @@
          PacketUtils.ensureRunningOnSameThread(packet, this, level);
          BlockPos pos = packet.pos();
@@ -67,6 +137,65 @@
              BlockState state = this.player.level().getBlockState(blockPos);
              if (this.player.level().getBlockEntity(blockPos) instanceof JigsawBlockEntity jigsaw) {
                  jigsaw.setName(packet.getName());
+@@ -1766,7 +_,23 @@
+ 
+                                         // If the event is cancelled we move the player back to their old location.
+                                         if (event.isCancelled()) {
+-                                            this.player.getBukkitEntity().teleportAsync(from, PlayerTeleportEvent.TeleportCause.PLUGIN); // Folia - region threading
++                                            // Canvas start - region threading
++                                            // TODO - should we prevent teleportAsync calls in the move event?
++                                            this.player.teleportAsync(
++                                                ((org.bukkit.craftbukkit.CraftWorld) from.getWorld()).getHandle(),
++                                                CraftLocation.toVec3(from),
++                                                from.getYaw(),
++                                                from.getPitch(),
++                                                Vec3.ZERO,
++                                                PlayerTeleportEvent.TeleportCause.PLUGIN,
++
++                                                // use these flags specifically because that's what the Paper
++                                                // CraftEntity#teleportAsync method would do, so we should match
++
++                                                Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS,
++                                                null // no callback necessary
++                                            );
++                                            // Canvas end - region threading
+                                             return;
+                                         }
+ 
+@@ -1774,7 +_,23 @@
+                                         // there to avoid any 'Moved wrongly' or 'Moved too quickly' errors.
+                                         // We only do this if the Event was not cancelled.
+                                         if (!oldTo.equals(event.getTo()) && !event.isCancelled()) {
+-                                            this.player.getBukkitEntity().teleportAsync(event.getTo(), PlayerTeleportEvent.TeleportCause.PLUGIN); // Folia - region threading
++                                            // Canvas start - region threading
++                                            // TODO - should we prevent teleportAsync calls in the move event?
++                                            this.player.teleportAsync(
++                                                ((org.bukkit.craftbukkit.CraftWorld) event.getTo().getWorld()).getHandle(),
++                                                CraftLocation.toVec3(event.getTo()),
++                                                event.getTo().getYaw(),
++                                                event.getTo().getPitch(),
++                                                Vec3.ZERO,
++                                                PlayerTeleportEvent.TeleportCause.PLUGIN,
++
++                                                // use these flags specifically because that's what the Paper
++                                                // CraftEntity#teleportAsync method would do, so we should match
++
++                                                Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS,
++                                                null // no callback necessary
++                                            );
++                                            // Canvas end - region threading
+                                             return;
+                                         }
+ 
+@@ -2420,7 +_,7 @@
+     public void handleChat(final ServerboundChatPacket packet) {
+         // CraftBukkit start - async chat
+         // SPIGOT-3638
+-        if (io.papermc.paper.threadedregions.RegionShutdownThread.canvas$isShutdown()) { // Canvas - region threading
++        if (io.papermc.paper.threadedregions.RegionShutdownThread.isShuttingDown()) { // Canvas - region threading
+             return;
+         }
+         // CraftBukkit end
 @@ -2475,7 +_,7 @@
          command = event.getMessage().substring(1);
          // CraftBukkit end
@@ -76,6 +205,15 @@
              LOGGER.error(
                  "Received unsigned command packet from {}, but the command requires signable arguments: {}", this.player.getGameProfile().name(), command
              );
+@@ -2905,7 +_,7 @@
+         this.removePlayerFromWorld();
+         } finally { // Folia start - rewrite login process - move connection ownership to global region
+             io.papermc.paper.threadedregions.RegionizedWorldData worldData = this.player.level().getCurrentWorldData();
+-            worldData.connections.remove(this.connection);
++            worldData.removeConnection(this.player);
+             // once waitingForSwitchToConfig is set, the global tick thread will own the connection
+         } // Folia end - rewrite login process - move connection ownership to global region
+         this.waitingForSwitchToConfig = true; // Folia - rewrite login process - fix bad ordering of this field write - moved down
 @@ -3059,7 +_,7 @@
              this.player.resetLastActionTime();
              ServerLevel level = this.player.level();
@@ -85,6 +223,14 @@
                  if (this.player.isWithinEntityInteractionRange(target.getBoundingBox(), io.papermc.paper.configuration.GlobalConfiguration.get().misc.clientInteractionLeniencyDistance.or(3.0))) { // Paper - configurable lenience
                      if (target.isPickable()) {
                          this.player.setCamera(target);
+@@ -3079,6 +_,7 @@
+                 if (this.player.wonGame) {
+                     // Folia start - region threading
+                     if (true) {
++                        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.player, "Cannot exit from end credits async"); // Canvas - region threading
+                         this.player.exitEndCredits();
+                         return;
+                     }
 @@ -3817,7 +_,7 @@
      private void resetPlayerChatState(final RemoteChatSession chatSession) {
          this.chatSession = chatSession;

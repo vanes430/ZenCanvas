@@ -1,0 +1,101 @@
+--- a/net/minecraft/world/scores/Scoreboard.java
++++ b/net/minecraft/world/scores/Scoreboard.java
+@@ -52,7 +_,7 @@
+ 
+     public void ensureMainThread(final String reason) {
+         // if in startup, we don't care, and if we are in shutdown, we don't care
+-        if (io.papermc.paper.threadedregions.TickRegions.started && !io.papermc.paper.threadedregions.RegionShutdownThread.canvas$isShutdown()) {
++        if (io.papermc.paper.threadedregions.TickRegions.started && !io.papermc.paper.threadedregions.RegionShutdownThread.isShuttingDown()) {
+             io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread(reason);
+         }
+     }
+@@ -62,6 +_,13 @@
+             throw new IllegalStateException(reason);
+         }
+     }
++
++    private static void tryThreadCheckScoreHolder(final ScoreHolder scoreHolder, final String reason) {
++        // global tick can own players on disconnect, this must pass
++        if (scoreHolder instanceof Entity entity && (!(entity instanceof net.minecraft.server.level.ServerPlayer) || !io.papermc.paper.threadedregions.RegionizedServer.isGlobalTickThread())) {
++            ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(entity, reason);
++        }
++    }
+     // Canvas end - region threading
+ 
+     public @Nullable Objective getObjective(final @Nullable String name) {
+@@ -92,6 +_,9 @@
+ 
+     public final void forAllObjectives(final ObjectiveCriteria criteria, final ScoreHolder name, final Consumer<ScoreAccess> operation) {
+         // Canvas start - region threading
++        // we can't thread check this because sometimes this happens asynchronously
++        // even internally. stats incrementing is also thread-safe in Vanilla, and
++        // this system is technically thread-safe now, so it's fine to run async
+         // this basically is just for each objective that has a certain criteria instance
+         for (final Objective objective : this.objectivesByName.values()) {
+             if (objective.getCriteria() == criteria) {
+@@ -117,6 +_,10 @@
+         return new ScoreAccess() {
+             // Canvas start - region threading
+ 
++            // we can't thread check this because sometimes this happens asynchronously
++            // even internally. stats incrementing is also thread-safe in Vanilla, and
++            // this system is technically thread-safe now, so it's fine to run async
++
+             @Override
+             public synchronized int add(final int count) {
+                 return ScoreAccess.super.add(count);
+@@ -211,10 +_,16 @@
+     // note: no need for thread check, this is read only
+     public @Nullable ReadOnlyScoreInfo getPlayerScoreInfo(final ScoreHolder name, final Objective objective) {
+         // Canvas start - region threading
+-        PlayerScores playerScore = this.scoresByName.get(name.getScoreboardName());
++        final PlayerScores playerScore = this.scoresByName.get(name.getScoreboardName());
++        if (playerScore == null) {
++            return null;
++        }
++
++        final Score score = playerScore.get(objective);
++
+         // we wrap with our own implementation because technically you can cast ReadOnlyScoreInfo to Score
+         // which then you can modify it with... no thanks!
+-        return playerScore != null ? new io.canvasmc.canvas.world.scores.ReadOnlyScore(playerScore.get(objective)) : null;
++        return score != null ? new io.canvasmc.canvas.world.scores.ReadOnlyScore(score) : null;
+         // Canvas end - region threading
+     }
+ 
+@@ -243,9 +_,7 @@
+ 
+     public void resetAllPlayerScores(final ScoreHolder player) {
+         // Canvas start - region threading
+-        if (player instanceof Entity entity) {
+-            ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(entity, "Cannot reset all scores for score holder async");
+-        }
++        tryThreadCheckScoreHolder(player, "Cannot reset all scores for score holder async");
+         PlayerScores removed = this.scoresByName.remove(player.getScoreboardName());
+         // Canvas end - region threading
+         if (removed != null) {
+@@ -255,9 +_,7 @@
+ 
+     public void resetSinglePlayerScore(final ScoreHolder player, final Objective objective) {
+         // Canvas start - region threading
+-        if (player instanceof Entity entity) {
+-            ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(entity, "Cannot reset single score for score holder async");
+-        }
++        tryThreadCheckScoreHolder(player, "Cannot reset single score for score holder async");
+         PlayerScores scores = this.scoresByName.get(player.getScoreboardName());
+         // Canvas end - region threading
+         if (scores != null) {
+@@ -274,12 +_,7 @@
+     }
+ 
+     public Object2IntMap<Objective> listPlayerScores(final ScoreHolder player) {
+-        // Canvas start - region threading
+-        if (player instanceof Entity entity) {
+-            ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(entity, "Cannot reset single score for score holder async");
+-        }
+-        PlayerScores scores = this.scoresByName.get(player.getScoreboardName());
+-        // Canvas end - region threading
++        PlayerScores scores = this.scoresByName.get(player.getScoreboardName()); // Canvas - region threading
+         return scores != null ? scores.listScores() : Object2IntMaps.emptyMap();
+     }
+ 

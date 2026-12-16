@@ -1,0 +1,26 @@
+--- a/net/minecraft/server/commands/EnchantCommand.java
++++ b/net/minecraft/server/commands/EnchantCommand.java
+@@ -73,8 +_,8 @@
+         final CommandSourceStack source, final Collection<? extends Entity> targets, final Holder<Enchantment> enchantmentHolder, final int level
+     ) throws CommandSyntaxException {
+         Enchantment enchantment = enchantmentHolder.value();
+-        if (level > enchantment.getMaxLevel()) {
+-            throw ERROR_LEVEL_TOO_HIGH.create(level, enchantment.getMaxLevel());
++        if (level > (io.canvasmc.canvas.GlobalConfiguration.getInstance().enchantCommand.uncapMaxLevel ? 255 : enchantment.getMaxLevel())) { // Canvas - enchant command configs
++            throw ERROR_LEVEL_TOO_HIGH.create(level, (io.canvasmc.canvas.GlobalConfiguration.getInstance().enchantCommand.uncapMaxLevel ? 255 : enchantment.getMaxLevel())); // Canvas - enchant command configs
+         }
+ 
+         final java.util.concurrent.atomic.AtomicInteger changed = new java.util.concurrent.atomic.AtomicInteger(0); // Folia - region threading
+@@ -88,8 +_,10 @@
+                     try {
+                         ItemStack item = target.getMainHandItem();
+                         if (!item.isEmpty()) {
+-                            if (enchantment.canEnchant(item)
+-                                && EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantmentsForCrafting(item).keySet(), enchantmentHolder)) {
++                            // Canvas start - enchant command configs
++                            if ((io.canvasmc.canvas.GlobalConfiguration.getInstance().enchantCommand.allowEnchantsOnUnsupportedItems || enchantment.canEnchant(item))
++                                && (io.canvasmc.canvas.GlobalConfiguration.getInstance().enchantCommand.allowEnchantingWithIncompatibleEnchants || EnchantmentHelper.isEnchantmentCompatible(EnchantmentHelper.getEnchantmentsForCrafting(item).keySet(), enchantmentHolder))) {
++                            // Canvas end - enchant command configs
+                                 item.enchant(enchantmentHolder, level);
+                                 possibleSingleDisplayName.set(target.getDisplayName());
+                                 changed.incrementAndGet();

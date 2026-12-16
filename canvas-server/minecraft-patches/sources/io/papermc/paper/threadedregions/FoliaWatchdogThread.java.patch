@@ -1,0 +1,23 @@
+--- a/io/papermc/paper/threadedregions/FoliaWatchdogThread.java
++++ b/io/papermc/paper/threadedregions/FoliaWatchdogThread.java
+@@ -2,7 +_,6 @@
+ 
+ import com.mojang.logging.LogUtils;
+ import io.papermc.paper.threadedregions.TickRegionScheduler.RegionScheduleHandle;
+-import net.minecraft.server.MinecraftServer;
+ import org.bukkit.Bukkit;
+ import org.slf4j.Logger;
+ import org.spigotmc.WatchdogThread;
+@@ -49,7 +_,11 @@
+                 Thread.sleep(1000L);
+             } catch (final InterruptedException ex) {}
+ 
+-            if (MinecraftServer.getServer() == null || MinecraftServer.getServer().hasStopped()) {
++            if (RegionShutdownThread.isShuttingDown()) {
++                return;
++            }
++
++            if (!TickRegions.started) {
+                 continue;
+             }
+ 

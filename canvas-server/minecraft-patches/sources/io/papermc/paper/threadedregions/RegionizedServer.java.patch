@@ -1,5 +1,13 @@
 --- a/io/papermc/paper/threadedregions/RegionizedServer.java
 +++ b/io/papermc/paper/threadedregions/RegionizedServer.java
+@@ -21,6 +_,7 @@
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.network.ServerGamePacketListenerImpl;
+ import net.minecraft.world.level.gamerules.GameRules;
++import org.apache.commons.lang3.mutable.MutableLong;
+ import org.bukkit.Bukkit;
+ import org.slf4j.Logger;
+ import java.util.ArrayList;
 @@ -63,6 +_,14 @@
      }
  
@@ -15,6 +23,249 @@
          // call init event _before_ scheduling anything
          new RegionizedServerInitEvent().callEvent();
  
+@@ -363,7 +_,8 @@
+         // connection tick
+         // ender pearls
+         // gui tick
+-        // scoreboard
++        // global tick autosave
++        // management protocol tick
+ 
+         // tick player ping sample
+         this.tickPlayerSample();
+@@ -380,16 +_,158 @@
+         MinecraftServer.getServer().getPlayerList().tick();
+         // Canvas start - region threading
+ 
+-        // ender pearls
+-        MinecraftServer.getServer().pearls.autosave();
+-
+         // gui tick
+         net.minecraft.server.gui.PlayerListComponent.tick();
+ 
+-        // scoreboard
+-        MinecraftServer.getServer().getScoreboard().autosave();
++        // global tick autosave
++        autosaveSafeGlobalData(false, false);
++
++        // management protocol tick
++        final DedicatedServer minecraftServer = (DedicatedServer) MinecraftServer.getServer();
++        if (minecraftServer.jsonRpcServer != null) {
++            minecraftServer.jsonRpcServer.tick();
++        }
+         // Canvas end - region threading
+     }
++    // Canvas start - region threading
++
++    private static final MutableLong LAST_GLOBAL_AUTOSAVE = new MutableLong(System.nanoTime());
++
++    // note: not every saved data type is thread-safe, only a few things are thread-safe
++    //       due to specific design of these reimplementations. these are listed in the
++    //       respective methods themselves
++
++    // note: for server clock manager autosave
++    /*
++        we call "packState" in "ServerClockManager" in the codec, which
++        is a mapped version of all the clocks into their packed form
++        which the packed form takes the values from the unpacked form,
++        which is only mutated on the global tick and on load of the clock
++        which is at startup. the actual registered clocks are also
++        immutable after init of the clock manager instance, so we can be
++        sure that this won't encounter any odd exceptions.
++     */
++
++    public void autosaveSafeGlobalData(final boolean force, final boolean sync) {
++        ensureGlobalTickThread("Cannot save global data async");
++
++        final MinecraftServer server = MinecraftServer.getServer();
++
++        final int autoSavePeriod = server.autosavePeriod;
++        if (autoSavePeriod <= 0 && !force) return;
++        final long periodNanos = autoSavePeriod * TickRegionScheduler.getTimeBetweenTicks();
++        final long currTime = System.nanoTime();
++        final long last = LAST_GLOBAL_AUTOSAVE.longValue();
++
++        if (force || ((currTime - last) > periodNanos)) {
++            LAST_GLOBAL_AUTOSAVE.setValue(currTime);
++
++            // needs
++            // pearls - our rewrite
++            // scoreboards
++            // stopwatches
++            // custom boss events
++            // world clocks - only if affects all worlds
++
++            // we have to do this for the scoreboard system or else the scoreboard
++            // system won't actually save. see MinecraftServer#saveGlobalData
++
++            server.getScoreboard().storeToSaveDataIfDirty(server.getDataStorage().computeIfAbsent(net.minecraft.world.scores.ScoreboardSaveData.TYPE));
++
++            java.util.concurrent.CompletableFuture<?> future = server.getDataStorage().saveSpecific(() -> {
++                final ArrayList<Class<? extends net.minecraft.world.level.saveddata.SavedData>>
++                    toSave = new ArrayList<>();
++
++                // both of these are SWMR, only mutatable on the global tick
++                toSave.add(net.minecraft.world.scores.ScoreboardSaveData.class);
++                toSave.add(net.minecraft.world.Stopwatches.class);
++
++                // our pearl rewrite is threadsafe
++                toSave.add(io.canvasmc.canvas.world.entity.EnderPearls.class);
++
++                // made threadsafe by Canvas
++                toSave.add(net.minecraft.server.bossevents.CustomBossEvents.class);
++
++                // only should be saved globally if affects all worlds
++                if (io.papermc.paper.configuration.GlobalConfiguration.get().time.affectsAllWorlds) {
++                    toSave.add(net.minecraft.world.clock.ServerClockManager.class);
++                }
++
++                return toSave;
++            });
++
++            // if sync we need to just join here. this shouldn't be done
++            // for autosave or every tick since this blocks waiting for completion
++
++            if (sync) {
++                future.join();
++            }
++        }
++    }
++
++    public void autosaveSafeWorldData(final boolean force, final boolean sync, final ServerLevel level) {
++        ensureGlobalTickThread("Cannot save global world data async");
++
++        final MinecraftServer server = MinecraftServer.getServer();
++
++        final int autoSavePeriod = server.autosavePeriod;
++        if (autoSavePeriod <= 0 && !force) return;
++        final long periodNanos = autoSavePeriod * TickRegionScheduler.getTimeBetweenTicks();
++        final long currTime = System.nanoTime();
++        final long last = level.lastMapAutoSave;
++
++        if (force || ((currTime - last) > periodNanos)) {
++            level.lastMapAutoSave = currTime;
++
++            // needs
++            // world clocks - TODO - GlobalConfiguration.get().time.affectsAllWorlds
++            // world border
++            // weather
++            // raids
++            // game rules
++            // dragon fight
++            // maps
++
++            java.util.concurrent.CompletableFuture<?> future = level.getDataStorage().saveSpecific(() -> {
++                final ArrayList<Class<? extends net.minecraft.world.level.saveddata.SavedData>>
++                    toSave = new ArrayList<>();
++
++                // maps is represented in 2 data types, the index and the item
++                toSave.add(net.minecraft.world.level.saveddata.maps.MapItemSavedData.class);
++                toSave.add(net.minecraft.world.level.saveddata.maps.MapIndex.class);
++
++                // only should be autosaved here if worlds have independent time
++                if (!io.papermc.paper.configuration.GlobalConfiguration.get().time.affectsAllWorlds) {
++                    toSave.add(net.minecraft.world.clock.ServerClockManager.class);
++                }
++
++                // TODO - world border - needs MASSIVE changes...
++                // TODO - raids - can we even do this?
++
++                // folia already only ticks this on the global tick and both canvas
++                // and folia have thread checks against modifying this data async, so this is fine
++                toSave.add(net.minecraft.world.level.saveddata.WeatherData.class);
++                // already made threadsafe from folia, just needed the codec adjusted to copy the
++                // backing map to prevent exceptions or torn read/write issues
++                toSave.add(net.minecraft.world.level.gamerules.GameRuleMap.class);
++
++                // note: the dragon fight is autosaved on the region owning the fight in question.
++                //       this is because this is specific per-dimension and is also region-specific
++                //       in that dimension to a single region, and is ticked there too, so no point
++                //       in saving here if we don't even own the data in question
++
++                return toSave;
++            });
++
++            // if sync we need to just join here. this shouldn't be done
++            // for autosave or every tick since this blocks waiting for completion
++
++            if (sync) {
++                future.join();
++            }
++        }
++    }
++    // Canvas end - region threading
+ 
+     private void tickPlayerSample() {
+         final MinecraftServer mcServer = MinecraftServer.getServer();
+@@ -429,14 +_,11 @@
+             }
+ 
+             if (isNotOwnedByGlobalRegion(conn)) {
+-                // Canvas start - region threading
+-                if (!(conn.getPacketListener() instanceof ServerGamePacketListenerImpl gamePacketListener
+-                    && gamePacketListener.player.canvas$isDisplayingEndCredits)) {
+-                    // we actually require that the owning regions remove the connection for us,
+-                    // as it is possible that ownership is transferred back to us
+-                    continue;
+-                }
+-                // Canvas end - region threading
++
++                // we actually require that the owning regions remove the connection for us, as it is possible
++                // that ownership is transferred back to us
++
++                continue;
+             }
+ 
+             if (!conn.isConnected()) {
+@@ -444,16 +_,27 @@
+                 conn.handleDisconnection();
+                 continue;
+             }
++            // Canvas start - region threading
++
++            // see https://github.com/PaperMC/Paper/pull/13616, April 25th 2026
++
++            // Folia doesn't add this check, and keeps ticking the connection instead,
++            // add this back so we match ServerConnectionListener
++
++            if (conn.handleConnectionDisconnectOnNextTick) {
++                continue;
++            }
++            // Canvas end - region threading
+ 
+             try {
+                 conn.tick();
+-            } catch (final Exception exception) {
++            } catch (final Throwable thrown) {
+                 if (conn.isMemoryConnection()) {
+-                    throw new ReportedException(CrashReport.forThrowable(exception, "Ticking memory connection"));
++                    throw new ReportedException(CrashReport.forThrowable(thrown, "Ticking memory connection"));
+                 }
+ 
+-                LOGGER.warn("Failed to handle packet for {}", conn.getLoggableAddress(MinecraftServer.getServer().logIPs()), exception);
+-                MutableComponent ichatmutablecomponent = Component.literal("Internal server error");
++                LOGGER.warn("Failed to handle packet for {}", conn.getLoggableAddress(MinecraftServer.getServer().logIPs()), thrown);
++                final MutableComponent ichatmutablecomponent = Component.literal("Internal server error");
+ 
+                 conn.send(new ClientboundDisconnectPacket(ichatmutablecomponent), PacketSendListener.thenRun(() -> {
+                     conn.disconnect(ichatmutablecomponent);
+@@ -474,12 +_,16 @@
+         }
+         // Canvas end - rewrite world load and unload
+         // needs
++        // tick env attributes
+         // worldborder tick
+         // advancing the weather cycle
+         // sleep status thing
+         // updating sky brightness
+         // time ticking (game time + daylight), plus PrimayLevelDat#getScheduledEvents ticking
+ 
++        // tick environment attribute system
++        world.environmentAttributes().invalidateTickCache();
++
+         // Typically, we expect there to be a running region to drain a world's global chunk tasks. However,
+         // this may not be the case - and thus, only the global tick thread can do anything.
+         world.taskQueueRegionData.drainGlobalChunkTasks();
 @@ -504,7 +_,7 @@
  
          world.updateTickData();
@@ -24,3 +275,17 @@
  
          this.autoSaveMaps(world);
      }
+@@ -552,12 +_,7 @@
+     }
+ 
+     private void autoSaveMaps(final ServerLevel world) {
+-        final int autoSavePeriod = net.minecraft.server.MinecraftServer.getServer().autosavePeriod;
+-        final long currTime = System.nanoTime();
+-        if (autoSavePeriod > 0 && (currTime - world.lastMapAutoSave) > (java.util.concurrent.TimeUnit.SECONDS.toNanos((long)autoSavePeriod) / 20L)) {
+-            world.lastMapAutoSave = currTime;
+-            world.getDataStorage().saveMaps();
+-        }
++        autosaveSafeWorldData(false, false, world); // Canvas - region threading
+     }
+ 
+     public static final record WorldLevelData(ServerLevel world, long nonRedstoneGameTime) {

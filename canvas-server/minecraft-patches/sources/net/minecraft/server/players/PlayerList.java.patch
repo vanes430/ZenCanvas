@@ -9,7 +9,7 @@
      private static final ThreadLocal<SimpleDateFormat> BAN_DATE_FORMAT = ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z", Locale.ROOT)); // Folia - region threading - SDF is not thread-safe
      private final MinecraftServer server;
      public final List<ServerPlayer> players = new java.util.concurrent.CopyOnWriteArrayList(); // CraftBukkit - ArrayList -> CopyOnWriteArrayList: Iterator safety
-@@ -129,6 +_,7 @@
+@@ -129,10 +_,11 @@
      private int simulationDistance;
      private boolean allowCommandsForAllPlayers;
      private int sendAllPlayerInfoIn;
@@ -17,6 +17,11 @@
  
      // CraftBukkit start
      private org.bukkit.craftbukkit.CraftServer cserver;
+-    private final Map<String,ServerPlayer> playersByName = new java.util.HashMap<>();
++    private final Map<String,ServerPlayer> playersByName = new java.util.concurrent.ConcurrentHashMap<>(); // Canvas - region threading
+     public @Nullable String collideRuleTeamName; // Paper - Configurable player collision
+ 
+     // Folia start - region threading
 @@ -191,7 +_,7 @@
      private boolean countConnection(Connection conn, int limit) {
          synchronized (this.connectionsStateLock) {
@@ -26,6 +31,15 @@
                  return false;
              }
              this.usersCountedAgainstLimit.add(conn);
+@@ -235,7 +_,7 @@
+         ServerGamePacketListenerImpl playerConnection = new ServerGamePacketListenerImpl(this.server, connection, player, cookie);
+         // Folia start - rewrite login process
+         // only after setting the connection listener to game type, add the connection to this regions list
+-        level.getCurrentWorldData().connections.add(connection);
++        level.getCurrentWorldData().addConnection(player);
+         // Folia end - rewrite login process
+         connection.setupInboundProtocol(
+             GameProtocols.SERVERBOUND_TEMPLATE.bind(RegistryFriendlyByteBuf.decorator(this.server.registryAccess()), playerConnection), playerConnection
 @@ -257,7 +_,7 @@
                  !immediateRespawn,
                  doLimitedCrafting,
@@ -177,7 +191,7 @@
                      player.connection.send(packet);
                  }
              }
-@@ -1050,9 +_,9 @@
+@@ -1050,14 +_,24 @@
              int numSaved = 0;
              final long now = System.nanoTime(); // Folia - region threading
              final long timeInterval = (long)interval * io.papermc.paper.threadedregions.TickRegionScheduler.getTimeBetweenTicks(); // Folia - region threading // Canvas - region threading
@@ -189,6 +203,22 @@
                  continue;
              }
              // Folia end - region threading
+             if (interval == -1 || player.lastSave == ServerPlayer.LAST_SAVE_ABSENT || now - player.lastSave >= timeInterval) { // Folia - region threading // Canvas - region threading
+-                this.save(player);
++                // Canvas start - region threading - if we fail, fail hard but with more info
++                try {
++                    this.save(player);
++                } catch (final Throwable thrown) {
++                    final net.minecraft.CrashReport report = net.minecraft.CrashReport.forThrowable(thrown, "Exception saving player \"" + player.getScoreboardName() + "\"");
++                    final net.minecraft.CrashReportCategory category = report.addCategory("PlayerInfo");
++                    player.fillCrashReportCategory(category);
++                    category.setDetail("UUID", player.getStringUUID());
++                    throw new net.minecraft.ReportedException(report);
++                }
++                // Canvas end - region threading - if we fail, fail hard but with more info
+                 if (interval != -1 && ++numSaved >= io.papermc.paper.configuration.GlobalConfiguration.get().playerAutoSave.maxPerTick()) {
+                     break;
+                 }
 @@ -1267,6 +_,7 @@
      }
  
@@ -222,6 +252,46 @@
 +                level.getChunkSource().setSimulationDistance(simulationDistance);
 +            }
 +            // Canvas end - per world distance
+         }
+     }
+ 
+@@ -1375,8 +_,17 @@
+         //     playerAdvancements.reload(this.server.getAdvancements());
+         // }
+         for (ServerPlayer player : this.players) {
+-            player.getAdvancements().reload(this.server.getAdvancements());
+-            player.getAdvancements().flushDirty(player, false); // CraftBukkit - trigger immediate flush of advancements
++            // Canvas start - region threading
++
++            // while normally fine to just leave as-is, since disabled the Minecraft reload command,
++            // the method CraftServer#updateResources can call this, which would kill any player that is
++            // outside the region in context
++
++            player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
++                entityPlayer.getAdvancements().reload(this.server.getAdvancements());
++                entityPlayer.getAdvancements().flushDirty(entityPlayer, false); // CraftBukkit - trigger immediate flush of advancements
++            });
++            // Canvas end - region threading
+         }
+         // CraftBukkit end
+ 
+@@ -1397,8 +_,17 @@
+         );
+ 
+         for (ServerPlayer player : this.players) {
+-            player.connection.send(recipes);
+-            player.getRecipeBook().sendInitialRecipeBook(player);
++            // Canvas start - region threading
++
++            // while normally fine to just leave as-is, since disabled the Minecraft reload command,
++            // the method CraftServer#updateResources can call this, which would kill any player that is
++            // outside the region in context
++
++            player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
++                entityPlayer.connection.send(recipes);
++                entityPlayer.getRecipeBook().sendInitialRecipeBook(entityPlayer);
++            });
++            // Canvas end - region threading
          }
      }
  

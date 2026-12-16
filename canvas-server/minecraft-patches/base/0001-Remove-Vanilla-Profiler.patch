@@ -679,7 +679,7 @@ index f881d6c20487569c0408fbb33e5d9d09363d7cbc..23694feabda7799a0bd4c2313c01f2c2
      }
  
 diff --git a/net/minecraft/server/dedicated/DedicatedServer.java b/net/minecraft/server/dedicated/DedicatedServer.java
-index 306428f6bdab3b76d2afdb65f9522fd577c7c7a0..59f6b435b7fceec93227c9146744127f1896c1b6 100644
+index 019915ee1a81d89c8129c948044800d10a8cb6c1..2a026518acf212faba0161e0edebd464eb4ec343 100644
 --- a/net/minecraft/server/dedicated/DedicatedServer.java
 +++ b/net/minecraft/server/dedicated/DedicatedServer.java
 @@ -1017,12 +1017,6 @@ public class DedicatedServer extends MinecraftServer implements ServerInterface
