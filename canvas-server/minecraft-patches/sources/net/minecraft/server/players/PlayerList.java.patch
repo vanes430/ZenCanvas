@@ -269,7 +269,7 @@
 +
 +            player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
 +                entityPlayer.getAdvancements().reload(this.server.getAdvancements());
-+                entityPlayer.getAdvancements().flushDirty(player, false); // CraftBukkit - trigger immediate flush of advancements
++                entityPlayer.getAdvancements().flushDirty(entityPlayer, false); // CraftBukkit - trigger immediate flush of advancements
 +            });
 +            // Canvas end - region threading
          }
@@ -289,7 +289,7 @@
 +
 +            player.getBukkitEntity().taskScheduler.scheduleOrExecute((ServerPlayer entityPlayer) -> {
 +                entityPlayer.connection.send(recipes);
-+                entityPlayer.getRecipeBook().sendInitialRecipeBook(player);
++                entityPlayer.getRecipeBook().sendInitialRecipeBook(entityPlayer);
 +            });
 +            // Canvas end - region threading
          }
