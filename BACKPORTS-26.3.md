@@ -22,7 +22,7 @@
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
-| [`a0176e8e`](https://github.com/CraftCanvasMC/Canvas/commit/a0176e8e) | `TBD` | `TODO` | Fix #349: make `BalancedPrioritisedThreadPool.OrderedStreamGroup.Queue` non-final and extend it in `BalancedChunkSystem` so `ChunkTaskScheduler` executor fields keep upstream type for plugin compat |
+| [`a0176e8e`](https://github.com/CraftCanvasMC/Canvas/commit/a0176e8e) | `included` | `DONE (adapted)` | Fix #349: make `BalancedPrioritisedThreadPool.OrderedStreamGroup.Queue` non-final and extend it in `BalancedChunkSystem` so `ChunkTaskScheduler` executor fields keep upstream type for plugin compat |
 | [`5d695174`](https://github.com/CraftCanvasMC/Canvas/commit/5d695174) | `TBD` | `TODO` | Fix #346: add `TickThread.ensureTickThread` checks to `CraftPlayer` shoulder entity methods and snap deserialized shoulder entity to player release position |
 | [`cc4e7611`](https://github.com/CraftCanvasMC/Canvas/commit/cc4e7611) | `TBD` | `TODO` | Remove obsolete `canvas$isDyingFromWitherRose` hack in `ServerPlayer` and `LivingEntity` (Folia#388) |
 | [`4a717828`](https://github.com/CraftCanvasMC/Canvas/commit/4a717828) | `TBD` | `TODO` | Pass `reason` instead of `this.removalReason` (which was null) into `Entity#preRemove` |
