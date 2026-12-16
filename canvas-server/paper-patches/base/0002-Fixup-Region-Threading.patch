@@ -17,7 +17,7 @@ index db5805298d33fbde3f3ed23d706dbc6af814122d..ec24d4a1723f8b70482c0e13241a5d1f
          final List<Entity> passengers = entity.getPassengers();
          final List<String> passengerStrings = new ArrayList<>(passengers.size());
 diff --git a/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java b/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
-index 9933517d4671d46530c840b14f559f382c7f46ab..c16e4484ea54aec16b4b83969fc4b07f054d17eb 100644
+index 9933517d4671d46530c840b14f559f382c7f46ab..5f1e648aaf658e1825a794326ce6551414e32591 100644
 --- a/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
 +++ b/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
 @@ -21,10 +21,15 @@ public class TickThread extends Thread {
@@ -307,7 +307,7 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..c16e4484ea54aec16b4b83969fc4b07f
          }
  
 -        final RegionizedWorldData worldData = io.papermc.paper.threadedregions.TickRegionScheduler.getCurrentRegionizedWorldData();
-+        final RegionizedWorldData worldData = region.getData().world.worldRegionData.get(); // Canvas - optimize thread check
++        final RegionizedWorldData worldData = ((TickRegionScheduler.TickThreadRunner) thread).currentTickingWorldRegionizedData; // Canvas - optimize thread check
  
          // pass through the check if the entity is removed and we own its chunk
          if (worldData.hasEntity(entity)) {
