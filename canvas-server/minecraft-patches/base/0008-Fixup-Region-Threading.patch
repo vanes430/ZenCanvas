@@ -355,6 +355,19 @@ index 2b2a6b289de23200906599dbf013c64a20c6c5e9..aea2ffe9f02b6a1cf7a55f6b7c77c7e0
          if (world.tickTime) {
              world.serverLevelData.setGameTime(world.serverLevelData.getGameTime() + tickCount);
          }
+diff --git a/io/papermc/paper/threadedregions/RegionizedTaskQueue.java b/io/papermc/paper/threadedregions/RegionizedTaskQueue.java
+index d1a045d47dcd12f246d95ecdfc202da357897cbf..d94743af5274437d382e18c460efa01e0e2d8f26 100644
+--- a/io/papermc/paper/threadedregions/RegionizedTaskQueue.java
++++ b/io/papermc/paper/threadedregions/RegionizedTaskQueue.java
+@@ -533,7 +533,7 @@ public final class RegionizedTaskQueue {
+             }
+ 
+             private ReferenceCountData getReferenceCounterVolatile() {
+-                return (ReferenceCountData)REFERENCE_COUNTER_HANDLE.get(this);
++                return (ReferenceCountData)REFERENCE_COUNTER_HANDLE.getVolatile(this);
+             }
+ 
+             private ReferenceCountData compareAndExchangeReferenceCounter(final ReferenceCountData expect, final ReferenceCountData update) {
 diff --git a/io/papermc/paper/threadedregions/RegionizedWorldData.java b/io/papermc/paper/threadedregions/RegionizedWorldData.java
 index bc946ce8f24d7654eefd77a99ac9d037f3d0fb7e..0072a3304ed065fbd2f377d2780f6d6350c48df6 100644
 --- a/io/papermc/paper/threadedregions/RegionizedWorldData.java
@@ -400,7 +413,7 @@ index 2a64a5b2cf049661fe3f5a22ddfa39979624f5ec..6cb2f6e6719edf7c330965ce04c97796
                          );
                      },
 diff --git a/io/papermc/paper/threadedregions/ThreadedRegionizer.java b/io/papermc/paper/threadedregions/ThreadedRegionizer.java
-index 9a70acabd37f1a57fca8ba5870711f1322e68199..badcdfa506d3c67441f22caa2b4bc7b2dc4cdef8 100644
+index 9a70acabd37f1a57fca8ba5870711f1322e68199..1602ad7a9b7116b090c33743d087686a66787a14 100644
 --- a/io/papermc/paper/threadedregions/ThreadedRegionizer.java
 +++ b/io/papermc/paper/threadedregions/ThreadedRegionizer.java
 @@ -26,7 +26,7 @@ import java.util.concurrent.locks.StampedLock;
@@ -499,6 +512,17 @@ index 9a70acabd37f1a57fca8ba5870711f1322e68199..badcdfa506d3c67441f22caa2b4bc7b2
  
          private static final AtomicLong REGION_ID_GENERATOR = new AtomicLong();
  
+@@ -752,8 +830,8 @@ public final class ThreadedRegionizer<R extends ThreadedRegionizer.ThreadedRegio
+                 final int x1 = CoordinateUtils.getChunkX(k1);
+                 final int x2 = CoordinateUtils.getChunkX(k2);
+ 
+-                final int z1 = CoordinateUtils.getChunkZ(x1);
+-                final int z2 = CoordinateUtils.getChunkZ(x2);
++                final int z1 = CoordinateUtils.getChunkZ(k1);
++                final int z2 = CoordinateUtils.getChunkZ(k2);
+ 
+                 final int zCompare = Integer.compare(z1, z2);
+                 if (zCompare != 0) {
 diff --git a/io/papermc/paper/threadedregions/TickRegionScheduler.java b/io/papermc/paper/threadedregions/TickRegionScheduler.java
 index 3c646d9d594cbead75a30150b7e03124e2beaaf8..1fd029da66dee52d63d24fd9af7a4588870c2d39 100644
 --- a/io/papermc/paper/threadedregions/TickRegionScheduler.java
@@ -914,10 +938,35 @@ index aca5a23f315f95129204229c25dff6776ab9469a..98d57582ee330644953f9d9b52609e61
                  executeChunkTask = queue.executeChunkTask();
                  executePacketTask = this.region.drainOnePacket();
 diff --git a/io/papermc/paper/threadedregions/commands/CommandServerHealth.java b/io/papermc/paper/threadedregions/commands/CommandServerHealth.java
-index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9dd8fde32a 100644
+index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..2988150700d3d1630b08d8a5bd1898818c75af32 100644
 --- a/io/papermc/paper/threadedregions/commands/CommandServerHealth.java
 +++ b/io/papermc/paper/threadedregions/commands/CommandServerHealth.java
-@@ -55,14 +55,14 @@ public final class CommandServerHealth extends Command {
+@@ -24,6 +24,7 @@ import org.bukkit.craftbukkit.CraftWorld;
+ import org.bukkit.entity.Entity;
+ import org.bukkit.entity.Player;
+ import java.text.DecimalFormat;
++import java.text.DecimalFormatSymbols;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.List;
+@@ -32,13 +33,13 @@ import java.util.Locale;
+ public final class CommandServerHealth extends Command {
+ 
+     private static final ThreadLocal<DecimalFormat> TWO_DECIMAL_PLACES = ThreadLocal.withInitial(() -> {
+-        return new DecimalFormat("#,##0.00");
++        return new DecimalFormat("#,##0.00", DecimalFormatSymbols.getInstance(Locale.ROOT));
+     });
+     private static final ThreadLocal<DecimalFormat> ONE_DECIMAL_PLACES = ThreadLocal.withInitial(() -> {
+-        return new DecimalFormat("#,##0.0");
++        return new DecimalFormat("#,##0.0", DecimalFormatSymbols.getInstance(Locale.ROOT));
+     });
+     private static final ThreadLocal<DecimalFormat> NO_DECIMAL_PLACES = ThreadLocal.withInitial(() -> {
+-        return new DecimalFormat("#,##0");
++        return new DecimalFormat("#,##0", DecimalFormatSymbols.getInstance(Locale.ROOT));
+     });
+ 
+     private static final TextColor HEADER = TextColor.color(79, 164, 240);
+@@ -55,14 +56,14 @@ public final class CommandServerHealth extends Command {
      }
  
      private static Component formatRegionInfo(final String prefix, final double util, final double mspt, final double tps,
@@ -936,7 +985,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9d
              .append(Component.text(" TPS" + (newline ? "\n" : ""), PRIMARY))
              .build();
      }
-@@ -113,10 +113,10 @@ public final class CommandServerHealth extends Command {
+@@ -113,10 +114,10 @@ public final class CommandServerHealth extends Command {
              .append(Component.text(":\n", PRIMARY))
  
              .append(
@@ -949,7 +998,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9d
              )
              .append(
                  formatRegionStats(region.getData().getRegionStats(), false)
-@@ -164,7 +164,7 @@ public final class CommandServerHealth extends Command {
+@@ -164,7 +165,7 @@ public final class CommandServerHealth extends Command {
  
          for (final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> region : regions) {
              final TickData.TickReportData report = region.getData().getRegionSchedulingHandle().getTickReport15s(currTime);
@@ -958,7 +1007,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9d
              reportsByRegion.add(report);
              totalUtil += (report == null ? 0.0 : report.utilisation());
          }
-@@ -189,7 +189,7 @@ public final class CommandServerHealth extends Command {
+@@ -189,7 +190,7 @@ public final class CommandServerHealth extends Command {
              }
          } else {
              // no regions = green
@@ -967,7 +1016,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9d
          }
  
          final List<ObjectObjectImmutablePair<ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>, TickData.TickReportData>>
-@@ -201,15 +201,7 @@ public final class CommandServerHealth extends Command {
+@@ -201,15 +202,7 @@ public final class CommandServerHealth extends Command {
              regionsBelowThreshold.add(new ObjectObjectImmutablePair<>(regions.get(i), report));
          }
  
@@ -984,7 +1033,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9d
  
          final TextComponent.Builder lowestRegionsBuilder = Component.text();
  
-@@ -250,18 +242,18 @@ public final class CommandServerHealth extends Command {
+@@ -250,18 +243,18 @@ public final class CommandServerHealth extends Command {
                  .append(Component.text(":\n", PRIMARY))
  
                  .append(Component.text("    ", PRIMARY))
@@ -1007,7 +1056,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9d
                  .hoverEvent(HoverEvent.hoverEvent(HoverEvent.Action.SHOW_TEXT, Component.text("Click to teleport to " + location, SECONDARY)));
  
              lowestRegionsBuilder.append(line);
-@@ -274,6 +266,87 @@ public final class CommandServerHealth extends Command {
+@@ -274,6 +267,87 @@ public final class CommandServerHealth extends Command {
                  .append(Component.text(" - ", LIST, TextDecoration.BOLD))
                  .append(Component.text("Online Players: ", PRIMARY))
                  .append(Component.text(Bukkit.getOnlinePlayers().size() + "\n", INFORMATION))
@@ -1095,7 +1144,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9d
  
                  .append(Component.text(" - ", LIST, TextDecoration.BOLD))
                  .append(Component.text("Total regions: ", PRIMARY))
-@@ -293,16 +366,13 @@ public final class CommandServerHealth extends Command {
+@@ -293,16 +367,13 @@ public final class CommandServerHealth extends Command {
                  .append(Component.text(TWO_DECIMAL_PLACES.get().format(genRate) + "\n", INFORMATION))
  
                  .append(Component.text(" - ", LIST, TextDecoration.BOLD))
@@ -1119,7 +1168,7 @@ index 7826c50b7c7c59e148905337ddc0dc8085f3f7c1..f097cd6c7f3e7374837e691fc5cdfa9d
                  .append(Component.text(TWO_DECIMAL_PLACES.get().format(maxTps) + "\n", CommandUtil.getColourForTPS(maxTps)))
  
                  .append(Component.text("Highest ", HEADER, TextDecoration.BOLD))
-@@ -315,6 +385,83 @@ public final class CommandServerHealth extends Command {
+@@ -315,6 +386,83 @@ public final class CommandServerHealth extends Command {
  
          return true;
      }
@@ -1297,6 +1346,19 @@ index 8d4f092ec65d285508be81cbfadd6e747e1d067e..2db474ced22d5867b0f6315185af31d3
      }
  
      public static ServerPlayer getPlayer(final String name) {
+diff --git a/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java b/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java
+index 84fa22ac06f1c2533874e1677f4bbd899288c4d6..08e957e5605561f00de81e20646e132bff42996f 100644
+--- a/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java
++++ b/io/papermc/paper/threadedregions/scheduler/FoliaRegionScheduler.java
+@@ -306,7 +306,7 @@ public final class FoliaRegionScheduler implements RegionScheduler {
+         }
+ 
+         private final int getStateVolatile() {
+-            return (int)STATE_HANDLE.get(this);
++            return (int)STATE_HANDLE.getVolatile(this);
+         }
+ 
+         private final int compareAndExchangeStateVolatile(final int expect, final int update) {
 diff --git a/net/minecraft/commands/Commands.java b/net/minecraft/commands/Commands.java
 index aa3e2b7aca2163c61de949519f332cd1dba5920a..a4d799f297f9178a83b639b2a9d4b9d98d84b2ad 100644
 --- a/net/minecraft/commands/Commands.java
@@ -2702,7 +2764,7 @@ index 1e8f4cb55851b89ee2272917fd440e2f8749442f..d492975eeb5a8f4daaab871646365b3e
  
      private static int listObjectives(final CommandSourceStack source) {
 diff --git a/net/minecraft/server/commands/SpreadPlayersCommand.java b/net/minecraft/server/commands/SpreadPlayersCommand.java
-index e850a5938605771271e91e64ea2680b75099336b..bad5c76b6922647d9fb4e42cfb86961805e55fb8 100644
+index e850a5938605771271e91e64ea2680b75099336b..689af232dc80613c5fc7f1334438876bd83a3905 100644
 --- a/net/minecraft/server/commands/SpreadPlayersCommand.java
 +++ b/net/minecraft/server/commands/SpreadPlayersCommand.java
 @@ -32,6 +32,45 @@ import net.minecraft.world.phys.Vec2;
@@ -2863,7 +2925,7 @@ index e850a5938605771271e91e64ea2680b75099336b..bad5c76b6922647d9fb4e42cfb869618
 +                    final java.util.concurrent.CompletableFuture<Void> future = new java.util.concurrent.CompletableFuture<>();
 +                    // TODO - can we optimize this?
 +                    io.papermc.paper.threadedregions.RegionizedServer.getInstance().taskQueue.queueChunkTask(
-+                        level, ((int) pileToCheck.x) >> 4, ((int) pileToCheck.z >> 4), () -> {
++                        level, Mth.floor(pileToCheck.x) >> 4, Mth.floor(pileToCheck.z) >> 4, () -> {
 +                            if (!pileToCheck.isSafe(level, maxY)) {
 +                                pileToCheck.randomize(random, minX, minZ, maxX, maxZ);
 +                                invalidPositionFound.set(true);
@@ -4591,7 +4653,7 @@ index b455050c16946f54fc1d9893173777e39baf4290..5ee7759034404b37df09a368a9cc87f5
      }
  }
 diff --git a/net/minecraft/world/entity/Entity.java b/net/minecraft/world/entity/Entity.java
-index 29dd2844b599343e15a6bc7d3d45e7dbbeb82b50..d4e1f35c2f43d199b8a565f6824e00bae869ef2c 100644
+index 29dd2844b599343e15a6bc7d3d45e7dbbeb82b50..239526d91efea8be9b85934dd0f7c174c6d128da 100644
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
 @@ -275,6 +275,10 @@ public abstract class Entity
@@ -4748,7 +4810,24 @@ index 29dd2844b599343e15a6bc7d3d45e7dbbeb82b50..d4e1f35c2f43d199b8a565f6824e00ba
          Vec3 pos = this.position();
          ChunkPos posChunk = new ChunkPos(
              ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkX(pos),
-@@ -4218,7 +4273,7 @@ public abstract class Entity
+@@ -4193,7 +4248,7 @@ public abstract class Entity
+         // ensure the region is always ticking in case of a shutdown
+         // otherwise, the shutdown will not be able to complete the shutdown as it requires a ticking region
+         Long teleportHoldId = Long.valueOf(TELEPORT_HOLD_TICKET_GEN.getAndIncrement());
+-        originWorld.moonrise$getChunkTaskScheduler().chunkHolderManager.addTicketAtLevel(
++        destination.moonrise$getChunkTaskScheduler().chunkHolderManager.addTicketAtLevel(
+             TicketType.TELEPORT_HOLD_TICKET, posChunk,
+             ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL,
+             teleportHoldId
+@@ -4211,14 +4266,14 @@ public abstract class Entity
+                         // we do not produce any errors here
+                         return;
+                     }
+-                    originWorld.moonrise$getChunkTaskScheduler().chunkHolderManager.removeTicketAtLevel(
++                    destination.moonrise$getChunkTaskScheduler().chunkHolderManager.removeTicketAtLevel(
+                         TicketType.TELEPORT_HOLD_TICKET, posChunk,
+                         ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL,
+                         teleportHoldId
                      );
                      List<EntityTreeNode> fullTree = passengerTree.getFullTree();
                      for (EntityTreeNode node : fullTree) {
@@ -5298,6 +5377,34 @@ index 16017d819c28b077f732e2ef571eac179d24e323..4c44e09e1c4ab0c4fd11945b992302d9
          BlockState blockState = level.getBlockStateIfLoaded(target.pos()); // Paper - Prevent sync chunk loads when villagers try to find beds
          if (blockState == null) return false; // Paper - Prevent sync chunk loads when villagers try to find beds
          return target.pos().closerToCenterThan(body.position(), 2.0) && blockState.is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
+diff --git a/net/minecraft/world/entity/ai/village/poi/PoiManager.java b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
+index 1fa4c194c9055cbaac8a1806e896014588817d8b..f4e6d09e8d125592bb9954c996e0362382ed99a8 100644
+--- a/net/minecraft/world/entity/ai/village/poi/PoiManager.java
++++ b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
+@@ -52,6 +52,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+     // the vanilla tracker needs to be replaced because it does not support level removes, and we need level removes
+     // to support poi unloading
+     private final ca.spottedleaf.moonrise.common.misc.Delayed26WayDistancePropagator3D villageDistanceTracker = new ca.spottedleaf.moonrise.common.misc.Delayed26WayDistancePropagator3D();
++    private final java.util.concurrent.atomic.AtomicBoolean hasVillageUpdates = new java.util.concurrent.atomic.AtomicBoolean(); // Canvas - region threading
+ 
+     private static final int POI_DATA_SOURCE = 7;
+ 
+@@ -66,6 +67,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+         } else {
+             this.villageDistanceTracker.removeSource(section);
+         }
++        this.hasVillageUpdates.set(true); // Canvas - region threading
+         } // Folia - region threading
+     }
+ 
+@@ -438,6 +440,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+ 
+     @Override
+     public void tick(final BooleanSupplier haveTime) {
++        if (!this.hasVillageUpdates.compareAndSet(true, false)) return; // Canvas - region threading
+         synchronized (this.villageDistanceTracker) { // Folia - region threading
+         this.villageDistanceTracker.propagateUpdates(); // Paper - rewrite chunk system
+         } // Folia - region threading
 diff --git a/net/minecraft/world/entity/animal/allay/AllayAi.java b/net/minecraft/world/entity/animal/allay/AllayAi.java
 index 05436572581d369fe392566ec9c0afa8d8f03c6e..d3d489e79bada0bdefd82962cb7f6ac5e69a8d67 100644
 --- a/net/minecraft/world/entity/animal/allay/AllayAi.java
@@ -5318,15 +5425,18 @@ index 05436572581d369fe392566ec9c0afa8d8f03c6e..d3d489e79bada0bdefd82962cb7f6ac5
                  return Optional.of(new BlockPosTracker(position.pos().above()));
              }
 diff --git a/net/minecraft/world/entity/animal/axolotl/AxolotlAi.java b/net/minecraft/world/entity/animal/axolotl/AxolotlAi.java
-index 05de2a22fea3d8573cdd00e8b102e9732dd4c5dc..5766a3db624a019579345140b72f0d9a08e91524 100644
+index 05de2a22fea3d8573cdd00e8b102e9732dd4c5dc..344dfd0626de39088a0e14df560dd76ad2751392 100644
 --- a/net/minecraft/world/entity/animal/axolotl/AxolotlAi.java
 +++ b/net/minecraft/world/entity/animal/axolotl/AxolotlAi.java
-@@ -134,7 +134,13 @@ public class AxolotlAi {
+@@ -134,7 +134,16 @@ public class AxolotlAi {
          Optional<PositionTracker> lookTarget = body.getBrain().getMemory(MemoryModuleType.LOOK_TARGET);
          if (lookTarget.isPresent()) {
              BlockPos pos = lookTarget.get().currentBlockPosition();
 -            return level.isWaterAt(pos) == body.isInWater();
 +            // Canvas start - region threading
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, pos)) {
++                return false;
++            }
 +            net.minecraft.world.level.material.FluidState fluidIfLoaded = level.getFluidIfLoaded(pos);
 +            if (fluidIfLoaded == null) {
 +                return false;
@@ -5359,10 +5469,33 @@ index 794a4fed610bb754dc60e8ab94b00bae2500fed4..a3ebe29d8ef5cbf19af6fc5ac0a5f313
      }
  
 diff --git a/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java b/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java
-index 6cccc63f742e25de2655cf092a5cd2b861b59978..31e0804cbb045ec1e3be98c90222918ab3c9ae1a 100644
+index 6cccc63f742e25de2655cf092a5cd2b861b59978..fa801ed7d6afb81fcb3c83603a0e04eb231130ab 100644
 --- a/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java
 +++ b/net/minecraft/world/entity/boss/enderdragon/EnderDragon.java
-@@ -291,20 +291,36 @@ public class EnderDragon extends Mob implements Enemy {
+@@ -90,6 +90,7 @@ public class EnderDragon extends Mob implements Enemy {
+     private final net.minecraft.world.level.Explosion explosionSource; // Paper - reusable source for CraftTNTPrimed.getSource()
+     private @Nullable BlockPos podium;
+     // Paper end
++    private boolean partsPositioned; // Folia - region threading
+ 
+     public EnderDragon(final EntityType<? extends EnderDragon> type, final Level level) {
+         super(EntityType.ENDER_DRAGON, level);
+@@ -169,6 +170,14 @@ public class EnderDragon extends Mob implements Enemy {
+ 
+     @Override
+     public void aiStep() {
++        // Folia start - region threading - parts start at 0,0,0, position them before they are first used
++        if (!this.partsPositioned) {
++            this.partsPositioned = true;
++            for (final EnderDragonPart part : this.subEntities) {
++                this.tickPart(part, 0.0, 0.0, 0.0);
++            }
++        }
++        // Folia end - region threading - parts start at 0,0,0, position them before they are first used
+         this.processFlappingMovement();
+         if (this.level().isClientSide()) {
+             this.setHealth(this.getHealth());
+@@ -291,20 +300,36 @@ public class EnderDragon extends Mob implements Enemy {
                  this.tickPart(this.wing1, cc1 * 4.5F, 2.0, ss1 * 4.5F);
                  this.tickPart(this.wing2, cc1 * -4.5F, 2.0, ss1 * -4.5F);
                  if (this.level() instanceof ServerLevel serverLevel && this.hurtTime == 0) {
@@ -5548,7 +5681,7 @@ index 589b67f329e17f0a341e3c7600141b731fde9b52..9bc7d871fc133ee3604b807cc73f3ea9
  
                  @Override
 diff --git a/net/minecraft/world/level/Level.java b/net/minecraft/world/level/Level.java
-index 928e8d42bee8a97c342aabd1b79bd7ad00e5a5d8..d59a81c6de2c00492ad92dfa4990897c6d75fa89 100644
+index 928e8d42bee8a97c342aabd1b79bd7ad00e5a5d8..22b9bb1ad71d5259e730a3ccae4108a3132ef1df 100644
 --- a/net/minecraft/world/level/Level.java
 +++ b/net/minecraft/world/level/Level.java
 @@ -1349,6 +1349,59 @@ public abstract class Level implements LevelAccessor, AutoCloseable, ca.spottedl
@@ -5568,8 +5701,8 @@ index 928e8d42bee8a97c342aabd1b79bd7ad00e5a5d8..d59a81c6de2c00492ad92dfa4990897c
 +            callback.run();
 +        } else if (moonrise$areChunksLoaded(
 +            (pos.getX() - radiusBlocks) >> 4,
-+            (pos.getX() + radiusBlocks) >> 4,
 +            (pos.getZ() - radiusBlocks) >> 4,
++            (pos.getX() + radiusBlocks) >> 4,
 +            (pos.getZ() + radiusBlocks) >> 4
 +        )) {
 +            // chunks are loaded, schedule callback
@@ -5603,7 +5736,7 @@ index 928e8d42bee8a97c342aabd1b79bd7ad00e5a5d8..d59a81c6de2c00492ad92dfa4990897c
 +        } else {
 +            // chunks are not loaded, schedule load and callback
 +            serverLevel.moonrise$loadChunksAsync(
-+                minChunkX, minChunkZ, maxChunkX, maxChunkZ, priority, (_) -> callback.run()
++                minChunkX, maxChunkX, minChunkZ, maxChunkZ, priority, (_) -> callback.run()
 +            );
 +        }
 +    }

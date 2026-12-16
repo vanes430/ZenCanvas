@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/ai/behavior/AcquirePoi.java
 +++ b/net/minecraft/world/entity/ai/behavior/AcquirePoi.java
-@@ -54,6 +_,21 @@
+@@ -54,15 +_,26 @@
          final Optional<Byte> onPoiAcquisitionEvent,
          final BiPredicate<ServerLevel, BlockPos> validPoi
      ) {
@@ -22,6 +22,16 @@
          int batchSize = 5;
          int rate = 20;
          MutableLong nextScheduledStart = new MutableLong(0L);
+         Long2ObjectMap<AcquirePoi.JitteredLinearRetry> batchCache = new Long2ObjectOpenHashMap<>();
+-        OneShot<PathfinderMob> acquirePoi = BehaviorBuilder.create(
+-            i -> i.group(i.absent(memoryToAcquire))
+-                .apply(
+-                    i,
+-                    toAcquire -> (level, body, timestamp) -> {
++        final net.minecraft.world.entity.ai.behavior.declarative.Trigger<PathfinderMob> trigger = (level, body, timestamp) -> { // Canvas - reuse acquire poi trigger
+                         if (onlyIfAdult && body.isBaby()) {
+                             return false;
+                         }
 @@ -79,6 +_,7 @@
  
                          nextScheduledStart.setValue(timestamp + 20L + random.nextInt(20));
@@ -39,3 +49,23 @@
                          Set<Pair<Holder<PoiType>, BlockPos>> poiPositions = new java.util.HashSet<>(poiPositionsRaw.size());
                          for (Pair<Holder<PoiType>, BlockPos> pair : poiPositionsRaw) {
                              if (validPoi.test(level, pair.getSecond())) {
+@@ -109,7 +_,7 @@
+                             BlockPos targetPos = path.getTarget();
+                             poiManager.getType(targetPos).ifPresent(type -> {
+                                 poiManager.take(poiType, (t, poiPos) -> poiPos.equals(targetPos), targetPos, 1);
+-                                toAcquire.set(GlobalPos.of(level.dimension(), targetPos));
++                                body.getBrain().setMemory(memoryToAcquire, Optional.of(GlobalPos.of(level.dimension(), targetPos))); // Canvas - reuse acquire poi trigger
+                                 onPoiAcquisitionEvent.ifPresent(event -> level.broadcastEntityEvent(body, event));
+                                 batchCache.clear();
+                                 level.debugSynchronizers().updatePoi(targetPos);
+@@ -121,9 +_,7 @@
+                         }
+ 
+                         return true;
+-                    }
+-                )
+-        );
++        }; final OneShot<PathfinderMob> acquirePoi = BehaviorBuilder.create(i -> i.group(i.absent(memoryToAcquire)).apply(i, (_) -> trigger)); // Canvas - reuse acquire poi trigger
+         return memoryToAcquire == memoryToValidate
+             ? acquirePoi
+             : BehaviorBuilder.create(i -> i.group(i.absent(memoryToValidate)).apply(i, toValidate -> acquirePoi));

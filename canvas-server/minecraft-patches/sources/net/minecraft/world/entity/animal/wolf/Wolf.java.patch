@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/entity/animal/wolf/Wolf.java
++++ b/net/minecraft/world/entity/animal/wolf/Wolf.java
+@@ -650,7 +_,7 @@
+             return false;
+         } else {
+             return target instanceof Wolf wolfTarget
+-                ? !wolfTarget.isTame() || wolfTarget.getOwner() != owner
++                ? !wolfTarget.isTame() || wolfTarget.getOwnerRaw() != owner // Canvas - region threading
+                 : !(target instanceof Player playerTarget && owner instanceof Player playerOwner && !playerOwner.canHarmPlayer(playerTarget))
+                     && !(target instanceof AbstractHorse horse && horse.isTamed())
+                     && !(target instanceof TamableAnimal animal && animal.isTame());

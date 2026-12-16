@@ -1,0 +1,47 @@
+--- a/net/minecraft/world/entity/OwnableEntity.java
++++ b/net/minecraft/world/entity/OwnableEntity.java
+@@ -11,23 +_,41 @@
+     Level level();
+ 
+     default @Nullable LivingEntity getOwner() {
++    // Canvas start - region threading
++        final LivingEntity raw = getOwnerRaw();
++        return ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(raw) && (raw == null || !raw.isRemoved())
++            ? raw
++            : null;
++    // Canvas end - region threading
++    }
++
++    // Canvas start - region threading
++    default @Nullable LivingEntity getOwnerRaw() {
+         return EntityReference.getLivingEntity(this.getOwnerReference(), this.level());
+     }
+ 
+     default @Nullable LivingEntity getRootOwner() {
++        final LivingEntity raw = getRootOwnerRaw();
++        return ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(raw) && (raw == null || !raw.isRemoved())
++            ? raw
++            : null;
++    }
++
++    default @Nullable LivingEntity getRootOwnerRaw() {
++    // Canvas end - region threading
+         Set<Object> seen = new ObjectArraySet<>();
+-        LivingEntity owner = this.getOwner();
++        LivingEntity owner = this.getOwnerRaw(); // Canvas - region threading
+         seen.add(this);
+ 
+         while (owner instanceof OwnableEntity) {
+             OwnableEntity ownableOwner = (OwnableEntity)owner;
+-            LivingEntity ownersOwner = ownableOwner.getOwner();
++            LivingEntity ownersOwner = ownableOwner.getOwnerRaw(); // Canvas - region threading
+             if (seen.contains(ownersOwner)) {
+                 return null;
+             }
+ 
+             seen.add(owner);
+-            owner = ownableOwner.getOwner();
++            owner = ownableOwner.getOwnerRaw(); // Canvas - region threading
+         }
+ 
+         return owner;

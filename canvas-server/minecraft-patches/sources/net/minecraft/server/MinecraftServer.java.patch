@@ -16,8 +16,12 @@
      }
  
      protected abstract boolean initServer() throws IOException;
-@@ -1057,11 +_,6 @@
-         new io.papermc.paper.threadedregions.RegionShutdownThread("Region shutdown thread").start();
+@@ -1054,14 +_,9 @@
+             // already started shutdown
+             return;
+         }
+-        new io.papermc.paper.threadedregions.RegionShutdownThread("Region shutdown thread").start();
++        new io.papermc.paper.threadedregions.RegionShutdownThread("Region shutdown thread", true).start();
      }
  
 -    public void haltCurrentRegion() {
@@ -126,8 +130,8 @@
          if (false) while (!this.processQueue.isEmpty()) { // Folia - region threading
              this.processQueue.remove().run();
          }
-+        region.world.getCurrentWorldData().tpsbar.tick(); // Canvas - tpsbar
-+        region.world.getCurrentWorldData().rambar.tick(); // Canvas - rambar
++        region.world.getCurrentWorldData().getCanvasWorldData().tpsbar.tick(); // Canvas - tpsbar
++        region.world.getCurrentWorldData().getCanvasWorldData().rambar.tick(); // Canvas - rambar
  
          this.updateEffectiveRespawnData();
  

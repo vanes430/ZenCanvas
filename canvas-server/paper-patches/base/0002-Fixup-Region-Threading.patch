@@ -17,7 +17,7 @@ index db5805298d33fbde3f3ed23d706dbc6af814122d..ec24d4a1723f8b70482c0e13241a5d1f
          final List<Entity> passengers = entity.getPassengers();
          final List<String> passengerStrings = new ArrayList<>(passengers.size());
 diff --git a/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java b/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
-index 9933517d4671d46530c840b14f559f382c7f46ab..c16e4484ea54aec16b4b83969fc4b07f054d17eb 100644
+index 9933517d4671d46530c840b14f559f382c7f46ab..5f1e648aaf658e1825a794326ce6551414e32591 100644
 --- a/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
 +++ b/src/main/java/ca/spottedleaf/moonrise/common/util/TickThread.java
 @@ -21,10 +21,15 @@ public class TickThread extends Thread {
@@ -307,7 +307,7 @@ index 9933517d4671d46530c840b14f559f382c7f46ab..c16e4484ea54aec16b4b83969fc4b07f
          }
  
 -        final RegionizedWorldData worldData = io.papermc.paper.threadedregions.TickRegionScheduler.getCurrentRegionizedWorldData();
-+        final RegionizedWorldData worldData = region.getData().world.worldRegionData.get(); // Canvas - optimize thread check
++        final RegionizedWorldData worldData = ((TickRegionScheduler.TickThreadRunner) thread).currentTickingWorldRegionizedData; // Canvas - optimize thread check
  
          // pass through the check if the entity is removed and we own its chunk
          if (worldData.hasEntity(entity)) {
@@ -428,6 +428,32 @@ index bbd709529c58d8b690f56c6f523008d7a04bfbcd..113b858e507326a6ebbc4d9b1658fed3
          final MinecraftServer server = MinecraftServer.getServer();
          final List<Pack> enabledPacks = new ArrayList<>(server.getPackRepository().getSelectedPacks());
          final Pack packToChange = server.getPackRepository().getPack(this.getName());
+diff --git a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
+index 811b8efd155540beac19b70afa1885bff570cd3e..79664c8fd6135a26fd03709c54aed71b9bc394ba 100644
+--- a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
++++ b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaEntityScheduler.java
+@@ -135,7 +135,7 @@ public final class FoliaEntityScheduler implements EntityScheduler {
+         }
+ 
+         private final int getStateVolatile() {
+-            return (int)STATE_HANDLE.get(this);
++            return (int)STATE_HANDLE.getVolatile(this);
+         }
+ 
+         private final int compareAndExchangeStateVolatile(final int expect, final int update) {
+diff --git a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
+index 14ffbcb66006878eacf310547dad53718f8308eb..c8644a5705fd9ec2f33805bb9eed5c0ed019ac28 100644
+--- a/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
++++ b/src/main/java/io/papermc/paper/threadedregions/scheduler/FoliaGlobalRegionScheduler.java
+@@ -155,7 +155,7 @@ public class FoliaGlobalRegionScheduler implements GlobalRegionScheduler {
+         }
+ 
+         private final int getStateVolatile() {
+-            return (int)STATE_HANDLE.get(this);
++            return (int)STATE_HANDLE.getVolatile(this);
+         }
+ 
+         private final int compareAndExchangeStateVolatile(final int expect, final int update) {
 diff --git a/src/main/java/io/papermc/paper/util/MCUtil.java b/src/main/java/io/papermc/paper/util/MCUtil.java
 index 08367eaa9f93d6213502d76be2acfe95c723c556..db1f8352204122a6d37e8ee1fcce0eaf715e6220 100644
 --- a/src/main/java/io/papermc/paper/util/MCUtil.java
@@ -441,7 +467,7 @@ index 08367eaa9f93d6213502d76be2acfe95c723c556..db1f8352204122a6d37e8ee1fcce0eaf
                  MinecraftServer.LOGGER.warn("Asynchronous " + reason + "! Blocking thread until it returns ", new IllegalStateException());
              }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index 825d69075ef95586d187e79eea0fc200aaf888bb..73bab67d256abffe1725abb59a85d86464b28746 100644
+index f2c4370e9928bbccae98ecfda452497ab143f401..991c2bfc476334158c0456aa154e821baea66c16 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 @@ -380,6 +380,18 @@ public final class CraftServer implements Server {
@@ -524,7 +550,7 @@ index 825d69075ef95586d187e79eea0fc200aaf888bb..73bab67d256abffe1725abb59a85d864
          Preconditions.checkState(this.console.getAllLevels().iterator().hasNext(), "Cannot create additional worlds on STARTUP");
          //Preconditions.checkState(!this.console.isIteratingOverLevels, "Cannot create a world while worlds are being ticked"); // Paper - Cat - Temp disable. We'll see how this goes.
          Preconditions.checkArgument(creator != null, "WorldCreator cannot be null");
-@@ -1345,6 +1346,121 @@ public final class CraftServer implements Server {
+@@ -1345,6 +1346,122 @@ public final class CraftServer implements Server {
  
          return serverLevel.getWorld();
      }
@@ -606,11 +632,12 @@ index 825d69075ef95586d187e79eea0fc200aaf888bb..73bab67d256abffe1725abb59a85d864
 +                handle, () -> {
 +                    List<io.papermc.paper.threadedregions.ThreadedRegionizer.ThreadedRegion<io.papermc.paper.threadedregions.TickRegions.TickRegionData, io.papermc.paper.threadedregions.TickRegions.TickRegionSectionData>>
 +                        regions = new ArrayList<>();
-+                    handle.regioniser.computeForAllRegions(regions::add);
 +
 +                    waiter:
 +                    for (;;) {
 +                        java.util.concurrent.locks.LockSupport.parkNanos("waiting on next pass", 1_000_000);
++                        regions.clear();
++                        handle.regioniser.computeForAllRegions(regions::add);
 +
 +                        // check for alive regions, if we have one, continue waiting
 +                        boolean hasAliveRegion = false;
@@ -646,7 +673,7 @@ index 825d69075ef95586d187e79eea0fc200aaf888bb..73bab67d256abffe1725abb59a85d864
  
      @Override
      public boolean unloadWorld(String name, boolean save) {
-@@ -2801,6 +2917,12 @@ public final class CraftServer implements Server {
+@@ -2801,6 +2918,12 @@ public final class CraftServer implements Server {
  
      @Override
      public void restart() {
@@ -659,7 +686,7 @@ index 825d69075ef95586d187e79eea0fc200aaf888bb..73bab67d256abffe1725abb59a85d864
          org.spigotmc.RestartCommand.restart();
      }
  
-@@ -3095,4 +3217,24 @@ public final class CraftServer implements Server {
+@@ -3095,4 +3218,24 @@ public final class CraftServer implements Server {
          }
      }
      // Folia end - region TPS API
@@ -993,7 +1020,7 @@ index 03fea774f874b21e87a1281eb07a6b52ed2c31cd..40b822fcb11965e74a68139f638b5199
          return true;
      }
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 9cf9605d32116a2c89772a3664a1aaf1745676a1..0358d75ac25f68c9826e46f1cebf47987c352594 100644
+index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f11242a76b0d 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 @@ -236,7 +236,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
@@ -1124,6 +1151,92 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..0358d75ac25f68c9826e46f1cebf4798
  
          this.server.getScoreboardManager().setPlayerBoard(this, craftScoreboard);
      }
+@@ -3320,6 +3348,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+ 
+     @Override
+     public org.bukkit.entity.Entity releaseLeftShoulderEntity() {
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.getHandle(), "Cannot release left shoulder entity async"); // Canvas - region threading
+         if (!getHandle().getShoulderEntityLeft().isEmpty()) {
+             Entity entity = getHandle().releaseLeftShoulderEntity();
+             if (entity != null) {
+@@ -3332,6 +3361,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+ 
+     @Override
+     public org.bukkit.entity.Entity releaseRightShoulderEntity() {
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.getHandle(), "Cannot release right shoulder entity async"); // Canvas - region threading
+         if (!getHandle().getShoulderEntityRight().isEmpty()) {
+             Entity entity = getHandle().releaseRightShoulderEntity();
+             if (entity != null) {
+@@ -3344,13 +3374,23 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+ 
+     @Override
+     public org.bukkit.entity.Entity getShoulderEntityLeft() {
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.getHandle(), "Cannot get left shoulder entity async"); // Canvas - region threading
+         if (!this.getHandle().getShoulderEntityLeft().isEmpty()) {
+             try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.getHandle().problemPath(), LOGGER)) {
+                 return net.minecraft.world.entity.EntityType.create(
+                     TagValueInput.create(scopedCollector.forChild(() -> ".shoulder"), this.getHandle().registryAccess(), this.getHandle().getShoulderEntityLeft()),
+                     this.getHandle().level(),
+                     EntitySpawnReason.LOAD
+-                ).map(Entity::getBukkitEntity).orElse(null);
++                // Canvas start - region threading
++                ).map((shoulderEntity) -> {
++                    // snap the location to the release location to prevent thread violations
++                    final ServerPlayer handle = CraftPlayer.this.getHandle();
++                    shoulderEntity.snapTo(handle.getX(), handle.getY() + 0.7F, handle.getZ());
++
++                    // now we can return the bukkit entity
++                    return shoulderEntity.getBukkitEntity();
++                }).orElse(null);
++                // Canvas end - region threading
+             }
+         }
+ 
+@@ -3359,7 +3399,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+ 
+     @Override
+     public void setShoulderEntityLeft(org.bukkit.entity.Entity entity) {
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.getHandle(), "Cannot set left shoulder entity async"); // Canvas - region threading
+         if (entity != null) {
++            ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(((CraftEntity) entity).getHandleRaw(), "Cannot set left shoulder as async entity"); // Canvas - region threading
+             Preconditions.checkArgument(((CraftEntity) entity).getHandle().getType().canSerialize(), "Cannot set entity of type %s as a shoulder entity", entity.getType().getKey());
+         }
+         this.getHandle().setShoulderEntityLeft(entity == null ? new CompoundTag() : ((CraftEntity) entity).save());
+@@ -3370,13 +3412,23 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+ 
+     @Override
+     public org.bukkit.entity.Entity getShoulderEntityRight() {
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.getHandle(), "Cannot get right shoulder entity async"); // Canvas - region threading
+         if (!this.getHandle().getShoulderEntityRight().isEmpty()) {
+             try (ProblemReporter.ScopedCollector scopedCollector = new ProblemReporter.ScopedCollector(this.getHandle().problemPath(), LOGGER)) {
+                 return net.minecraft.world.entity.EntityType.create(
+                     TagValueInput.create(scopedCollector.forChild(() -> ".shoulder"), this.getHandle().registryAccess(), this.getHandle().getShoulderEntityRight()),
+                     this.getHandle().level(),
+                     EntitySpawnReason.LOAD
+-                ).map(Entity::getBukkitEntity).orElse(null);
++                // Canvas start - region threading
++                ).map((shoulderEntity) -> {
++                    // snap the location to the release location to prevent thread violations
++                    final ServerPlayer handle = CraftPlayer.this.getHandle();
++                    shoulderEntity.snapTo(handle.getX(), handle.getY() + 0.7F, handle.getZ());
++
++                    // now we can return the bukkit entity
++                    return shoulderEntity.getBukkitEntity();
++                }).orElse(null);
++                // Canvas end - region threading
+             }
+         }
+ 
+@@ -3385,7 +3437,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+ 
+     @Override
+     public void setShoulderEntityRight(org.bukkit.entity.Entity entity) {
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this.getHandle(), "Cannot set right shoulder entity async"); // Canvas - region threading
+         if (entity != null) {
++            ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(((CraftEntity) entity).getHandleRaw(), "Cannot set right shoulder as async entity"); // Canvas - region threading
+             Preconditions.checkArgument(((CraftEntity) entity).getHandle().getType().canSerialize(), "Cannot set entity of type %s as a shoulder entity", entity.getType().getKey());
+         }
+         this.getHandle().setShoulderEntityRight(entity == null ? new CompoundTag() : ((CraftEntity) entity).save());
 diff --git a/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemFactory.java b/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemFactory.java
 index 70e21e1fc337c6ea40e64020fa1832d1630cae97..3919299cc9c4c1c88a07697f439fea1344c96e08 100644
 --- a/src/main/java/org/bukkit/craftbukkit/inventory/CraftItemFactory.java

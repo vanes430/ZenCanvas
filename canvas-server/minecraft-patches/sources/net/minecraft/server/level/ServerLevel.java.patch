@@ -49,7 +49,7 @@
          final int offsetX = cpos.x() << 4;
          final int offsetZ = cpos.z() << 4;
  
-+        final net.minecraft.util.RandomSource random = worldData.simpleUnsafeLocalRandom;
++        final net.minecraft.util.RandomSource random = worldData.getCanvasWorldData().simpleUnsafeLocalRandom;
 +
          for (int sectionIndex = 0, sectionsLen = sections.length; sectionIndex < sectionsLen; sectionIndex++) {
 -            final int offsetY = (sectionIndex + minSection) << 4;
@@ -127,7 +127,7 @@
          if (!this.paperConfig().environment.disableIceAndSnow) { // Paper - Option to disable ice and snow
          for (int i = 0; i < tickSpeed; i++) {
 -            if (simpleRandom.nextInt(48) == 0) { // Paper - optimise random ticking
-+            if (worldData.simpleUnsafeLocalRandom.nextInt(48) == 0) { // Paper - optimise random ticking // Canvas - optimize random tick
++            if (worldData.getCanvasWorldData().simpleUnsafeLocalRandom.nextInt(48) == 0) { // Paper - optimise random ticking // Canvas - optimize random tick
                  this.tickPrecipitation(this.getBlockRandomPos(minX, 0, minZ, 15));
              }
          }

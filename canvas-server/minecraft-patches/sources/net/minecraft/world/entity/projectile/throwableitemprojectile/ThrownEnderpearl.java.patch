@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
 +++ b/net/minecraft/world/entity/projectile/throwableitemprojectile/ThrownEnderpearl.java
-@@ -80,16 +_,19 @@
+@@ -80,20 +_,23 @@
      }
  
      // Folia start - region threading
@@ -22,6 +22,11 @@
  
                  // dismount from any vehicles, so we can teleport and to prevent desync
                  if (entity.isPassenger()) {
+-                    entity.unRide();
++                    entity.unRide(true);
+                 }
+ 
+                 if (onPortalCooldown) {
 @@ -109,16 +_,16 @@
                          // entity is now an invalid reference, do not use it, instead use teleported
                          if (teleported instanceof ServerPlayer player) {
@@ -64,9 +69,10 @@
 +                ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Must be on tick thread for ticking entity");
 +
 +                // teleport the owner
-+                final Entity entity = this.getOwnerRaw();
++                final Entity entity = this.owner != null ? findOwnerIncludingDeadPlayer(level, this.owner.getUUID()) : null; // the owner may be removed from the world while teleporting
                  if (entity != null) {
-                     attemptTeleport(entity, (ServerLevel)this.level(), this.position());
+-                    attemptTeleport(entity, (ServerLevel)this.level(), this.position());
++                    attemptTeleport(entity, (ServerLevel) this.level(), this.oldPosition());
                  }
 +
 +                // discard after teleport

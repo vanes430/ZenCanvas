@@ -75,6 +75,27 @@
      // Paper start - rewrite chunk system
      private final boolean isHardColliding = this.moonrise$isHardCollidingUncached();
      private net.minecraft.server.level.FullChunkStatus chunkStatus;
+@@ -625,12 +_,18 @@
+     }
+ 
+     public final void unRide() {
++    // Canvas start - region threading
++        unRide(false);
++    }
++
++    public final void unRide(final boolean suppressCancellation) {
++    // Canvas end - region threading
+         if (this.isVehicle()) {
+-            this.ejectPassengers();
++            this.ejectPassengers(suppressCancellation); // Canvas - region threading
+         }
+ 
+         if (this.isPassenger()) {
+-            this.stopRiding();
++            this.stopRiding(suppressCancellation); // Canvas - region threading
+         }
+     }
+ 
 @@ -903,7 +_,7 @@
          }
  
@@ -101,6 +122,20 @@
          }
  
          this.firstTick = false;
+@@ -1161,8 +_,11 @@
+             if (moverType == MoverType.PISTON) {
+                 delta = this.limitPistonMovement(delta);
+                 // Paper start - EAR 2
+-                this.activatedTick = Math.max(this.activatedTick, io.papermc.paper.threadedregions.RegionizedServer.getCurrentTick() + 20); // Folia - region threading
+-                this.activatedImmunityTick = Math.max(this.activatedImmunityTick, io.papermc.paper.threadedregions.RegionizedServer.getCurrentTick() + 20); // Folia - region threading
++                // Folia & Canvas start - region threading
++                final long currentTick = io.papermc.paper.threadedregions.RegionizedServer.getCurrentTick();
++                this.activatedTick = Math.max(this.activatedTick, currentTick + 20);
++                this.activatedImmunityTick = Math.max(this.activatedImmunityTick, currentTick + 20);
++                // Folia & Canvas end - region threading
+                 // Paper end - EAR 2
+                 if (delta.equals(Vec3.ZERO)) {
+                     return;
 @@ -1185,6 +_,17 @@
              // Paper end
  
@@ -206,6 +241,22 @@
                  if (this.level.paperConfig().collisions.onlyPlayersCollide && !(entity instanceof ServerPlayer || this instanceof ServerPlayer)) return; // Paper - Collision option for requiring a player participant
                  double xa = entity.getX() - this.getX();
                  double za = entity.getZ() - this.getZ();
+@@ -3338,8 +_,14 @@
+     }
+ 
+     public void ejectPassengers() {
++    // Canvas start - region threading
++        ejectPassengers(false);
++    }
++
++    public void ejectPassengers(final boolean suppressCancellation) {
++    // Canvas end - region threading
+         for (int i = this.passengers.size() - 1; i >= 0; i--) {
+-            this.passengers.get(i).stopRiding();
++            this.passengers.get(i).stopRiding(suppressCancellation); // Canvas - region threading
+         }
+     }
+ 
 @@ -3840,6 +_,7 @@
      }
  
@@ -318,6 +369,16 @@
          if (!ServerLevel.isInSpawnableBounds(new BlockPos(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockY(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockZ(pos)))) {
              throw new TeleportValidationException("Destination pos not in spawnable bounds");
          }
+@@ -4431,7 +_,8 @@
+                 entity.getBukkitEntity(); // force bukkit entity to be created before TPing
+             }
+         } else {
+-            this.unRide();
++            // we have to suppress cancellation here otherwise teleporting passengers/vehicles desyncs across regions/worlds // Canvas - region threading
++            this.unRide(true);
+         }
+ 
+         if ((teleportFlags & TELEPORT_FLAG_TELEPORT_PASSENGERS) != 0L) {
 @@ -4471,6 +_,7 @@
              // we silence the catch to replicate what it is in Folia
              canvas$ensureCanTeleportAsync(destination, pos, teleportFlags);
@@ -547,6 +608,16 @@
                      ca.spottedleaf.concurrentutil.util.Priority.HIGH,
                      (chunks) -> {
                          BlockUtil.FoundRectangle portal =
+@@ -4875,6 +_,9 @@
+         if (to != null && to.canvas$unloadTicket.isPresent()) {
+             throw new TeleportValidationException("Destination world is marked for unload");
+         }
++        if (to != null && !((ServerLevel) this.level).isAllowedToEnterPortal(to)) {
++            throw new TeleportValidationException("Not allowed to enter portal(gamerule?)");
++        }
+     }
+     // Canvas end - region threading
+ 
 @@ -4882,6 +_,17 @@
  
      }
@@ -804,3 +875,21 @@
              for (Entity passenger : this.getPassengers()) {
                  if (passenger instanceof ServerPlayer player && !player.seenCredits) {
                      return false;
+@@ -6147,7 +_,7 @@
+         org.bukkit.craftbukkit.event.CraftEventFactory.callEntityRemoveEvent(this, cause); // CraftBukkit
+         final boolean alreadyRemoved = this.removalReason != null; // Paper - Folia schedulers
+         // Folia start - region threading
+-        this.preRemove(removalReason);
++        this.preRemove(reason);
+         // Folia end - region threading
+         if (this.removalReason == null) {
+             this.removalReason = reason;
+@@ -6173,7 +_,7 @@
+     }
+ 
+     // Folia start - region threading
+-    protected void preRemove(Entity.RemovalReason reason) {}
++    protected void preRemove(final Entity.RemovalReason reason) {}
+     // Folia end - region threading
+ 
+     // Paper start - Folia schedulers

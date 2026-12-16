@@ -1,5 +1,68 @@
 --- a/io/papermc/paper/threadedregions/RegionShutdownThread.java
 +++ b/io/papermc/paper/threadedregions/RegionShutdownThread.java
+@@ -2,30 +_,40 @@
+ 
+ import ca.spottedleaf.moonrise.common.util.WorldUtil;
+ import com.mojang.logging.LogUtils;
++import io.canvasmc.canvas.ServerShutdownHandler;
++import io.canvasmc.canvas.region.WorldRegionizer;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.ChunkPos;
++import org.bukkit.Bukkit;
++import org.bukkit.World;
++import org.bukkit.craftbukkit.CraftWorld;
+ import org.bukkit.event.inventory.InventoryCloseEvent;
++import org.bukkit.plugin.Plugin;
+ import org.slf4j.Logger;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.concurrent.TimeUnit;
++import java.util.function.Consumer;
+ 
+ public class RegionShutdownThread extends ca.spottedleaf.moonrise.common.util.TickThread {
+ 
+     protected Logger LOGGER = LogUtils.getClassLogger(); // Canvas - non-static
+ 
++    public final ServerShutdownHandler shutdownHandler;
++
+     public ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> shuttingDown;
+ 
+-    public RegionShutdownThread(final String name) {
++    public RegionShutdownThread(final String name, final boolean createHandler) {
+         super(name);
+-        this.setUncaughtExceptionHandler((thread, thr) -> {
+-            LOGGER.error("Error shutting down server", thr);
++        this.setUncaughtExceptionHandler((_, thrown) -> {
++            LOGGER.error("Error shutting down server", thrown);
+         });
+         this.setPriority(10); // Canvas - region threading - bump priority
++        this.shutdownHandler = createHandler ? new RegionShutdownHandler(this) : null;
+     }
+ 
+     static ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> getRegion() {
+@@ -119,6 +_,18 @@
+         }
+     }
+ 
++    // note: the last saveRegionChunks call flushes chunk IO, halts the IO scheduler, closes the
++    //       regionfile caches and marks the scheduler shut down. A world with no regions never makes
++    //       the call, so run the final close step here instead, without saving to fix that issue
++    // note: no chunks should be owned by any region if this is being called
++    public void finishChunkSystemShutdown(final ServerLevel world) {
++        try {
++            world.moonrise$getChunkTaskScheduler().chunkHolderManager.close(false, true, false, true, false);
++        } catch (final Throwable thrown) {
++            LOGGER.error("Failed to finish chunk system shutdown for world '{}'", world.getWorld().getName(), thrown);
++        }
++    }
++
+     private void closePlayerInventories(final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> region) {
+         ChunkPos center = null;
+         try {
 @@ -140,6 +_,7 @@
                          player.containerMenu.setCarried(ItemStack.EMPTY);
                          player.drop(carried, false);
@@ -37,6 +100,15 @@
  
          for (final ServerPlayer entityPlayer : MinecraftServer.getServer().getPlayerList().players) {
              final java.util.UUID uuid = entityPlayer.getUUID();
+@@ -195,7 +_,7 @@
+                 final int chunkX = thrownEnderpearl.getBlockX() >> 4;
+                 final int chunkZ = thrownEnderpearl.getBlockZ() >> 4;
+                 final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>
+-                    regionAtChunk = entityPlayer.level().regioniser.getRegionAtUnsynchronised(chunkX, chunkZ);
++                    regionAtChunk = ((ServerLevel) thrownEnderpearl.level()).regioniser.getRegionAtUnsynchronised(chunkX, chunkZ);
+                 if (regionAtChunk == null) {
+                     // if region isn't loaded, skip
+                     continue;
 @@ -215,9 +_,13 @@
                  center = region.getCenterChunk();
                  for (final com.mojang.datafixers.util.Pair<java.util.UUID, net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl> pair : listOfPearls) {
@@ -71,3 +143,66 @@
          // await scheduler termination
          LOGGER.info("Awaiting scheduler termination for 60s...");
          if (TickRegions.getScheduler().halt(true, TimeUnit.SECONDS.toNanos(60L))) {
+@@ -313,6 +_,11 @@
+             for (int i = 0, len = regions.size(); i < len; ++i) {
+                 this.saveRegionChunks(regions.get(i), (i + 1) == len);
+             }
++
++            if (regions.isEmpty()) {
++                this.finishChunkSystemShutdown(world);
++            }
++
+             LOGGER.info("Saved chunks");
+ 
+             LOGGER.info("Saving level data...");
+@@ -333,5 +_,50 @@
+ 
+         MinecraftServer.getServer().stopPart2(); // stop part 2: close other resources (io thread, etc)
+         // done, part 2 should call exit()
++    }
++
++    public static class RegionShutdownHandler implements ServerShutdownHandler {
++        private final RegionShutdownThread handle;
++
++        private RegionShutdownHandler(final RegionShutdownThread handle) {
++            this.handle = handle;
++        }
++
++        @Override
++        public void runShutdownAt(
++            final Plugin plugin,
++            final World world,
++            final int chunkX,
++            final int chunkZ,
++            final Consumer<WorldRegionizer.ChunkRegion> scheduledTask
++        ) {
++            final ServerLevel serverLevel = ((CraftWorld) world).getHandle();
++            final ThreadedRegionizer<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>
++                regionizer = serverLevel.regioniser;
++            final ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>
++                regionAt = regionizer.getRegionAtUnsynchronised(chunkX, chunkZ);
++
++            // while we could just do a before/after set, i dont think this is wise
++            if (this.handle.shuttingDown != null) {
++                throw new IllegalStateException("Cannot run shutdown task when the shutdown thread already has a context set");
++            }
++
++            // if the region doesnt exist we shouldnt run
++            if (regionAt == null) {
++                throw new IllegalArgumentException("No region exists at " + new ChunkPos(chunkX, chunkZ));
++            }
++
++            try {
++                this.handle.shuttingDown = regionAt;
++                scheduledTask.accept(regionAt);
++            } finally {
++                this.handle.shuttingDown = null;
++            }
++        }
++
++        @Override
++        public List<World> getWorlds() {
++            return Bukkit.getWorlds();
++        }
+     }
+ }

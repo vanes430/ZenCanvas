@@ -86,7 +86,7 @@
  
      /**
       * Returns whether the current thread is ticking the global region.
-@@ -2810,4 +_,61 @@
+@@ -2810,4 +_,68 @@
       */
      double @Nullable [] getRegionTPS(@NotNull World world, int chunkX, int chunkZ);
      // Folia end - region TPS API
@@ -146,5 +146,12 @@
 +     * @return the server region threading tick manager
 +     */
 +    io.canvasmc.canvas.region.RegionThreadingTickManager getRegionThreadingTickRateManager();
++
++    /**
++     * Gets the server shutdown handler, only available at shutdown
++     * @return the shutdown handler
++     */
++    @Nullable
++    io.canvasmc.canvas.ServerShutdownHandler getServerShutdownHandler();
 +    // Canvas end - region threading
  }
