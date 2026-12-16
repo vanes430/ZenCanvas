@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (60)
+## Fixes (61)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -78,6 +78,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`caecb9e0`](https://github.com/CraftCanvasMC/Canvas/commit/caecb9e0) | `included` | `DONE` | Add `entities.experienceOrbsImmuneToExplosions` world config and `ExperienceOrb#isInvulnerableToBase` override |
 | [`0c7cdcea`](https://github.com/CraftCanvasMC/Canvas/commit/0c7cdcea) | `included` | `DONE` | Fix `BiomeManager#getBiome` pruning lower-bound calculation (`minDistanceX/Y/Z` with `<=`) (#311) |
 | [`72e34530`](https://github.com/CraftCanvasMC/Canvas/commit/72e34530) | `included` | `DONE (adapted)` | Handle missing `"level"` entry gracefully in `EnderPearls.Pearl#spawn()` instead of throwing |
+| [`29615ea1`](https://github.com/CraftCanvasMC/Canvas/commit/29615ea1) | `included` | `DONE` | Skip `conn.tick()` when `conn.handleConnectionDisconnectOnNextTick` is set in `RegionizedServer` and `RegionizedWorldData` |
 
 ---
 
@@ -124,6 +125,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`28c39aec`](https://github.com/CraftCanvasMC/Canvas/commit/28c39aec) | `SKIP` | Breaking removal of legacy default-respawn-world config; not a bugfix or perf optimization, kept for 26.1.2 config compatibility. | Remove config that no longer is applicable |
 | [`bf8da26e`](https://github.com/CraftCanvasMC/Canvas/commit/bf8da26e) | `SKIP` | Prep for 26.2 Affinity scheduler rewrite that removes existing 26.1.2 `midTickTasks`/`workStealing` config toggles. | Remove mid tick tasks and work stealing configs, keep enabled |
 | [`6390316b`](https://github.com/CraftCanvasMC/Canvas/commit/6390316b) | `SKIP` | Large 15-file removal of C2ME/structure chunkgen opts and config keys (#292); kept in 26.1.2 to preserve config compatibility. | Remove ineffective chunkgen opts (#292) |
+| [`0d4958ba`](https://github.com/CraftCanvasMC/Canvas/commit/0d4958ba) | `SKIP` | Fixes NPE in 26.2 `CanvasRegionizedWorldData` refactor; 26.1.2 `Projectile.java:67-68` already null-checks `getCurrentWorldData()` directly. | Fix nullable canvasWorldData in Projectiles (#314) |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |
