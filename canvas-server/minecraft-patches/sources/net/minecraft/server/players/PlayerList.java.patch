@@ -14,7 +14,7 @@
      private static final ThreadLocal<SimpleDateFormat> BAN_DATE_FORMAT = ThreadLocal.withInitial(() -> new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z", Locale.ROOT)); // Folia - region threading - SDF is not thread-safe
      private final MinecraftServer server;
      public final List<ServerPlayer> players = new java.util.concurrent.CopyOnWriteArrayList(); // CraftBukkit - ArrayList -> CopyOnWriteArrayList: Iterator safety
-@@ -129,10 +_,11 @@
+@@ -129,43 +_,47 @@
      private int simulationDistance;
      private boolean allowCommandsForAllPlayers;
      private int sendAllPlayerInfoIn;
@@ -27,6 +27,54 @@
      public @Nullable String collideRuleTeamName; // Paper - Configurable player collision
  
      // Folia start - region threading
+     private final Object connectionsStateLock = new Object();
+-    private final Map<String, Connection> connectionByName = new java.util.HashMap<>();
+-    private final Map<UUID, Connection> connectionById = new java.util.HashMap<>();
++    private final Map<String, Connection> connectionByName = new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<>();
++    private final Map<UUID, Connection> connectionById = new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<>();
+     private final it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<Connection> usersCountedAgainstLimit = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
+ 
+-    public boolean pushPendingJoin(String userName, UUID byId, Connection conn) {
++    public boolean pushPendingJoin(String userName, final UUID byId, final Connection conn) {
+         userName = userName.toLowerCase(java.util.Locale.ROOT);
+-        Connection conflictingName, conflictingId;
++
++        final Connection conflictingName, conflictingId;
+         synchronized (this.connectionsStateLock) {
+             conflictingName = this.connectionByName.get(userName);
+             conflictingId = this.connectionById.get(byId);
+ 
+             if (conflictingName == null && conflictingId == null) {
+-                // Folia start - max concurrent login
+-                int loggedInCount = 0;
+-                for (Connection value : this.connectionById.values()) {
+-                    if (value.getPacketListener() instanceof ServerGamePacketListenerImpl) {
+-                        ++loggedInCount;
++                // Folia & Canvas start - max concurrent login
++                int loggingIn = 0;
++                for (final Connection value : this.connectionById.values()) {
++                    // only login phase players should count towards current logins
++                    if (value.getPacketListener() instanceof net.minecraft.server.network.ServerLoginPacketListenerImpl) {
++                        ++loggingIn;
+                     }
+                 }
+-                if ((this.connectionById.size() - loggedInCount) >= io.papermc.paper.configuration.GlobalConfiguration.get().misc.maxJoinsPerTick) {
++
++                if (loggingIn >= io.papermc.paper.configuration.GlobalConfiguration.get().misc.maxJoinsPerTick) {
+                     return false;
+                 }
+-                // Folia end - max concurrent login
++                // Folia & Canvas end - max concurrent login
+                 this.connectionByName.put(userName, conn);
+                 this.connectionById.put(byId, conn);
+             }
+         }
+ 
+-        Component message = Component.translatable("multiplayer.disconnect.duplicate_login", new Object[0]);
++        final Component message = Component.translatable("multiplayer.disconnect.duplicate_login", new Object[0]);
+ 
+         if (conflictingId != null || conflictingName != null) {
+             if (conflictingName != null && conflictingName.isPlayerConnected()) {
 @@ -190,7 +_,10 @@
  
      private boolean countConnection(Connection conn, int limit) {
