@@ -8,3 +8,11 @@
      }
  
      @Override
+@@ -1641,6 +_,7 @@
+         super.removeAfterChangingDimensions();
+ 
+         // Folia - move to postRemoveAfterChangingDimensions()
++        getNavigation().stop(); // Canvas - stop navigation on teleport
+     }
+ 
+     @Override

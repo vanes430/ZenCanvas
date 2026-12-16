@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (74)
+## Fixes (75)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -92,6 +92,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`021409f8`](https://github.com/CraftCanvasMC/Canvas/commit/021409f8) | `included` | `DONE` | Schedule `BRED_ANIMALS` criterion trigger and `ANIMALS_BRED` stat in `Fox.FoxBreedGoal#breed()` onto player task scheduler |
 | [`3c1f3d15`](https://github.com/CraftCanvasMC/Canvas/commit/3c1f3d15) | `included` | `DONE` | Pass `entityPlayer` lambda parameter instead of outer `player` in `PlayerList#reloadAdvancementData()` and `reloadRecipes()` |
 | [`8ecc784d`](https://github.com/CraftCanvasMC/Canvas/commit/8ecc784d) | `included` | `DONE` | Restore safe End portal falling-block duplication (#307) via source-side continuation entity when `allow-unsafe-end-portal-teleportation` is enabled |
+| [`52c9f1f6`](https://github.com/CraftCanvasMC/Canvas/commit/52c9f1f6) | `included` | `DONE` | Stop mob navigation in `Mob#removeAfterChangingDimensions()` on async teleport |
 
 ---
 
