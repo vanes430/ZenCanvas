@@ -80,7 +80,7 @@
 | [`bf0cda37`](https://github.com/CraftCanvasMC/Canvas/commit/bf0cda37) | `included` | `DONE` | Preserve `ScheduledTick#priority()` when offsetting ticks on region merge in `LevelChunkTicks` |
 | [`97ae024c`](https://github.com/CraftCanvasMC/Canvas/commit/97ae024c) | `included` | `DONE` | Call `this.resetPosition()` when `this.tickCount == 0` in `ServerGamePacketListenerImpl` to fix "moved too quickly" warnings on join |
 | [`b35f6a3f`](https://github.com/CraftCanvasMC/Canvas/commit/b35f6a3f) | `included` | `DONE` | `PlayerList#pushPendingJoin`: count only LOGIN phase (`ServerLoginPacketListenerImpl`) against `maxJoinsPerTick` and use `Object2ObjectOpenHashMap` (bundled in Update Upstream) |
-| [`69c370ae`](https://github.com/CraftCanvasMC/Canvas/commit/69c370ae) | `TBD` | `TODO` | `PaperPotionBrewer#resetPotionMixes`: replace `AsyncCatcher.catchOp` with `RegionizedServer.ensureGlobalTickThread` (bundled in Update Upstream) |
+| [`69c370ae`](https://github.com/CraftCanvasMC/Canvas/commit/69c370ae) | `included` | `DONE` | `PaperPotionBrewer#resetPotionMixes`: replace `AsyncCatcher.catchOp` with `RegionizedServer.ensureGlobalTickThread` (bundled in Update Upstream) |
 | [`80e6f1f5`](https://github.com/CraftCanvasMC/Canvas/commit/80e6f1f5) | `TBD` | `TODO` | `ServerPlayer`: move `stopUsingItem()` from `preCommonTeleportAsync` to `preChangeDimension` so common teleports don't cancel item use (bundled in Update Upstream) |
 
 ---
