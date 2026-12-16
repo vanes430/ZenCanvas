@@ -6,7 +6,7 @@
          canvas$activeWaypoints = new it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap<>();
 +    public volatile double waypointReceiveRangeCached = Attributes.WAYPOINT_RECEIVE_RANGE.value().getDefaultValue();
 +
-+    protected void updateWaypointCache() {
++    public void updateWaypointCache() {
 +        super.updateWaypointCache();
 +
 +        waypointReceiveRangeCached = getAttributes().getValue(Attributes.WAYPOINT_RECEIVE_RANGE);
@@ -124,21 +124,15 @@
              this.createWitherRose(killer);
          }
  
-@@ -1632,14 +_,15 @@
-     }
- 
-     public boolean isReceivingWaypoints() {
--        return this.getAttributeValue(Attributes.WAYPOINT_RECEIVE_RANGE) > 0.0;
-+        return waypointReceiveRangeCached > 0.0; // Canvas - region threading - use cached variant
-     }
- 
-     @Override
+@@ -1639,7 +_,10 @@
      protected void onAttributeUpdated(final Holder<Attribute> attribute) {
          if (attribute.is(Attributes.WAYPOINT_RECEIVE_RANGE)) {
              ServerWaypointManager waypointManager = this.level().getWaypointManager();
 -            if (this.getAttributes().getValue(attribute) > 0.0) {
-+            updateWaypointCache(); // Canvas - region threading
-+            if (waypointReceiveRangeCached > 0.0) { // Canvas - region threading - use cached variant
++            // Canvas start - region threading
++            updateWaypointCache();
++            if (waypointReceiveRangeCached > 0.0) {
++            // Canvas end - region threading
                  waypointManager.addPlayer(this);
              } else {
                  waypointManager.removePlayer(this);

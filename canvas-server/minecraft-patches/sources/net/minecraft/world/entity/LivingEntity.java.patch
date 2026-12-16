@@ -16,7 +16,7 @@
 +    // Canvas start - region threading
 +    public volatile double waypointTransmitRangeCached = Attributes.WAYPOINT_TRANSMIT_RANGE.value().getDefaultValue();
 +
-+    protected void updateWaypointCache() {
++    public void updateWaypointCache() {
 +        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot update waypoint cache async");
 +
 +        waypointTransmitRangeCached = attributes.getValue(Attributes.WAYPOINT_TRANSMIT_RANGE);
@@ -157,13 +157,15 @@
      }
  
      private void updateGlowingStatus() {
-@@ -1366,7 +_,8 @@
+@@ -1366,7 +_,10 @@
              this.refreshDimensions();
          } else if (attribute.is(Attributes.WAYPOINT_TRANSMIT_RANGE) && this.level() instanceof ServerLevel serverLevel) {
              ServerWaypointManager waypointManager = serverLevel.getWaypointManager();
 -            if (this.attributes.getValue(attribute) > 0.0) {
-+            updateWaypointCache(); // Canvas - region threading
-+            if (waypointTransmitRangeCached > 0.0) { // Canvas - region threading - use cached variant
++            // Canvas start - region threading
++            updateWaypointCache();
++            if (waypointTransmitRangeCached > 0.0) {
++            // Canvas end - region threading
                  waypointManager.trackWaypoint(this);
              } else {
                  waypointManager.untrackWaypoint(this);
@@ -346,12 +348,3 @@
          return entity;
      }
  
-@@ -4871,7 +_,7 @@
- 
-     @Override
-     public boolean isTransmittingWaypoint() {
--        return this.getAttributeValue(Attributes.WAYPOINT_TRANSMIT_RANGE) > 0.0;
-+        return waypointTransmitRangeCached > 0.0; // Canvas - region threading - use cache variant
-     }
- 
-     @Override
