@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (84)
+## Fixes (86)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -102,6 +102,8 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`eae884e3`](https://github.com/CraftCanvasMC/Canvas/commit/eae884e3) | `included` | `DONE (adapted)` | Track `endCreditsPlayers` in `RegionizedWorldData` (merge/split + packetProcessor drain in `MinecraftServer`) and remove global-tick `CraftPlayer` workaround |
 | [`11f9083d`](https://github.com/CraftCanvasMC/Canvas/commit/11f9083d) | `included` | `DONE` | Thread-check `PathNavigation#createPath` targets and `PathNavigation#tick` next position so mobs don't delete when pathing out of region |
 | [`62451aa1`](https://github.com/CraftCanvasMC/Canvas/commit/62451aa1) | `included` | `DONE` | Port Folia upstream fixes: `TickThread` guards in `RedstoneWireTurbo#breadthFirstWalk` and `GameEventDispatcher#post` |
+| [`a7d7a7b6`](https://github.com/CraftCanvasMC/Canvas/commit/a7d7a7b6) | `included` | `DONE (adapted)` | Add `/canvas mobcaps get|set|reset <category> [value]` subcommand + `StringSuggestionProvider` + `CraftServer#spawnCategoryLimit` AT |
+| [`54115b94`](https://github.com/CraftCanvasMC/Canvas/commit/54115b94) | `included` | `DONE` | Use `upper` in `MobCapsSubCommand` `SpawnCategory.valueOf(upper)` parsing (folded with `a7d7a7b6`) |
 
 ---
 
@@ -136,7 +138,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Skipped (42)
+## Skipped (43)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
@@ -155,6 +157,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`63d2b8b8`](https://github.com/CraftCanvasMC/Canvas/commit/63d2b8b8) | `SKIP` | Upstream logo patch test fix only; no functional change. | Fix logo patch test failure (#323) |
 | [`27c56222`](https://github.com/CraftCanvasMC/Canvas/commit/27c56222) | `SKIP` | Upstream bStats metrics addition only; no functional fix or optimization. | Add scheduler type to BSTATs metrics |
 | [`96005900`](https://github.com/CraftCanvasMC/Canvas/commit/96005900) | `SKIP` | Upstream version-command branding string tweak only; no functional fix. | Better naming when build number isnt present in version command |
+| [`e197fc98`](https://github.com/CraftCanvasMC/Canvas/commit/e197fc98) | `ALREADY-PRESENT` | Already present in `ServerLevel.java:1884` (`4d768944` uses `getLocalPlayers()` in `destroyBlockProgress`). | Dont send block destroy progress packet to out of region players |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |

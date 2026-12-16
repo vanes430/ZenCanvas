@@ -2,6 +2,7 @@ package io.canvasmc.canvas.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.canvasmc.canvas.command.sub.MobCapsSubCommand;
 import io.canvasmc.canvas.command.sub.RegionBarSubCommand;
 import io.canvasmc.canvas.command.sub.RegionTickSubCommand;
 import io.canvasmc.canvas.command.sub.ReloadSubCommand;
@@ -36,6 +37,7 @@ public class CanvasCommands {
         registerCommand(RegionBarSubCommand.class);
         registerCommand(WorldDistanceSubCommand.class);
         registerCommand(ReloadSubCommand.class);
+        registerCommand(MobCapsSubCommand.class);
         registerCommand(RegionTickSubCommand.class);
     }
 
