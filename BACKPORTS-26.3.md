@@ -49,7 +49,7 @@
 | [`9717e43a`](https://github.com/CraftCanvasMC/Canvas/commit/9717e43a) | `included` | `DONE` | Clear and relist regions on each pass of the wait loop in `CraftServer#unloadWorldAsync` (Fixes #375) |
 | [`7c712efc`](https://github.com/CraftCanvasMC/Canvas/commit/7c712efc) | `included` | `DONE` | Clear `this.oneTimeDelayed` in `EntityScheduler#retire()` to release retired entity tasks |
 | [`f9398814`](https://github.com/CraftCanvasMC/Canvas/commit/f9398814) | `included` | `DONE` | Add and remove `TELEPORT_HOLD_TICKET` on `destination` instead of `originWorld` in `Entity` (Folia#533) |
-| [`f8c39af7`](https://github.com/CraftCanvasMC/Canvas/commit/f8c39af7) | `TBD` | `TODO` | Unload remaining non-player entities on world unload in `WorldShutdownThread` so entity schedulers retire (Fixes #378) |
+| [`f8c39af7`](https://github.com/CraftCanvasMC/Canvas/commit/f8c39af7) | `included` | `DONE` | Unload remaining non-player entities on world unload in `WorldShutdownThread` so entity schedulers retire (Fixes #378) |
 | [`df823b4c`](https://github.com/CraftCanvasMC/Canvas/commit/df823b4c) | `TBD` | `TODO` | Use `VarHandle#getVolatile` in `RegionizedTaskQueue`, `FoliaRegionScheduler`, `FoliaEntityScheduler`, `FoliaGlobalRegionScheduler`, and fix `ThreadedRegion#getCenterSection` Z-coordinate sort (Folia#534) |
 | [`fb80aa5c`](https://github.com/CraftCanvasMC/Canvas/commit/fb80aa5c) | `TBD` | `TODO` | Fix client world border listener leak in `CraftPlayer#disconnect` and use `CopyOnWriteArrayList` for `WorldBorder#listeners` (#362) |
 | [`92e2858d`](https://github.com/CraftCanvasMC/Canvas/commit/92e2858d) | `TBD` | `TODO` | Initialize `ServerPlayer#lastSave = System.nanoTime()` on creation and remove `LAST_SAVE_ABSENT` workaround in `PlayerList` |
