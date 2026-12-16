@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/entity/ai/goal/SitWhenOrderedToGoal.java
++++ b/net/minecraft/world/entity/ai/goal/SitWhenOrderedToGoal.java
+@@ -32,7 +_,7 @@
+             return false;
+         }
+ 
+-        LivingEntity owner = this.mob.getOwner();
++        LivingEntity owner = this.mob.getOwnerRaw(); // Canvas - region threading
+         return owner == null
+             || owner.level() != this.mob.level()
+             || (!(this.mob.distanceToSqr(owner) < 144.0) || owner.getLastHurtByMob() == null) && orderedToSit;
