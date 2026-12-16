@@ -441,7 +441,7 @@ index 08367eaa9f93d6213502d76be2acfe95c723c556..db1f8352204122a6d37e8ee1fcce0eaf
                  MinecraftServer.LOGGER.warn("Asynchronous " + reason + "! Blocking thread until it returns ", new IllegalStateException());
              }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftServer.java b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
-index f2c4370e9928bbccae98ecfda452497ab143f401..f7ab2ff2b7d210ef38967dbd051ce58a6d2348df 100644
+index f2c4370e9928bbccae98ecfda452497ab143f401..991c2bfc476334158c0456aa154e821baea66c16 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftServer.java
 @@ -380,6 +380,18 @@ public final class CraftServer implements Server {
@@ -524,7 +524,7 @@ index f2c4370e9928bbccae98ecfda452497ab143f401..f7ab2ff2b7d210ef38967dbd051ce58a
          Preconditions.checkState(this.console.getAllLevels().iterator().hasNext(), "Cannot create additional worlds on STARTUP");
          //Preconditions.checkState(!this.console.isIteratingOverLevels, "Cannot create a world while worlds are being ticked"); // Paper - Cat - Temp disable. We'll see how this goes.
          Preconditions.checkArgument(creator != null, "WorldCreator cannot be null");
-@@ -1345,6 +1346,121 @@ public final class CraftServer implements Server {
+@@ -1345,6 +1346,122 @@ public final class CraftServer implements Server {
  
          return serverLevel.getWorld();
      }
@@ -606,11 +606,12 @@ index f2c4370e9928bbccae98ecfda452497ab143f401..f7ab2ff2b7d210ef38967dbd051ce58a
 +                handle, () -> {
 +                    List<io.papermc.paper.threadedregions.ThreadedRegionizer.ThreadedRegion<io.papermc.paper.threadedregions.TickRegions.TickRegionData, io.papermc.paper.threadedregions.TickRegions.TickRegionSectionData>>
 +                        regions = new ArrayList<>();
-+                    handle.regioniser.computeForAllRegions(regions::add);
 +
 +                    waiter:
 +                    for (;;) {
 +                        java.util.concurrent.locks.LockSupport.parkNanos("waiting on next pass", 1_000_000);
++                        regions.clear();
++                        handle.regioniser.computeForAllRegions(regions::add);
 +
 +                        // check for alive regions, if we have one, continue waiting
 +                        boolean hasAliveRegion = false;
@@ -646,7 +647,7 @@ index f2c4370e9928bbccae98ecfda452497ab143f401..f7ab2ff2b7d210ef38967dbd051ce58a
  
      @Override
      public boolean unloadWorld(String name, boolean save) {
-@@ -2801,6 +2917,12 @@ public final class CraftServer implements Server {
+@@ -2801,6 +2918,12 @@ public final class CraftServer implements Server {
  
      @Override
      public void restart() {
@@ -659,7 +660,7 @@ index f2c4370e9928bbccae98ecfda452497ab143f401..f7ab2ff2b7d210ef38967dbd051ce58a
          org.spigotmc.RestartCommand.restart();
      }
  
-@@ -3095,4 +3217,24 @@ public final class CraftServer implements Server {
+@@ -3095,4 +3218,24 @@ public final class CraftServer implements Server {
          }
      }
      // Folia end - region TPS API
