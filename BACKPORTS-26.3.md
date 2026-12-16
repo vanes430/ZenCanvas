@@ -89,7 +89,7 @@
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
-| [`458a3a18`](https://github.com/CraftCanvasMC/Canvas/commit/458a3a18) | `TBD` | `TODO` | Add `AtomicBoolean hasVillageUpdates` in `PoiManager` so `PoiManager#tick` avoids synchronizing on `villageDistanceTracker` when there are no updates (Canvas#372 / Folia#530) |
+| [`458a3a18`](https://github.com/CraftCanvasMC/Canvas/commit/458a3a18) | `included` | `DONE` | Add `AtomicBoolean hasVillageUpdates` in `PoiManager` so `PoiManager#tick` avoids synchronizing on `villageDistanceTracker` when there are no updates (Canvas#372 / Folia#530) |
 | [`2aee8627`](https://github.com/CraftCanvasMC/Canvas/commit/2aee8627) | `TBD` | `TODO` | Add `networking.strip-lore-from-entity-items` option in `GlobalConfiguration` and `EntityDataSerializers` to skip encoding item lore for dropped items/frames/displays (#368) |
 | [`c43bd4ac`](https://github.com/CraftCanvasMC/Canvas/commit/c43bd4ac) | `TBD` | `TODO` | Use `TickThreadRunner#currentTickingWorldRegionizedData` field directly instead of `world.worldRegionData.get()` in `TickThread` entity checks |
 | [`0d51fb8c`](https://github.com/CraftCanvasMC/Canvas/commit/0d51fb8c) | `TBD` | `TODO` | Add range-based `TickThread.isTickThreadFor(world, minX, minZ, maxX, maxZ, buf)` upfront in `CollisionUtil` to skip per-chunk thread checks |

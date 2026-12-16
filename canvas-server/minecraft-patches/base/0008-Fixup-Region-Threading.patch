@@ -5377,6 +5377,34 @@ index 16017d819c28b077f732e2ef571eac179d24e323..4c44e09e1c4ab0c4fd11945b992302d9
          BlockState blockState = level.getBlockStateIfLoaded(target.pos()); // Paper - Prevent sync chunk loads when villagers try to find beds
          if (blockState == null) return false; // Paper - Prevent sync chunk loads when villagers try to find beds
          return target.pos().closerToCenterThan(body.position(), 2.0) && blockState.is(BlockTags.BEDS) && !blockState.getValue(BedBlock.OCCUPIED);
+diff --git a/net/minecraft/world/entity/ai/village/poi/PoiManager.java b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
+index 1fa4c194c9055cbaac8a1806e896014588817d8b..f4e6d09e8d125592bb9954c996e0362382ed99a8 100644
+--- a/net/minecraft/world/entity/ai/village/poi/PoiManager.java
++++ b/net/minecraft/world/entity/ai/village/poi/PoiManager.java
+@@ -52,6 +52,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+     // the vanilla tracker needs to be replaced because it does not support level removes, and we need level removes
+     // to support poi unloading
+     private final ca.spottedleaf.moonrise.common.misc.Delayed26WayDistancePropagator3D villageDistanceTracker = new ca.spottedleaf.moonrise.common.misc.Delayed26WayDistancePropagator3D();
++    private final java.util.concurrent.atomic.AtomicBoolean hasVillageUpdates = new java.util.concurrent.atomic.AtomicBoolean(); // Canvas - region threading
+ 
+     private static final int POI_DATA_SOURCE = 7;
+ 
+@@ -66,6 +67,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+         } else {
+             this.villageDistanceTracker.removeSource(section);
+         }
++        this.hasVillageUpdates.set(true); // Canvas - region threading
+         } // Folia - region threading
+     }
+ 
+@@ -438,6 +440,7 @@ public class PoiManager extends SectionStorage<PoiSection, PoiSection.Packed> im
+ 
+     @Override
+     public void tick(final BooleanSupplier haveTime) {
++        if (!this.hasVillageUpdates.compareAndSet(true, false)) return; // Canvas - region threading
+         synchronized (this.villageDistanceTracker) { // Folia - region threading
+         this.villageDistanceTracker.propagateUpdates(); // Paper - rewrite chunk system
+         } // Folia - region threading
 diff --git a/net/minecraft/world/entity/animal/allay/AllayAi.java b/net/minecraft/world/entity/animal/allay/AllayAi.java
 index 05436572581d369fe392566ec9c0afa8d8f03c6e..d3d489e79bada0bdefd82962cb7f6ac5e69a8d67 100644
 --- a/net/minecraft/world/entity/animal/allay/AllayAi.java
