@@ -413,7 +413,7 @@ public final class AffinitySchedulerThreadPool extends Scheduler {
 
         private final AtomicInteger scheduled = new AtomicInteger();
         private AffinitySchedulerThreadPool schedulerOwnedBy;
-        private TickThreadRunner ownedBy;
+        private volatile TickThreadRunner ownedBy;
         private final AtomicBoolean markedWithTasks = new AtomicBoolean(false);
 
         public boolean compareHasTasks() {
