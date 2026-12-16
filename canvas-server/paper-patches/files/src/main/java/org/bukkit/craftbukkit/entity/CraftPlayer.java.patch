@@ -1,6 +1,6 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -2118,6 +_,13 @@
+@@ -2111,6 +_,13 @@
          this.invertedVisibilityEntities.remove(entity.getUUID());
      }
  
@@ -14,7 +14,7 @@
      @Override
      public boolean canSee(Player player) {
          return this.canSee((org.bukkit.entity.Entity) player);
-@@ -2125,8 +_,14 @@
+@@ -2118,8 +_,14 @@
  
      @Override
      public boolean canSee(org.bukkit.entity.Entity entity) {
@@ -31,3 +31,16 @@
  
      public boolean canSeePlayer(UUID uuid) {
          org.bukkit.entity.Entity entity = this.getServer().getPlayer(uuid);
+@@ -2478,6 +_,12 @@
+     public void disconnect() {
+         this.conversationTracker.abandonAllConversations();
+         this.perm.clearPermissions();
++        // Canvas start - fix client world border leak
++        if (this.clientWorldBorder != null) {
++            this.clientWorldBorder.getHandle().removeListener(this.clientWorldBorderListener);
++            this.clientWorldBorder = null;
++        }
++        // Canvas end - fix client world border leak
+     }
+ 
+     @Override
