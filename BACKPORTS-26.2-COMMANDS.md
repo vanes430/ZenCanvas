@@ -13,8 +13,8 @@ Tracks the backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (
 | Category | Count |
 |---|---:|
 | Total commits tracked | 10 |
-| Completed | 5 |
-| Pending | 5 |
+| Completed | 6 |
+| Pending | 4 |
 
 ---
 
@@ -27,7 +27,7 @@ Tracks the backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (
 | [`d64886d6`](https://github.com/CraftCanvasMC/Canvas/commit/d64886d6) | `PENDING` | If scheduling failed run callback (`AbstractCommandExecution.java`) |
 | [`66e05fb3`](https://github.com/CraftCanvasMC/Canvas/commit/66e05fb3) | `PENDING` | Make CSEs not throw a runtime exception (`AbstractCommandExecution.java`) |
 | [`381a1757`](https://github.com/CraftCanvasMC/Canvas/commit/381a1757) | `PENDING` | Change `ac`/`pc` var names to Vanilla variants (`AdvancementCommands` `ExecutionCallbacks`) |
-| [`60523c66`](https://github.com/CraftCanvasMC/Canvas/commit/60523c66) | `PENDING` | Remove bossbar fetch thread check (`BossBarCommands#getBossBar`) |
+| [`60523c66`](https://github.com/CraftCanvasMC/Canvas/commit/60523c66) | `DONE` | Remove bossbar fetch thread check (`BossBarCommands#getBossBar`) |
 | [`16768923`](https://github.com/CraftCanvasMC/Canvas/commit/16768923) | `DONE` | Fix typo (`AbstractCommandExecution.java`) |
 | [`5c11f22b`](https://github.com/CraftCanvasMC/Canvas/commit/5c11f22b) | `DONE` | Improve error handling in ACE API (`AbstractCommandExecution.java`) |
 | [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `DONE` | Use `BlockPos.containing` instead of casting x/z to integers (`AbstractCommandExecution.java`) |

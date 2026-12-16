@@ -142,7 +142,7 @@
          CustomBossEvents events = source.getServer().getCustomBossEvents();
          if (events.get(id) != null) {
              throw ERROR_ALREADY_EXISTS.create(id.toString());
-@@ -333,17 +_,21 @@
+@@ -333,14 +_,17 @@
          );
          source.sendSuccess(() -> Component.translatable("commands.bossbar.create.success", event.getDisplayName()), true);
          return events.getEvents().size();
@@ -160,7 +160,3 @@
      }
  
      public static CustomBossEvent getBossBar(final CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-+        io.papermc.paper.threadedregions.RegionizedServer.ensureGlobalTickThread("Cannot get bossbar async"); // Canvas - region threading
-         Identifier id = IdentifierArgument.getId(context, "id");
-         CustomBossEvent event = context.getSource().getServer().getCustomBossEvents().get(id);
-         if (event == null) {
