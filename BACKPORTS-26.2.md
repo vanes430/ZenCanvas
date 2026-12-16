@@ -1,14 +1,14 @@
 # Backports from Canvas 26.2 (`CraftCanvasMC/Canvas`)
 
 > **Hub:** [BACKPORTS.md](BACKPORTS.md)  
-> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (36 ported on this branch)
+> **Source:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) (`ver/26.2` @ `a631d9d7`, GPL-3.0) · **Basis:** [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.1.2) (`ver/26.1.2` @ `abd7a65b`) · **Status:** IN PROGRESS (37 ported on this branch)
 
 Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). Items are ported individually from `ver/26.2` onto the `ver/26.1.2` basis; upstream version-bump commits are not ported wholesale.
 
 | Outcome | Count |
 |---|---:|
 | Ported fixes | 32 |
-| Ported performance | 4 |
+| Ported performance | 5 |
 | Deferred (temporary skip) | 11 |
 | Skipped (reason required) | 28 |
 
@@ -53,7 +53,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Performance (4)
+## Performance (5)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -61,6 +61,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`5d3c0856`](https://github.com/CraftCanvasMC/Canvas/commit/5d3c0856) | `included` | `DONE (adapted)` | Use Paper's cached `volatile locatorBarEnabled` flag in `RegionThreadingWaypointManager` instead of per-call gamerule lookups |
 | [`565ad42d`](https://github.com/CraftCanvasMC/Canvas/commit/565ad42d) | `included` | `DONE` | Optimize `EnderPearls#equals` and `#hashCode` (avoid varargs `Objects.hash` allocation and redundant class check) |
 | [`9435110b`](https://github.com/CraftCanvasMC/Canvas/commit/9435110b) | `included` | `DONE` | Add identity fast-path (`o == this`) to `EnderPearls.Pearl#equals` |
+| [`a806b29f`](https://github.com/CraftCanvasMC/Canvas/commit/a806b29f) | `included` | `DONE` | Optimize treasure map structure locating in `ChunkGenerator` (search at `maxSearchRadius` directly instead of scanning every ring) |
 
 ---
 
