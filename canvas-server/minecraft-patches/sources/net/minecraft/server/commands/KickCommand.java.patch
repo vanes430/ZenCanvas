@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/KickCommand.java
 +++ b/net/minecraft/server/commands/KickCommand.java
-@@ -39,20 +_,29 @@
+@@ -39,20 +_,28 @@
              throw ERROR_SINGLEPLAYER.create();
          }
  
@@ -33,11 +33,10 @@
 +                return io.canvasmc.canvas.command.execution.ExecutionCallbacks.incrementInt();
 +            })
 +            .onComplete((count, _,_) -> {
-+                if (count == 0) {
-+                    throw ERROR_KICKING_OWNER.create();
-+                }
-+                // else, the command feedback is handled in execution,
-+                // so we don't really care about anything else
++                // the command feedback is handled in execution, so we don't really care about anything else
++                // note: count is only 0 here if every target left before its task ran, which is not
++                //       the singleplayer owner case ERROR_KICKING_OWNER talks abt, so don't report it
++                // note: we are also not in singleplayer
 +                return count;
 +            })
 +            .start(source);
