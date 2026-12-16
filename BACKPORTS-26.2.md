@@ -14,7 +14,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Fixes (58)
+## Fixes (59)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -76,6 +76,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`73bef3f8`](https://github.com/CraftCanvasMC/Canvas/commit/73bef3f8) | `included` | `DONE` | Remove unused dead-code `MinecraftServer#haltCurrentRegion()` method |
 | [`992acfc9`](https://github.com/CraftCanvasMC/Canvas/commit/992acfc9) | `included` | `DONE` | Restore read-only `/datapack list` and `/datapack list enabled` without reloading `PackRepository` |
 | [`caecb9e0`](https://github.com/CraftCanvasMC/Canvas/commit/caecb9e0) | `included` | `DONE` | Add `entities.experienceOrbsImmuneToExplosions` world config and `ExperienceOrb#isInvulnerableToBase` override |
+| [`0c7cdcea`](https://github.com/CraftCanvasMC/Canvas/commit/0c7cdcea) | `included` | `DONE` | Fix `BiomeManager#getBiome` pruning lower-bound calculation (`minDistanceX/Y/Z` with `<=`) (#311) |
 
 ---
 
@@ -120,6 +121,8 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 | [`b3b09576`](https://github.com/CraftCanvasMC/Canvas/commit/b3b09576) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`abd7a65b` precipitation opt fixes). | Remove isRaining early-return in precipitation optimizations |
 | [`a6c7b343`](https://github.com/CraftCanvasMC/Canvas/commit/a6c7b343) | `SKIP` | Only contains Paper 26.2 API adaptations (`TeleportTransition.PassengerTeleportationMode`, `EndGatewayBlock#withCause()`, `PaperMSPTCommand`); no new Folia fixes for 26.1.2. | Update Upstream (Paper & Folia) |
 | [`28c39aec`](https://github.com/CraftCanvasMC/Canvas/commit/28c39aec) | `SKIP` | Breaking removal of legacy default-respawn-world config; not a bugfix or perf optimization, kept for 26.1.2 config compatibility. | Remove config that no longer is applicable |
+| [`bf8da26e`](https://github.com/CraftCanvasMC/Canvas/commit/bf8da26e) | `SKIP` | Prep for 26.2 Affinity scheduler rewrite that removes existing 26.1.2 `midTickTasks`/`workStealing` config toggles. | Remove mid tick tasks and work stealing configs, keep enabled |
+| [`6390316b`](https://github.com/CraftCanvasMC/Canvas/commit/6390316b) | `SKIP` | Large 15-file removal of C2ME/structure chunkgen opts and config keys (#292); kept in 26.1.2 to preserve config compatibility. | Remove ineffective chunkgen opts (#292) |
 | [`2f391488`](https://github.com/CraftCanvasMC/Canvas/commit/2f391488) | `SKIP` | 26.2-specific outdated AT cleanup (`[ci-skip]`); 26.1.2 patches still rely on existing AT entries. | [ci-skip] remove outdated ATs |
 | [`4944078a`](https://github.com/CraftCanvasMC/Canvas/commit/4944078a) | `SKIP` | Branch commit duplicated by PR #268 squash commit `4c842889` (`Pull Folia#391 (#268)`). | Pull Folia#391 |
 | [`f7eb5590`](https://github.com/CraftCanvasMC/Canvas/commit/f7eb5590) | `ALREADY-PRESENT` | Already backported in `ver/26.1.2` basis (`453a372d` restoration of Paper `enablePlayerCollisions` config). | Fix the Paper enablePlayerCollisions option (#266) |
