@@ -13,8 +13,8 @@ Tracks the backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (
 | Category | Count |
 |---|---:|
 | Total commits tracked | 10 |
-| Completed | 2 |
-| Pending | 8 |
+| Completed | 3 |
+| Pending | 7 |
 
 ---
 
@@ -30,5 +30,5 @@ Tracks the backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (
 | [`60523c66`](https://github.com/CraftCanvasMC/Canvas/commit/60523c66) | `PENDING` | Remove bossbar fetch thread check (`BossBarCommands#getBossBar`) |
 | [`16768923`](https://github.com/CraftCanvasMC/Canvas/commit/16768923) | `PENDING` | Fix typo (`AbstractCommandExecution.java`) |
 | [`5c11f22b`](https://github.com/CraftCanvasMC/Canvas/commit/5c11f22b) | `PENDING` | Improve error handling in ACE API (`AbstractCommandExecution.java`) |
-| [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `PENDING` | Use `BlockPos.containing` instead of casting x/z to integers (`AbstractCommandExecution.java`) |
+| [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `DONE` | Use `BlockPos.containing` instead of casting x/z to integers (`AbstractCommandExecution.java`) |
 | [`7aed2223`](https://github.com/CraftCanvasMC/Canvas/commit/7aed2223) | `DONE` | Remove unused import (`AbstractCommandExecution.java`) |
