@@ -71,7 +71,8 @@
 +                // teleport the owner
 +                final Entity entity = this.getOwnerRaw();
                  if (entity != null) {
-                     attemptTeleport(entity, (ServerLevel)this.level(), this.position());
+-                    attemptTeleport(entity, (ServerLevel)this.level(), this.position());
++                    attemptTeleport(entity, (ServerLevel) this.level(), this.oldPosition());
                  }
 +
 +                // discard after teleport
