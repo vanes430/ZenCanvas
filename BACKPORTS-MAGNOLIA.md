@@ -12,7 +12,7 @@
 |---|---|---|---|
 | M#001 | `5d727285` | SKIP / ALREADY-PRESENT | Paper 26.4 upstream ref bump & patch context refresh only |
 | M#002 | `6e687814` | SKIP / ALREADY-PRESENT | Paper 26.4 `paperRef` bump in `gradle.properties` only |
-| M#003 | `9810b570` | FIX | World unload hangs on plugin teleports & loses players in transit (`0004-Region-Threading.patch`); sends in-transit players back on region stop |
+| M#003 | `9810b570` | FIX (`DONE`) | World unload hangs on plugin teleports & loses players in transit (`0004-Region-Threading.patch`); sends in-transit players back on region stop |
 | M#004 | `e55e13ea` | PERFORMANCE | Replaces `LongOpenHashSet` with flat bitset/bounds array in `PoiAccess` BFS & `PoiManager` |
 | M#005 | `10b9fad7` | PERFORMANCE | Short-circuits `PoiCompetitorScan` job-site POI lookup if no nearby villager claims it |
 | M#006 | `7f9a6aa7` | PERFORMANCE | Counts mobs for `NaturalSpawner` from region loaded entities instead of scanning chunk slices |

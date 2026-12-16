@@ -82,6 +82,19 @@ public class WorldShutdownThread extends RegionShutdownThread {
             regions = theWaiter.get();
         LOGGER.info("Beginning shutdown of {}", getWorldName());
 
+        // players still on their way into this world will never be placed
+        // now that its regions stopped, so we send them back
+
+        for (final ServerLevel.PendingTeleport pendingTeleport : this.level.removeAllRegionTeleports()) {
+            final net.minecraft.world.entity.Entity.EntityTreeNode passengerTree = pendingTeleport.rootVehicle();
+            if (passengerTree.hasPlayer()) {
+                // this thread passes every ownership check, so the chunk loads of the world it goes back to run on the global tick
+                RegionizedServer.getInstance().addTask(pendingTeleport.placeBack());
+            } else {
+                this.level.pushPendingTeleport(pendingTeleport);
+            }
+        }
+
         // we have to do the following in the following order:
 
         // - halt world chunk system

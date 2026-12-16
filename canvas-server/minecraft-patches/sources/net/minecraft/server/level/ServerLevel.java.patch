@@ -30,6 +30,15 @@
      public final io.canvasmc.canvas.util.ticket.TicketHolder<io.canvasmc.canvas.util.ticket.UnloadTicket>
          canvas$unloadTicket = new io.canvasmc.canvas.util.ticket.TicketHolder<>();
      // this lock should be used whenever we need to check or modify the unload state of the world
+@@ -747,7 +_,7 @@
+     }
+     // Canvas end - region threading
+ 
+-    public static final record PendingTeleport(Entity.EntityTreeNode rootVehicle, Vec3 to) {}
++    public static final record PendingTeleport(Entity.EntityTreeNode rootVehicle, Vec3 to, Runnable placeBack) {} // Canvas - region threading
+     private final it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<PendingTeleport> pendingTeleports = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
+ 
+     public long lastMapAutoSave = System.nanoTime();
 @@ -1038,71 +_,84 @@
      // Paper start - optimise random ticking
      private final io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource simpleRandom = io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource.INSTANCE; // Folia - region threading

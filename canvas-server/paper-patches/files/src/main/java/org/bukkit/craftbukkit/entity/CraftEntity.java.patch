@@ -1,0 +1,13 @@
+--- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
++++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+@@ -1139,9 +_,7 @@
+                 locationClone.getYaw(), locationClone.getPitch(), net.minecraft.world.phys.Vec3.ZERO,
+                 cause == null ? TeleportCause.UNKNOWN : cause,
+                 Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS, // preserve behavior with old API: dismount the entity so it can teleport
+-                (Entity entityTp) -> {
+-                    ret.complete(Boolean.TRUE);
+-                }
++                (Entity teleported) -> ret.complete(teleported != null ? Boolean.TRUE : Boolean.FALSE) // Canvas - region threading
+             );
+             if (!success) {
+                 ret.complete(Boolean.FALSE);

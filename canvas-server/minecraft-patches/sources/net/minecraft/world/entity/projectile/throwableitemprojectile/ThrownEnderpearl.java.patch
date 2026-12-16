@@ -27,7 +27,11 @@
                  }
  
                  if (onPortalCooldown) {
-@@ -109,16 +_,16 @@
+@@ -106,19 +_,20 @@
+                     // chunk could have been unloaded
+                     Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS | Entity.TELEPORT_FLAG_LOAD_CHUNK,
+                     (Entity teleported) -> {
++                        if (teleported == null) return; // Canvas - region threading
                          // entity is now an invalid reference, do not use it, instead use teleported
                          if (teleported instanceof ServerPlayer player) {
                              // connection teleport is already done
