@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/SaveAllCommand.java
 +++ b/net/minecraft/server/commands/SaveAllCommand.java
-@@ -23,48 +_,110 @@
+@@ -23,48 +_,120 @@
      private static int saveAll(final CommandSourceStack source, final boolean flush) throws CommandSyntaxException {
          source.sendSuccess(() -> Component.translatable("commands.save.saving"), false);
          MinecraftServer server = source.getServer();
@@ -108,6 +108,16 @@
 +                            server.sendLowDiskSpaceWarning();
 +                        }
 +
++                        // Canvas start - async player data saves
++                        if (flush) {
++                            // never park a tick thread on player data writes
++                            net.minecraft.util.Util.ioPool().execute(() -> {
++                                server.getPlayerList().playerIo.awaitPendingSaves();
++                                regionizedServer.scheduleToOrExecute(() -> source.sendSuccess(() -> Component.translatable("commands.save.success"), true));
++                            });
++                            return;
++                        }
++                        // Canvas end - async player data saves
 +                        // now we have warned, so we can send success
 +                        source.sendSuccess(() -> Component.translatable("commands.save.success"), true);
 +                    }

@@ -32,6 +32,14 @@
      // Folia end - region threading
  
      public void stopServer() { // Folia - region threading - public
+@@ -1142,6 +_,7 @@
+         // Folia end - region threading
+         this.savedDataStorage.close();
+         this.resources.close();
++        this.playerDataStorage.awaitPendingSaves(); // Canvas - async player data saves
+ 
+         try {
+             this.storageSource.close();
 @@ -1358,11 +_,7 @@
                  LOGGER.info("*************************************************************************************");
              }

@@ -9,3 +9,12 @@
                      invalidPlayerWorld[0] = true;
                  }
              }
+@@ -364,7 +_,7 @@
+                         org.bukkit.craftbukkit.entity.CraftPlayer craftPlayer = player.getBukkitEntity();
+                         // Only update first played if it is older than the one we have
+                         long modified = new java.io.File(net.minecraft.server.network.config.PrepareSpawnTask.this.server.playerDataStorage.getPlayerDir(), player.getStringUUID() + ".dat").lastModified();
+-                        if (modified < craftPlayer.getFirstPlayed()) {
++                        if (modified != 0L && modified < craftPlayer.getFirstPlayed()) { // Canvas - async player data saves - the first save may not be on disk yet
+                             craftPlayer.setFirstPlayed(modified);
+                         }
+                         return tag;
