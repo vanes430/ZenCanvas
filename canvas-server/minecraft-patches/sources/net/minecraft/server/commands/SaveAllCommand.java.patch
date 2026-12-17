@@ -1,6 +1,6 @@
 --- a/net/minecraft/server/commands/SaveAllCommand.java
 +++ b/net/minecraft/server/commands/SaveAllCommand.java
-@@ -23,48 +_,110 @@
+@@ -23,48 +_,122 @@
      private static int saveAll(final CommandSourceStack source, final boolean flush) throws CommandSyntaxException {
          source.sendSuccess(() -> Component.translatable("commands.save.saving"), false);
          MinecraftServer server = source.getServer();
@@ -108,12 +108,24 @@
 +                            server.sendLowDiskSpaceWarning();
 +                        }
 +
++                        // Canvas start - async player data saves
++                        if (flush) {
++                            // never park a tick thread on player data writes
++                            net.minecraft.util.Util.ioPool().execute(() -> {
++                                server.getPlayerList().playerIo.awaitPendingSaves();
++                                regionizedServer.scheduleToOrExecute(() -> source.sendSuccess(() -> Component.translatable("commands.save.success"), true));
++                            });
++                            return;
++                        }
++                        // Canvas end - async player data saves
 +                        // now we have warned, so we can send success
 +                        source.sendSuccess(() -> Component.translatable("commands.save.success"), true);
 +                    }
 +                }
 +            };
 +
++            // held until every region has its ticket, so one saving early can't finish the count
++            count.incrementAndGet();
 +            for (final net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
 +                level.regioniser.computeForAllRegions((region) -> {
 +
@@ -137,18 +149,18 @@
 +                        new io.canvasmc.canvas.util.ticket.SaveAllTicket(callback, (Throwable thrown) -> {
 +                            source.sendFailure(Component.literal(ERROR_FAILED.create().getMessage()));
 +                            MinecraftServer.LOGGER.error(ERROR_FAILED.create().getMessage(), thrown);
-+                        }, flush)
++                        }, flush), io.canvasmc.canvas.util.ticket.SaveAllTicket::and
 +                    );
 +                });
 +            }
 +
 +            if (total.get() == 0) {
 +                source.sendSuccess(() -> Component.literal("No regions to save"), true);
-+                callback.run();
 +            }
 +            else {
 +                source.sendSuccess(() -> Component.literal("Saving " + total.get() + " regions"), true);
 +            }
++            callback.run();
 +        });
 +    }
 +    // Canvas end - region threading

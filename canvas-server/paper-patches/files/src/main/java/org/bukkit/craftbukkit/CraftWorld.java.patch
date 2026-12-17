@@ -9,3 +9,52 @@
          }
          return size;
      }
+@@ -409,14 +_,33 @@
+     @Override
+     public boolean isChunkGenerated(int x, int z) {
+         // Paper start - Fix this method
+-        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.getHandle(), x, z)) { // Folia - region threading
+-            return java.util.concurrent.CompletableFuture.supplyAsync(() -> {
+-                return CraftWorld.this.isChunkGenerated(x, z);
+-            }, (run) -> { io.papermc.paper.threadedregions.RegionizedServer.getInstance().taskQueue.queueChunkTask(this.getHandle(), x, z, run);}).join(); // Folia - region threading
+-        }
+         ChunkAccess chunk = world.getChunkSource().getChunkAtImmediately(x, z);
+         if (chunk != null) {
+-            return chunk instanceof ImposterProtoChunk || chunk instanceof net.minecraft.world.level.chunk.LevelChunk;
++            return chunk instanceof ImposterProtoChunk || chunk instanceof net.minecraft.world.level.chunk.LevelChunk
++                || ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkTaskScheduler.isGeneratedTo(chunk.getPersistedStatus(), chunk.getBelowZeroRetrogen(), ChunkStatus.FULL); // Canvas - fix retrogen chunk loads
++        }
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.getHandle(), x, z)) { // Folia - region threading
++            // Canvas start - region threading - waiting on the owning region can deadlock a region thread, so read the chunk without it
++            try {
++                final net.minecraft.nbt.CompoundTag data = ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.loadData(
++                    this.world, x, z, ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.RegionFileType.CHUNK_DATA,
++                    ca.spottedleaf.moonrise.patches.chunk_system.io.MoonriseRegionFileIO.getIOBlockingPriorityForCurrentThread()
++                );
++                if (data == null || net.minecraft.nbt.NbtUtils.getDataVersion(data) > net.minecraft.SharedConstants.getCurrentVersion().dataVersion().version()) {
++                    return false;
++                }
++                // Canvas start - fix retrogen chunk loads
++                final net.minecraft.nbt.CompoundTag upgraded = this.world.getChunkSource().chunkMap.upgradeChunkTag(data);
++                return ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkTaskScheduler.isGeneratedTo(
++                    net.minecraft.world.level.chunk.storage.SerializableChunkData.getChunkStatusFromTag(upgraded),
++                    upgraded.read("below_zero_retrogen", net.minecraft.world.level.levelgen.BelowZeroRetrogen.CODEC).orElse(null), ChunkStatus.FULL
++                );
++                // Canvas end - fix retrogen chunk loads
++            } catch (final java.io.IOException | RuntimeException ex) {
++                net.minecraft.server.MinecraftServer.LOGGER.error("Failed to read chunk data at ({}, {})", x, z, ex);
++                return false;
++            }
++            // Canvas end - region threading
+         }
+         final java.util.concurrent.CompletableFuture<ChunkAccess> future = new java.util.concurrent.CompletableFuture<>();
+         ca.spottedleaf.moonrise.common.PlatformHooks.get().scheduleChunkLoad(
+@@ -425,7 +_,7 @@
+         world.getChunkSource().mainThreadProcessor.managedBlock(future::isDone);
+         return future.thenApply(c -> {
+             if (c != null) {
+-                return c.getPersistedStatus() == ChunkStatus.FULL;
++                return ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkTaskScheduler.isGeneratedTo(c.getPersistedStatus(), c.getBelowZeroRetrogen(), ChunkStatus.FULL); // Canvas - fix retrogen chunk loads
+             }
+             return false;
+         }).join();

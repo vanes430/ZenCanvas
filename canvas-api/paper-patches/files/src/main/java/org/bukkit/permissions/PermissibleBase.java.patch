@@ -1,0 +1,25 @@
+--- a/src/main/java/org/bukkit/permissions/PermissibleBase.java
++++ b/src/main/java/org/bukkit/permissions/PermissibleBase.java
+@@ -105,6 +_,22 @@
+         return perm.getDefault().getValue(isOp());
+     }
+ 
++    // Canvas start - permission resolver
++    /**
++     * Gets the value a plugin's {@link PermissionAttachment} gives a permission, ignoring the defaults.
++     *
++     * @param name the permission's name
++     * @return the attachment's value, or null when no attachment sets it
++     */
++    @Nullable
++    @org.jetbrains.annotations.ApiStatus.Internal
++    public PermissionAttachmentInfo getAttachedPermission(@NotNull String name) {
++        PermissionAttachmentInfo info = permissions.get(name.toLowerCase(Locale.ROOT));
++
++        return info == null || info.getAttachment() == null ? null : info;
++    }
++    // Canvas end - permission resolver
++
+     @Override
+     @NotNull
+     public synchronized PermissionAttachment addAttachment(@NotNull Plugin plugin, @NotNull String name, boolean value) { // Paper - synchronized

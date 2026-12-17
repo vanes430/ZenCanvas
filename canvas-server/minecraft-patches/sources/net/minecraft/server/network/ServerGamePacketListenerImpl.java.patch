@@ -128,7 +128,7 @@
          PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
          if (this.player.canUseGameMasterBlocks()) {
              BlockPos blockPos = packet.getPos();
-+            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.player.level(), blockPos)) { // Canvas - region threading - do not handle off-region packets
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.player.level(), blockPos, StructureBlockEntity.MAX_OFFSET_PER_AXIS + StructureBlockEntity.MAX_SIZE_PER_AXIS)) { // Canvas - region threading - do not handle off-region packets
 +                return;
 +            }
              BlockState state = this.player.level().getBlockState(blockPos);
@@ -144,7 +144,7 @@
              BlockState initialState = this.player.level().getBlockState(blockPos);
              if (this.player.level().getBlockEntity(blockPos) instanceof TestBlockEntity testBlock) {
                  testBlock.setMode(packet.mode());
-@@ -1281,6 +_,9 @@
+@@ -1281,10 +_,20 @@
      public void handleTestInstanceBlockAction(final ServerboundTestInstanceBlockActionPacket packet) {
          PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
          BlockPos pos = packet.pos();
@@ -154,6 +154,17 @@
          if (this.player.canUseGameMasterBlocks() && this.player.level().getBlockEntity(pos) instanceof TestInstanceBlockEntity blockEntity) {
              if (packet.action() != ServerboundTestInstanceBlockActionPacket.Action.QUERY
                  && packet.action() != ServerboundTestInstanceBlockActionPacket.Action.INIT) {
+                 blockEntity.set(packet.data());
++                // Canvas start - region threading
++                // a test reaches its size or its template's, turned any way about its corner, and the barriers around it
++                final Vec3i size = blockEntity.getSize();
++                final Vec3i template = packet.data().test().flatMap(test -> TestInstanceBlockEntity.getStructureSize(this.player.level(), test)).orElse(Vec3i.ZERO);
++                final int reach = Math.max(Math.max(Math.abs(size.getX()), Math.abs(size.getZ())), Math.max(template.getX(), template.getZ())) + 1;
++                if (packet.action() != ServerboundTestInstanceBlockActionPacket.Action.SET && !ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.player.level(), blockEntity.getTestBounds().inflate(reach))) return;
++                // Canvas end - region threading
+                 if (packet.action() == ServerboundTestInstanceBlockActionPacket.Action.RESET) {
+                     blockEntity.resetTest(this.player::sendSystemMessage);
+                 } else if (packet.action() == ServerboundTestInstanceBlockActionPacket.Action.SAVE) {
 @@ -1326,6 +_,9 @@
          PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
          if (this.player.canUseGameMasterBlocks()) {
@@ -169,7 +180,7 @@
      public void handleJigsawGenerate(final ServerboundJigsawGeneratePacket packet) {
          PacketUtils.ensureRunningOnSameThread(packet, this, this.player.level());
 -        if (this.player.canUseGameMasterBlocks()) {
-+        if (this.player.canUseGameMasterBlocks() && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.player.level(), packet.getPos())) { // Canvas - region threading
++        if (this.player.canUseGameMasterBlocks() && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.player.level(), packet.getPos(), net.minecraft.world.level.levelgen.structure.structures.JigsawStructure.MAX_TOTAL_STRUCTURE_RANGE + StructureBlockEntity.MAX_SIZE_PER_AXIS)) { // Canvas - region threading
              BlockPos blockPos = packet.getPos();
              if (this.player.level().getBlockEntity(blockPos) instanceof JigsawBlockEntity jigsaw) {
                  jigsaw.generate(this.player.level(), packet.levels(), packet.keepJigsaws());
@@ -255,6 +266,23 @@
                          } else {
                              // Else we increment the drop count and check the amount.
                              this.dropCount++;
+@@ -2325,7 +_,7 @@
+             for (ServerLevel level : this.server.getAllLevels()) {
+                 Entity entity = packet.getEntity(level);
+                 if (entity != null) {
+-                    io.papermc.paper.threadedregions.TeleportUtils.teleport(this.player, false, entity, null, null, Entity.TELEPORT_FLAG_LOAD_CHUNK, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.SPECTATE, null); // Folia - region threading
++                    io.papermc.paper.threadedregions.TeleportUtils.teleport(this.player, false, entity, false, Entity.TELEPORT_FLAG_LOAD_CHUNK, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.SPECTATE, null); // Folia - region threading // Canvas - region threading
+                     return;
+                 }
+             }
+@@ -2372,6 +_,7 @@
+         quitMessage = quitMessage == null ? this.server.getPlayerList().remove(this.player) : this.server.getPlayerList().remove(this.player, quitMessage); // Paper - pass in quitMessage to fix kick message not being used
+         if (!this.hackSwitchingConfig) this.disconnectPos = this.player.chunkPosition(); // Folia - region threading - note: only set after removing, since it can tick the player
+         if (!this.hackSwitchingConfig) this.player.level().moonrise$getChunkTaskScheduler().chunkHolderManager.addTicketAtLevel(DISCONNECT_TICKET, this.disconnectPos, ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL, this.disconnectTicketId); // Folia - region threading - force chunk to be loaded so that the region is not lost
++        this.player.exitEndCredits(); // Canvas - region threading - release the end credits tickets if the player disconnects mid credits
+         if ((quitMessage != null) && !quitMessage.equals(net.kyori.adventure.text.Component.empty())) {
+             this.server.getPlayerList().broadcastSystemMessage(PaperAdventure.asVanilla(quitMessage), false);
+             // Paper end - Adventure
 @@ -2420,7 +_,7 @@
      public void handleChat(final ServerboundChatPacket packet) {
          // CraftBukkit start - async chat
@@ -273,6 +301,17 @@
              LOGGER.error(
                  "Received unsigned command packet from {}, but the command requires signable arguments: {}", this.player.getGameProfile().name(), command
              );
+@@ -2691,9 +_,8 @@
+         if (rawMessage.isEmpty()) {
+             LOGGER.warn("{} tried to send an empty message", this.player.getScoreboardName());
+         } else if (this.getCraftPlayer().isConversing()) {
+-            if (true) throw new UnsupportedOperationException(); // Folia - region threading
+             final String conversationInput = rawMessage;
+-            this.server.processQueue.add(() -> ServerGamePacketListenerImpl.this.getCraftPlayer().acceptConversationInput(conversationInput));
++            this.player.getBukkitEntity().taskScheduler.scheduleOrExecute((final ServerPlayer ignored) -> this.getCraftPlayer().acceptConversationInput(conversationInput)); // Canvas - region threading
+         } else if (this.player.getChatVisibility() == ChatVisiblity.SYSTEM) { // Re-add "Command Only" flag check
+             this.send(new ClientboundSystemChatPacket(Component.translatable("chat.cannotSend").withStyle(ChatFormatting.RED), false));
+         } else {
 @@ -2905,7 +_,7 @@
          this.removePlayerFromWorld();
          } finally { // Folia start - rewrite login process - move connection ownership to global region

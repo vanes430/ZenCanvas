@@ -1,9 +1,11 @@
 --- a/net/minecraft/world/item/crafting/ShapelessRecipe.java
 +++ b/net/minecraft/world/item/crafting/ShapelessRecipe.java
-@@ -38,10 +_,18 @@
+@@ -37,11 +_,19 @@
+     );
      public static final RecipeSerializer<ShapelessRecipe> SERIALIZER = new RecipeSerializer<>(MAP_CODEC, STREAM_CODEC);
      private final ItemStackTemplate result;
-     private final List<Ingredient> ingredients;
+-    private final List<Ingredient> ingredients;
++    public final List<Ingredient> ingredients;
 +    private final boolean isBukkit; // Pufferfish
  
 +    // Pufferfish start
@@ -15,7 +17,7 @@
 +
 +    public ShapelessRecipe(
 +        final Recipe.CommonInfo commonInfo, final CraftingRecipe.CraftingBookInfo bookInfo, final ItemStackTemplate result, final List<Ingredient> ingredients, final boolean isBukkit
-+    ) { this.isBukkit = isBukkit; // Pufferfish end
++    ) { this.isBukkit = isBukkit || ingredients.stream().anyMatch(Ingredient::isExact); // Pufferfish end // Canvas - fix shapeless recipe matching
          super(commonInfo, bookInfo);
          this.result = result;
          this.ingredients = ingredients;
@@ -24,7 +26,7 @@
      @Override
      public boolean matches(final CraftingInput input, final Level level) {
 +        // Pufferfish start
-+        if (!this.isBukkit) {
++        if (!this.isBukkit && input.ingredientCount() == this.ingredients.size()) { // Canvas - fix shapeless recipe matching
 +            java.util.List<Ingredient> ingredients = com.google.common.collect.Lists.newArrayList(this.ingredients.toArray(new Ingredient[0]));
 +
 +            inventory: for (int index = 0; index < input.size(); index++) {
@@ -37,11 +39,11 @@
 +                            continue inventory;
 +                        }
 +                    }
-+                    return false;
++                    break inventory; // Canvas - fix shapeless recipe matching
 +                }
 +            }
 +
-+            return ingredients.isEmpty();
++            if (ingredients.isEmpty()) return true; // Canvas - fix shapeless recipe matching
 +        }
 +        // Pufferfish end
          // Paper start - Improve exact choice recipe ingredients & unwrap ternary

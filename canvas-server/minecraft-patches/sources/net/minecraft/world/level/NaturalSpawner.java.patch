@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -69,24 +_,49 @@
+@@ -69,55 +_,273 @@
          final LocalMobCapCalculator localMobCapCalculator
      ) {
          // Paper start - Optional per player mob spawns
@@ -40,49 +40,37 @@
          Object2IntOpenHashMap<MobCategory> mobCounts = new Object2IntOpenHashMap<>();
  
 -        for (Entity entity : entities) {
--            if (!(entity instanceof Mob mob && (mob.isPersistenceRequired() || mob.requiresCustomPersistence()))) {
 +        // Canvas start - optimize natural spawning
 +        final boolean perPlayerMobSpawning = worldData.world.paperConfig().entities.spawning.perPlayerMobSpawns;
-+        // optimized iteration path, go by chunks
-+        for (LevelChunk chunk : worldData.getChunks().getRawDataUnchecked()) {
-+            if (chunk == null) continue; // unlikely, but check to be sure
-+            for (Entity entity : chunk.moonrise$getChunkHolder().getEntityChunk().getEntityArr()) {
-+                if (entity == null) continue; // very likely, must check
-                 MobCategory category = entity.getType().getCategory();
++        // Canvas start - parallel mob count
++        if (canvas$countInSlices(worldData.getLoadedEntities(), worldData.world, worldData, localMobCapCalculator, countMobs, perPlayerMobSpawning, limits, spawnPotential, mobCounts)) {
++            return new NaturalSpawner.SpawnState(spawnableChunkCount, mobCounts, spawnPotential, localMobCapCalculator, worldData, limits);
++        }
++        // Canvas end - parallel mob count
++        // count the region's loaded entities, with the cheap checks first
++        for (Entity entity : worldData.getLoadedEntities()) {
++            MobCategory category = entity.getType().getCategory();
++            // if we skip because we hit the limit, it won't change the outcome, since if it skips because
++            // of the limit hit, the category will be filtered anyway later
++            if (category == MobCategory.MISC) continue;
++            final boolean shouldSkipBecauseOfLimit = limits[category.ordinal()] <= mobCounts.getInt(category);
++            if (!perPlayerMobSpawning && shouldSkipBecauseOfLimit) continue;
+             if (!(entity instanceof Mob mob && (mob.isPersistenceRequired() || mob.requiresCustomPersistence()))) {
+-                MobCategory category = entity.getType().getCategory();
 -                if (category != MobCategory.MISC) {
-+                // if we skip because we hit the limit, it won't change the outcome, since if it skips because
-+                // of the limit hit, the category will be filtered anyway later
-+                if (category == MobCategory.MISC) continue;
-+                final boolean shouldSkipBecauseOfLimit = limits[category.ordinal()] <= mobCounts.getInt(category);
-+                if (!perPlayerMobSpawning && shouldSkipBecauseOfLimit) continue;
-+                if (!(entity instanceof Mob mob && (mob.isPersistenceRequired() || mob.requiresCustomPersistence()))) {
-                     // Paper start - Only count natural spawns
-                     if (!entity.level().paperConfig().entities.spawning.countAllMobsForSpawning &&
-                         !(entity.spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL ||
-@@ -95,28 +_,44 @@
-                     }
-                     // Paper end - Only count natural spawns
-                     BlockPos pos = entity.blockPosition();
+-                    // Paper start - Only count natural spawns
+-                    if (!entity.level().paperConfig().entities.spawning.countAllMobsForSpawning &&
+-                        !(entity.spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL ||
+-                            entity.spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CHUNK_GEN)) {
+-                        continue;
+-                    }
+-                    // Paper end - Only count natural spawns
+-                    BlockPos pos = entity.blockPosition();
 -                    chunkGetter.query(ChunkPos.pack(pos), chunk -> {
-+
-+                    // getting the rough biome is expensive, if we are skipping because of
-+                    // the limit, why tf are we gonna do this, since there is no impact by skipping this anyway
-+
-+                    // the only real reason we don't skip the full thing with per-player mob spawns is because
-+                    // per-player mob spawns require 'updatePlayerMobTypeMap' to be called for accurate spawning
-+
-+                    // as a result, if we are doing per-player spawning, we try and skip as much as possible to
-+                    // reduce expensive CPU time without costing vanilla mob spawning functionality
-+
-+                    // Note: this should be safe, this only effects the rate of spawning, and specifically for a
-+                    // few mobs for a few nether biomes, so farms shouldn't be impacted
-+                    if (!perPlayerMobSpawning || !shouldSkipBecauseOfLimit) {
-+                        // only do this lookup if we aren't using per-player spawns(since we skip above), and
-+                        // if we are doing per-player mob spawning and not over the limit yet
-                         MobSpawnSettings.MobSpawnCost mobSpawnCost = getRoughBiome(pos, chunk).getMobSettings().getMobSpawnCost(entity.getType());
-                         if (mobSpawnCost != null) {
-                             spawnPotential.addCharge(entity.blockPosition(), mobSpawnCost.charge());
-                         }
+-                        MobSpawnSettings.MobSpawnCost mobSpawnCost = getRoughBiome(pos, chunk).getMobSettings().getMobSpawnCost(entity.getType());
+-                        if (mobSpawnCost != null) {
+-                            spawnPotential.addCharge(entity.blockPosition(), mobSpawnCost.charge());
+-                        }
 -
 -                        if (localMobCapCalculator != null && entity instanceof Mob) { // Paper - Optional per player mob spawns
 -                            localMobCapCalculator.addMob(chunk.getPos(), category);
@@ -95,29 +83,237 @@
 -                        }
 -                        // Paper end - Optional per player mob spawns
 -                    });
-+                    }
-+
-+                    // only runs if we are not doing per-player
-+                    if (localMobCapCalculator != null && entity instanceof Mob) {
-+                        localMobCapCalculator.addMob(chunk.getPos(), category);
-+                    }
-+
-+                    mobCounts.addTo(category, 1);
-+                    // Paper start - Optional per player mob spawns
-+                    if (countMobs) {
-+                        chunk.level.getChunkSource().chunkMap.updatePlayerMobTypeMap(entity);
-+                    }
-+                    // Paper end - Optional per player mob spawns
-                 }
-             }
-         }
-+        // Canvas end - optimize natural spawning
- 
+-                }
+-            }
+-        }
+-
 -        return new NaturalSpawner.SpawnState(spawnableChunkCount, mobCounts, spawnPotential, localMobCapCalculator);
+-    }
++                // Paper start - Only count natural spawns
++                if (!entity.level().paperConfig().entities.spawning.countAllMobsForSpawning &&
++                    !(entity.spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL ||
++                        entity.spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CHUNK_GEN)) {
++                    continue;
++                }
++                // Paper end - Only count natural spawns
++                BlockPos pos = entity.blockPosition();
++                final LevelChunk chunk = worldData.world.getChunkSource().moonrise$getFullChunkIfLoaded(pos.getX() >> 4, pos.getZ() >> 4);
++                if (chunk == null) continue;
++
++                // getting the rough biome is expensive, if we are skipping because of
++                // the limit, why tf are we gonna do this, since there is no impact by skipping this anyway
++
++                // the only real reason we don't skip the full thing with per-player mob spawns is because
++                // per-player mob spawns require 'updatePlayerMobTypeMap' to be called for accurate spawning
++
++                // as a result, if we are doing per-player spawning, we try and skip as much as possible to
++                // reduce expensive CPU time without costing vanilla mob spawning functionality
++
++                // Note: this should be safe, this only effects the rate of spawning, and specifically for a
++                // few mobs for a few nether biomes, so farms shouldn't be impacted
++                if ((!perPlayerMobSpawning || !shouldSkipBecauseOfLimit) && worldData.world.canvas$mayHaveSpawnCost(entity.getType())) { // Canvas - optimize natural spawning
++                    // only do this lookup if we aren't using per-player spawns(since we skip above), and
++                    // if we are doing per-player mob spawning and not over the limit yet
++                    MobSpawnSettings.MobSpawnCost mobSpawnCost = getRoughBiome(pos, chunk).getMobSettings().getMobSpawnCost(entity.getType());
++                    if (mobSpawnCost != null) {
++                        spawnPotential.addCharge(entity.blockPosition(), mobSpawnCost.charge());
++                    }
++                }
++
++                // only runs if we are not doing per-player
++                if (localMobCapCalculator != null && entity instanceof Mob) {
++                    localMobCapCalculator.addMob(chunk.getPos(), category);
++                }
++
++                mobCounts.addTo(category, 1);
++                // Paper start - Optional per player mob spawns
++                if (countMobs) {
++                    chunk.level.getChunkSource().chunkMap.updatePlayerMobTypeMap(entity);
++                }
++                // Paper end - Optional per player mob spawns
++            }
++        }
++        // Canvas end - optimize natural spawning
++
 +        return new NaturalSpawner.SpawnState(spawnableChunkCount, mobCounts, spawnPotential, localMobCapCalculator, worldData, limits); // Canvas - optimize natural spawning
-     }
++    }
++
++    // Canvas start - parallel mob count
++    private static final byte CANVAS$UNCOUNTED = -1;
++    private static final byte CANVAS$ON_REGION = -2;
++    private static final int CANVAS$GRAIN = 512;
++    private static final MobCategory[] CANVAS$CATEGORIES = MobCategory.values();
++    private static final ClassValue<Boolean> CANVAS$SERVER_ENTITY = new ClassValue<>() {
++        @Override
++        protected Boolean computeValue(final Class<?> type) {
++            for (Class<?> declaring = type; declaring != Object.class; declaring = declaring.getSuperclass()) {
++                final String name = declaring.getName();
++                if (!name.startsWith("net.minecraft.") && !name.startsWith("org.bukkit.craftbukkit.") && !name.startsWith("io.papermc.")
++                    && !name.startsWith("ca.spottedleaf.") && !name.startsWith("io.canvasmc.")) {
++                    return false;
++                }
++            }
++            return true;
++        }
++    };
++
++    private static boolean canvas$countInSlices(
++        final Iterable<Entity> entities, final ServerLevel level, final io.papermc.paper.threadedregions.RegionizedWorldData worldData, final @Nullable LocalMobCapCalculator localMobCapCalculator, final boolean countMobs,
++        final boolean perPlayerMobSpawning, final int[] limits, final PotentialCalculator spawnPotential, final Object2IntOpenHashMap<MobCategory> mobCounts
++    ) {
++        if (!(entities instanceof ca.spottedleaf.moonrise.common.list.ReferenceList<Entity> list)) {
++            return false;
++        }
++
++        final Entity[] raw = java.util.Arrays.copyOf(list.getRawDataUnchecked(), list.size()); // a plugin override run by the merge may change the list
++        final int size = raw.length;
++        final byte[] verdicts = new byte[size];
++        final net.minecraft.server.level.ServerChunkCache chunkSource = level.getChunkSource();
++        final boolean countAllMobs = level.paperConfig().entities.spawning.countAllMobsForSpawning;
++        final boolean groupByChunk = countMobs && perPlayerMobSpawning;
++        final java.util.concurrent.ConcurrentLinkedQueue<it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<int[]>> chunkCounts = new java.util.concurrent.ConcurrentLinkedQueue<>();
++        final boolean sliced = io.canvasmc.canvas.util.TickSlices.run(size, CANVAS$GRAIN, (from, to) -> {
++            final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<int[]> byChunk = groupByChunk ? new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>() : null;
++            for (int i = from; i < to; ++i) {
++                final Entity entity = raw[i];
++                if (!CANVAS$SERVER_ENTITY.get(entity.getClass()) || entity.level() != level) {
++                    verdicts[i] = CANVAS$ON_REGION;
++                    continue;
++                }
++                final MobCategory category = entity.getType().getCategory();
++                if (category == MobCategory.MISC || canvas$countedAt(entity, chunkSource, countAllMobs, false) == null) {
++                    verdicts[i] = CANVAS$UNCOUNTED;
++                    continue;
++                }
++                verdicts[i] = (byte) category.ordinal();
++                if (byChunk != null) {
++                    ++byChunk.computeIfAbsent(entity.chunkPosition().pack(), key -> new int[CANVAS$CATEGORIES.length])[category.ordinal()];
++                }
++            }
++            if (byChunk != null) {
++                chunkCounts.add(byChunk);
++            }
++        });
++        if (!sliced) {
++            return false;
++        }
++
++        // in entity order, as the limit check and the charge list depend on it
++        for (int i = 0; i < size; ++i) {
++            final byte verdict = verdicts[i];
++            if (verdict == CANVAS$UNCOUNTED) {
++                continue;
++            }
++            final Entity entity = raw[i];
++            final boolean onRegion = verdict == CANVAS$ON_REGION;
++            final MobCategory category = onRegion ? entity.getType().getCategory() : CANVAS$CATEGORIES[verdict];
++            if (category == MobCategory.MISC) continue;
++            final boolean shouldSkipBecauseOfLimit = limits[category.ordinal()] <= mobCounts.getInt(category);
++            if (!perPlayerMobSpawning && shouldSkipBecauseOfLimit) continue;
++            final BlockPos pos = onRegion ? canvas$countedAt(entity, chunkSource, countAllMobs, true) : entity.blockPosition();
++            if (pos == null) continue;
++            // 26.1.2 has no NATURAL_MOB_SPAWNS environment attribute; the cost lookup needs the chunk like the sequential path
++            final ChunkAccess chunk = chunkSource.moonrise$getFullChunkIfLoaded(pos.getX() >> 4, pos.getZ() >> 4);
++            if (chunk == null) continue;
++            if ((!perPlayerMobSpawning || !shouldSkipBecauseOfLimit) && level.canvas$mayHaveSpawnCost(entity.getType())) {
++                MobSpawnSettings.MobSpawnCost mobSpawnCost = getRoughBiome(pos, chunk).getMobSettings().getMobSpawnCost(entity.getType());
++                if (mobSpawnCost != null) {
++                    spawnPotential.addCharge(entity.blockPosition(), mobSpawnCost.charge());
++                }
++            }
++            if (localMobCapCalculator != null && entity instanceof Mob) {
++                localMobCapCalculator.addMob(chunk.getPos(), category);
++            }
++            mobCounts.addTo(category, 1);
++            if (onRegion && countMobs) {
++                chunkSource.chunkMap.updatePlayerMobTypeMap(entity);
++            }
++        }
++
++        final ca.spottedleaf.moonrise.common.misc.NearbyPlayers nearbyPlayers = worldData.getNearbyPlayers();
++        for (final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<int[]> byChunk : chunkCounts) {
++            for (final it.unimi.dsi.fastutil.longs.Long2ObjectMap.Entry<int[]> entry : byChunk.long2ObjectEntrySet()) {
++                final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.server.level.ServerPlayer> inRange = nearbyPlayers.getPlayersByChunk(
++                    ChunkPos.getX(entry.getLongKey()), ChunkPos.getZ(entry.getLongKey()), ca.spottedleaf.moonrise.common.misc.NearbyPlayers.NearbyMapType.SPAWN_RANGE
++                );
++                if (inRange == null) {
++                    continue;
++                }
++                final int[] counts = entry.getValue();
++                final net.minecraft.server.level.ServerPlayer[] backingSet = inRange.getRawDataUnchecked();
++                for (int i = 0, len = inRange.size(); i < len; i++) {
++                    final int[] playerCounts = backingSet[i].mobCounts;
++                    for (int category = 0; category < counts.length; ++category) {
++                        playerCounts[category] += counts[category];
++                    }
++                }
++            }
++        }
++        return true;
++    }
++
++    private static @Nullable BlockPos canvas$countedAt(
++        final Entity entity, final net.minecraft.server.level.ServerChunkCache chunkSource, final boolean countAllMobs, final boolean onRegion
++    ) {
++        if (entity instanceof Mob mob && (mob.isPersistenceRequired() || mob.requiresCustomPersistence())) {
++            return null;
++        }
++        if (!(onRegion ? entity.level().paperConfig().entities.spawning.countAllMobsForSpawning : countAllMobs)
++            && !(entity.spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL || entity.spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CHUNK_GEN)) {
++            return null;
++        }
++        final BlockPos pos = entity.blockPosition();
++        return chunkSource.moonrise$getFullChunkIfLoaded(pos.getX() >> 4, pos.getZ() >> 4) == null ? null : pos;
++    }
++    // Canvas end - parallel mob count
++
++    // Canvas start - optimize natural spawning
++    public static java.util.function.Predicate<EntityType<?>> canvas$spawnCostTypes(
++        final net.minecraft.core.HolderLookup<Biome> biomes
++    ) {
++        // 26.1.2 backport of Magnolia 4200d42e: spawn costs live on each biome's
++        // MobSpawnSettings (there is no NATURAL_MOB_SPAWNS environment attribute or
++        // allSpawnCosts() accessor yet), and MobSpawnSettings exposes no key set, so
++        // probe the registered entity types once per biome. The result is the exact
++        // union of types getMobSpawnCost() can answer non-null for on this version.
++        final java.util.Set<EntityType<?>> types = new java.util.HashSet<>();
++        for (final Holder<Biome> biome : biomes.listElements().toList()) {
++            final MobSpawnSettings settings = biome.value().getMobSettings();
++            for (final EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
++                if (settings.getMobSpawnCost(type) != null) {
++                    types.add(type);
++                }
++            }
++        }
++
++        return java.util.Set.copyOf(types)::contains;
++    }
++
++    public static boolean canvas$anySpawnDue(final io.papermc.paper.threadedregions.RegionizedWorldData worldData, final boolean spawnFriendlies, final boolean spawnEnemies) {
++        final ServerLevel level = worldData.world;
++        final long redstoneGameTime = worldData.getRedstoneGameTime();
++        final long animalTicks = level.ticksPerSpawnCategory.getLong(org.bukkit.entity.SpawnCategory.ANIMAL);
++        final boolean spawnPersistent = animalTicks != 0L && redstoneGameTime % animalTicks == 0L;
++        for (final MobCategory mobCategory : SPAWNING_CATEGORIES) {
++            boolean spawnThisTick = true;
++            int limit = mobCategory.getMaxInstancesPerChunk();
++            final org.bukkit.entity.SpawnCategory spawnCategory = org.bukkit.craftbukkit.util.CraftSpawnCategory.toBukkit(mobCategory);
++            if (org.bukkit.craftbukkit.util.CraftSpawnCategory.isValidForLimits(spawnCategory)) {
++                spawnThisTick = level.ticksPerSpawnCategory.getLong(spawnCategory) != 0 && redstoneGameTime % level.ticksPerSpawnCategory.getLong(spawnCategory) == 0;
++                limit = level.getWorld().getSpawnLimit(spawnCategory);
++            }
++
++            if (spawnThisTick && limit != 0 && (spawnFriendlies || !mobCategory.isFriendly()) && (spawnEnemies || mobCategory.isFriendly()) && (spawnPersistent || !mobCategory.isPersistent())) {
++                return true;
++            }
++        }
++
++        return false;
++    }
++    // Canvas end - optimize natural spawning
  
      private static Biome getRoughBiome(final BlockPos pos, final ChunkAccess chunk) {
+         return chunk.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ())).value();
 @@ -160,6 +_,11 @@
      public static void spawnForChunk(
          final ServerLevel level, final LevelChunk chunk, final NaturalSpawner.SpawnState state, final List<MobCategory> spawningCategories
@@ -212,20 +408,15 @@
  
      @VisibleForDebug
      public static void spawnCategoryForPosition(final MobCategory mobCategory, final ServerLevel level, final BlockPos start) {
-@@ -245,13 +_,18 @@
+@@ -245,13 +_,14 @@
          final NaturalSpawner.SpawnPredicate extraTest,
          final NaturalSpawner.AfterSpawnCallback spawnCallback
      ) {
 -        // Paper start - Optional per player mob spawns
 -        spawnCategoryForPosition(mobCategory, level, chunk, start, extraTest, spawnCallback, Integer.MAX_VALUE, null);
--    }
 +        throw new UnsupportedOperationException(); // Canvas - optimize natural spawning
-+    }
+     }
 +    // Canvas start - optimize natural spawning
-+
-+    private static int clamp(final int val, final int min, final int max) {
-+        return Math.max(min, Math.min(val, max));
-+    }
 +
      public static void spawnCategoryForPosition(
          final MobCategory mobCategory,
@@ -236,7 +427,7 @@
          final BlockPos start,
          final NaturalSpawner.SpawnPredicate extraTest,
          final NaturalSpawner.AfterSpawnCallback spawnCallback,
-@@ -259,47 +_,74 @@
+@@ -259,47 +_,65 @@
          final @Nullable Consumer<Entity> trackEntity
      ) {
          // Paper end - Optional per player mob spawns
@@ -244,11 +435,6 @@
 +        final ServerLevel level = regionizedWorldData.world;
 +        final RandomSource fastRandom = regionizedWorldData.getCanvasWorldData().simpleUnsafeLocalRandom;
 +        final net.minecraft.world.level.border.WorldBorder border = level.getWorldBorder();
-+
-+        final int minX = chunk.getPos().getMinBlockX();
-+        final int minZ = chunk.getPos().getMinBlockZ();
-+        final int maxX = chunk.getPos().getMaxBlockX();
-+        final int maxZ = chunk.getPos().getMaxBlockZ();
 +
          StructureManager structureManager = level.structureManager();
          ChunkGenerator generator = level.getChunkSource().getGenerator();
@@ -287,11 +473,6 @@
 +                    long randomPair = fastRandom.nextLong();
 +                    int x = centerX + (int)((randomPair & 0xFFFF) * 11L >> 16) - 5;
 +                    int z = centerZ + (int)(((randomPair >>> 32) & 0xFFFF) * 11L >> 16) - 5;
-+
-+                    // clamp to the chunk bounds, so we can reduce chunk lookup calls since
-+                    // all blocks will be within this chunk
-+                    x = clamp(x, minX, maxX);
-+                    z = clamp(z, minZ, maxZ);
 +                    // Canvas end - optimize natural spawning
                      pos.set(x, yStart, z);
                      double xx = x + 0.5;
@@ -305,10 +486,11 @@
 +                    if (nearestPlayerDistanceSqr != -1.0) {
 +                    // Canvas end - cheaper nearest player check for spawning
 +                        if (border.isWithinBounds(pos) && isRightDistanceToPlayerAndSpawnPoint(level, chunk, pos, nearestPlayerDistanceSqr)) { // Paper - don't load chunks for mob spawn // Canvas - reduce chunk lookups
++                            final LevelChunk posChunk = (x >> 4) == chunk.locX && (z >> 4) == chunk.locZ ? chunk : level.getChunkIfLoaded(x >> 4, z >> 4); // Canvas - optimize natural spawning
                              if (currentSpawnData == null) {
                                  Optional<MobSpawnSettings.SpawnerData> nextSpawnData = getRandomSpawnMobAt(
 -                                    level, structureManager, generator, mobCategory, level.random, pos
-+                                    chunk, structureManager, generator, mobCategory, fastRandom, pos // Canvas - pass chunk and fast random
++                                    posChunk, structureManager, generator, mobCategory, fastRandom, pos // Canvas - pass chunk and fast random
                                  );
                                  if (nextSpawnData.isEmpty()) {
                                      break;
@@ -321,7 +503,7 @@
  
                              // Paper start - PreCreatureSpawnEvent
 -                            PreSpawnStatus doSpawning = isValidSpawnPostitionForType(level, mobCategory, structureManager, generator, currentSpawnData, pos, nearestPlayerDistanceSqr);
-+                            PreSpawnStatus doSpawning = isValidSpawnPostitionForType(level, mobCategory, structureManager, generator, currentSpawnData, pos, chunk, fastRandom, nearestPlayerDistanceSqr); // Canvas - pass chunk and random
++                            PreSpawnStatus doSpawning = isValidSpawnPostitionForType(level, mobCategory, structureManager, generator, currentSpawnData, pos, posChunk, fastRandom, nearestPlayerDistanceSqr); // Canvas - pass chunk and random
                              // Paper start - per player mob count backoff
                              if (doSpawning == PreSpawnStatus.ABORT || doSpawning == PreSpawnStatus.CANCELLED) {
                                  level.getChunkSource().chunkMap.updateFailurePlayerMobTypeMap(pos.getX() >> 4, pos.getZ() >> 4, mobCategory);
@@ -368,21 +550,6 @@
      private static boolean isRightDistanceToPlayerAndSpawnPoint(
          final ServerLevel level, final ChunkAccess chunk, final BlockPos.MutableBlockPos pos, final double nearestPlayerDistanceSqr
      ) {
-@@ -364,8 +_,12 @@
-             return false;
-         }
- 
--        ChunkPos chunkPos = ChunkPos.containing(pos);
--        return Objects.equals(chunkPos, chunk.getPos()) || level.canSpawnEntitiesInChunk(chunkPos);
-+        // Canvas start - optimize natural spawning
-+        // 'pos' is a mutable block pos clamped to the passed ChunkAccess, so this check is stupid
-+        // ChunkPos chunkPos = ChunkPos.containing(pos);
-+        // return Objects.equals(chunkPos, chunk.getPos()) || level.canSpawnEntitiesInChunk(chunkPos);
-+        return true;
-+        // Canvas end - optimize natural spawning
-     }
- 
-     // Paper start - PreCreatureSpawnEvent
 @@ -383,6 +_,8 @@
          final ChunkGenerator generator,
          final MobSpawnSettings.SpawnerData currentSpawnData,
@@ -450,7 +617,7 @@
 +        return isInNetherFortressBounds(pos, chunk, mobCategory, structureManager) // Canvas - pass chunk
              ? NetherFortressStructure.FORTRESS_ENEMIES
 -            : generator.getMobsAt(biome != null ? biome : level.getBiome(pos), structureManager, mobCategory, pos);
-+            : generator.getMobsAt(biome != null ? biome : chunk.level.getBiome(pos), structureManager, mobCategory, pos, chunk.getAllReferences()); // Canvas - reduce chunk lookup
++            : generator.getMobsAt(biome != null ? biome : chunk.level.getBiome(pos), structureManager, mobCategory, pos, chunk); // Canvas - reduce chunk lookup // Canvas - optimize natural spawning
      }
  
      public static boolean isInNetherFortressBounds(

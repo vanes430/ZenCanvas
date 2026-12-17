@@ -1,20 +1,28 @@
 --- a/io/papermc/paper/threadedregions/TickRegionScheduler.java
 +++ b/io/papermc/paper/threadedregions/TickRegionScheduler.java
-@@ -44,8 +_,11 @@
-     private static final float DEFAULT_TICK_RATE = io.canvasmc.canvas.GlobalConfiguration.getInstance().regionScheduler.defaultTickRate;
-     private static final long DEFAULT_TICK_TIME_NANOS = (long) (1_000_000_000 / DEFAULT_TICK_RATE);
+@@ -41,19 +_,25 @@
+     }
  
+     // Canvas start - region threading
+-    private static final float DEFAULT_TICK_RATE = io.canvasmc.canvas.GlobalConfiguration.getInstance().regionScheduler.defaultTickRate;
+-    private static final long DEFAULT_TICK_TIME_NANOS = (long) (1_000_000_000 / DEFAULT_TICK_RATE);
+-
 -    private static float CURRENT_TICK_RATE = DEFAULT_TICK_RATE;
 -    private static long CURRENT_TIME_BETWEEN_TICKS = DEFAULT_TICK_TIME_NANOS;
 +    public static final float MIN_TR = 0.01F;
 +    public static final float MAX_TR = 10_000.0F;
++
++    private static final float DEFAULT_TICK_RATE = Math.clamp(io.canvasmc.canvas.GlobalConfiguration.getInstance().regionScheduler.defaultTickRate, MIN_TR, MAX_TR);
++    private static final long DEFAULT_TICK_TIME_NANOS = tickTimeNanosFromRate(DEFAULT_TICK_RATE);
 +
 +    private static volatile float CURRENT_TICK_RATE = DEFAULT_TICK_RATE;
 +    private static volatile long CURRENT_TIME_BETWEEN_TICKS = DEFAULT_TICK_TIME_NANOS;
  
      // Note: used for setting new tick time nanos, not really for anything else, utility method
      //    this is fine for decimal rates, as we round it so if anything, we are like 1 nanosecond off... which isn't bad
-@@ -54,6 +_,9 @@
+     private static long tickTimeNanosFromRate(float rate) {
+-        return Math.round(1_000_000_000 / rate);
++        return Math.round(1_000_000_000.0D / rate);
      }
  
      public static void setTickRate(final float newRate) {
@@ -24,3 +32,87 @@
          CURRENT_TICK_RATE = newRate;
          CURRENT_TIME_BETWEEN_TICKS = tickTimeNanosFromRate(newRate);
          io.canvasmc.canvas.tick.ScheduledHandleTickState.sendStateToAllPlayers();
+@@ -158,6 +_,8 @@
+             throw new IllegalStateException("Trying to double unset ticking region!");
+         }
+         tickThreadRunner.currentTickingRegion = region;
++        tickThreadRunner.canvas$lastChunkSource = null; // Canvas - reduce chunk lookups
++        tickThreadRunner.canvas$lastChunk = null; // Canvas - reduce chunk lookups
+         if (region != null) {
+             tickThreadRunner.currentTickingWorldRegionizedData = region.regioniser.world.worldRegionData.get();
+         } else {
+@@ -295,6 +_,10 @@
+         net.minecraft.CrashReportCategory crashReportCategory = crashReport.addCategory("Region Context");
+         crashReportCategory.setDetail("Executing Tasks", () -> String.valueOf(executingTasks));
+         crashReportCategory.setDetail("RegionScheduleHandle", handle.region == null ? "Not available" : handle.region.region);
++        // Canvas start - name the plugin jars on a failed region's stack
++        final java.util.List<String> pluginJars = io.canvasmc.canvas.util.ThreadDumps.pluginJars(thr);
++        crashReportCategory.setDetail("Suspected Plugin Jars", pluginJars.isEmpty() ? "none on the stack" : String.join(", ", pluginJars));
++        // Canvas end - name the plugin jars on a failed region's stack
+         java.nio.file.Path path = net.minecraft.server.MinecraftServer.getServer().getServerDirectory().resolve("crash-reports").resolve("crash-" + net.minecraft.util.Util.getFilenameFormattedDateTime() + "-server.txt");
+         if (crashReport.saveToFile(path, net.minecraft.ReportType.CRASH)) {
+             LOGGER.error("This crash report has been saved to: {}", path.toAbsolutePath());
+@@ -310,6 +_,11 @@
+         final ServerLevel world = handle.region == null ? null : handle.region.world;
+ 
+         LOGGER.error("Region #" + (handle.region == null ? -1L : handle.region.id) + " centered at chunk " + center + " in world '" + (world == null ? "null" : world.getWorld().getName()) + "' failed to " + (executingTasks ? "execute tasks" : "tick") + ":", thr);
++        // Canvas start - name the plugin jars on a failed region's stack
++        if (!pluginJars.isEmpty()) {
++            LOGGER.error("Suspected plugin jar: {}{}", pluginJars.getFirst(), pluginJars.size() > 1 ? " (also on the stack: " + String.join(", ", pluginJars.subList(1, pluginJars.size())) + ")" : "");
++        }
++        // Canvas end - name the plugin jars on a failed region's stack
+ 
+         MinecraftServer.getServer().stopServer();
+     }
+@@ -321,6 +_,11 @@
+         public ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> currentTickingRegion;
+         public RegionizedWorldData currentTickingWorldRegionizedData;
+         public SchedulableTick currentTickingTask;
++        public boolean canvas$holdingSends; // Canvas - coalesce tracker sends
++        public final java.util.List<net.minecraft.network.Connection> canvas$heldConnections = new java.util.ArrayList<>(); // Canvas - coalesce tracker sends
++        public net.minecraft.server.level.ServerChunkCache canvas$lastChunkSource; // Canvas - reduce chunk lookups
++        public long canvas$lastChunkPos; // Canvas - reduce chunk lookups
++        public net.minecraft.world.level.chunk.LevelChunk canvas$lastChunk; // Canvas - reduce chunk lookups
+ 
+         public TickThreadRunner(final ThreadGroup group, final Runnable run, final String name) {
+             super(group, run, name);
+@@ -467,6 +_,19 @@
+ 
+             final long cpuStart = MEASURE_CPU_TIME ? THREAD_MX_BEAN.getCurrentThreadCpuTime() : 0L;
+             final long tickStart = System.nanoTime();
++
++            if (!this.tryMarkTicking()) {
++                if (!this.cancelled.get()) {
++                    throw new IllegalStateException("Scheduled region should be acquirable");
++                }
++                // region was killed
++                return false;
++            }
++            if (this.cancelled.get()) {
++                this.markNotTicking();
++                // region should be killed
++                return false;
++            }
+             // Canvas start - region threading
+             io.canvasmc.canvas.tick.ScheduledHandleTickState tickState = getTickManager();
+             long deadlineFuture = tickState.tickStart(tickStart);
+@@ -474,19 +_,6 @@
+ 
+             // use max(), don't assume that tickStart >= scheduledStart
+             final long tickCount = Math.max(1L, this.tickSchedule.getPeriodsAhead(deadlineFuture, tickStart)); // Canvas - region threading
+-
+-            if (!this.tryMarkTicking()) {
+-                if (!this.cancelled.get()) {
+-                    throw new IllegalStateException("Scheduled region should be acquirable");
+-                }
+-                // region was killed
+-                return false;
+-            }
+-            if (this.cancelled.get()) {
+-                this.markNotTicking();
+-                // region should be killed
+-                return false;
+-            }
+ 
+             TickRegionScheduler.setTickTask(this);
+             if (this.region != null) {

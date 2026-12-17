@@ -19,3 +19,27 @@
  
      // Folia - regionised ticking
  
+@@ -464,7 +_,7 @@
+                     onComplete.accept(null);
+                 }
+             } else {
+-                if (chunk.getPersistedStatus().isOrAfter(toStatus)) {
++                if (isGeneratedTo(chunk.getPersistedStatus(), chunk.getBelowZeroRetrogen(), toStatus)) { // Canvas - fix retrogen chunk loads
+                     this.scheduleChunkLoad(chunkX, chunkZ, toStatus, addTicket, priority, onComplete);
+                 } else {
+                     if (onComplete != null) {
+@@ -474,6 +_,14 @@
+             }
+         });
+     }
++
++    // Canvas start - fix retrogen chunk loads
++    // retrogen lowers the persisted status of a generated chunk and keeps its old status as the target
++    public static boolean isGeneratedTo(final ChunkStatus persistedStatus, final net.minecraft.world.level.levelgen.BelowZeroRetrogen belowZeroRetrogen, final ChunkStatus toStatus) {
++        return persistedStatus.isOrAfter(toStatus) || (belowZeroRetrogen != null && (belowZeroRetrogen.targetStatus().isOrAfter(toStatus)
++            || belowZeroRetrogen.targetStatus().isOrAfter(ChunkStatus.SPAWN)));
++    }
++    // Canvas end - fix retrogen chunk loads
+ 
+     // only appropriate to use with syncLoadNonFull
+     public boolean beginChunkLoadForNonFullSync(final int chunkX, final int chunkZ, final ChunkStatus toStatus,

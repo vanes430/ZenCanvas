@@ -1,17 +1,39 @@
 --- a/net/minecraft/world/level/block/state/BlockBehaviour.java
 +++ b/net/minecraft/world/level/block/state/BlockBehaviour.java
-@@ -488,6 +_,24 @@
+@@ -488,6 +_,46 @@
          private boolean emptyCollisionShape;
          private boolean emptyConstantCollisionShape;
          private VoxelShape constantCollisionShape;
 +        // Canvas start - optimize path type cache
 +        // inspired by Cache-block-state-tags patch from Leaf
 +        public byte pathType; // 8bit, better this enum, as it only has 25 values
++        public boolean canvas$neighborDanger; // Canvas - optimize pathfinding
 +        public int tagFlag; // caches blockstate flags
++
++        // Canvas start - optimize checkInsideBlocks
++        public boolean canvas$noInsideEffect;
++
++        private static final ClassValue<Boolean> OVERRIDES_ENTITY_INSIDE = new ClassValue<>() {
++            @Override
++            protected Boolean computeValue(final Class<?> type) {
++                for (Class<?> current = type; current != null && current != BlockBehaviour.class; current = current.getSuperclass()) {
++                    try {
++                        current.getDeclaredMethod("entityInside", BlockState.class, Level.class, BlockPos.class, net.minecraft.world.entity.Entity.class,
++                            net.minecraft.world.entity.InsideBlockEffectApplier.class, boolean.class);
++                        return Boolean.TRUE;
++                    } catch (final NoSuchMethodException ignored) {
++                    }
++                }
++                return Boolean.FALSE;
++            }
++        };
++        // Canvas end - optimize checkInsideBlocks
 +
 +        public void canvas$initCaches() {
 +            this.tagFlag = io.canvasmc.canvas.world.block.BlockTags.init(asState());
++            this.canvas$noInsideEffect = (this.tagFlag & io.canvasmc.canvas.world.block.BlockTags.FLUID) == 0 && !OVERRIDES_ENTITY_INSIDE.get(this.getBlock().getClass()); // Canvas - optimize checkInsideBlocks
 +            this.pathType = (byte) net.minecraft.world.level.pathfinder.WalkNodeEvaluator.canvas$getPathTypeFromBlockState(this.asState()).ordinal();
++            this.canvas$neighborDanger = net.minecraft.world.level.pathfinder.WalkNodeEvaluator.canvas$isNeighborDanger(net.minecraft.world.level.pathfinder.PathType.values()[this.pathType]); // Canvas - optimize pathfinding
 +        }
 +
 +        public static void canvas$initPathTypeCache() {
@@ -25,3 +47,17 @@
  
          private static void initCaches(final VoxelShape shape, final boolean neighbours) {
              ((ca.spottedleaf.moonrise.patches.collisions.shape.CollisionVoxelShape)shape).moonrise$isFullBlock();
+@@ -571,6 +_,13 @@
+             return (org.bukkit.craftbukkit.block.data.CraftBlockData) this.cachedBlockData.clone();
+         }
+         // Paper end - Perf: impl cached craft block data, lazy load to fix issue with loading at the wrong time
++
++        // Canvas start - optimize physics events
++        public org.bukkit.craftbukkit.block.data.CraftBlockData canvas$sharedBlockData() {
++            if (this.cachedBlockData == null) this.cachedBlockData = org.bukkit.craftbukkit.block.data.CraftBlockData.createData(this.asState());
++            return this.cachedBlockData;
++        }
++        // Canvas end - optimize physics events
+ 
+ 
+         private boolean calculateSolid() {

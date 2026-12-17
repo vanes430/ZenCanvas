@@ -6,7 +6,7 @@
      // Folia end - region threading
 -    public static final TicketType REGION_PROFILING_HOLD = register("canvas:region_profiler_hold", NO_TIMEOUT, FLAG_LOADING | FLAG_SIMULATION | FLAG_KEEP_DIMENSION_ACTIVE); // Canvas - region threading
 +    // Canvas start - region threading
-+    public static final TicketType END_CREDITS = register("canvas:end_credits", NO_TIMEOUT, FLAG_LOADING | FLAG_SIMULATION | FLAG_KEEP_DIMENSION_ACTIVE);
++    public static final TicketType END_CREDITS = register("canvas:end_credits", NO_TIMEOUT, FLAG_LOADING | FLAG_SIMULATION | FLAG_KEEP_DIMENSION_ACTIVE); static { ((TicketType<Integer>)END_CREDITS).moonrise$setIdentifierComparator(Integer::compareTo); }
 +    public static final TicketType REGION_PROFILING_HOLD = register("canvas:region_profiler_hold", NO_TIMEOUT, FLAG_LOADING | FLAG_SIMULATION | FLAG_KEEP_DIMENSION_ACTIVE);
 +    // Canvas end - region threading
  

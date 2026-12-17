@@ -1,5 +1,51 @@
 --- a/net/minecraft/server/level/ServerChunkCache.java
 +++ b/net/minecraft/server/level/ServerChunkCache.java
+@@ -82,10 +_,18 @@
+     @Override
+     public final void moonrise$setFullChunk(final int chunkX, final int chunkZ, final LevelChunk chunk) {
+         final long key = ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(chunkX, chunkZ);
++        // Canvas start - reduce chunk lookups
++        // unmark before the remove so a thread's last chunk is never returned once it has left the table
++        final LevelChunk previous = this.fullChunks.get(key);
++        if (previous != null && previous != chunk) {
++            previous.canvas$fullChunk = false;
++        }
++        // Canvas end - reduce chunk lookups
+         if (chunk == null) {
+             this.fullChunks.remove(key);
+         } else {
+             this.fullChunks.put(key, chunk);
++            chunk.canvas$fullChunk = true; // Canvas - reduce chunk lookups
+         }
+     }
+ 
+@@ -94,6 +_,26 @@
+         return this.fullChunks.get(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(chunkX, chunkZ));
+     }
+ 
++    // Canvas start - reduce chunk lookups
++    private @Nullable LevelChunk canvas$getFullChunk(final long key) {
++        final Thread currThread = Thread.currentThread();
++        if (!(currThread instanceof io.papermc.paper.threadedregions.TickRegionScheduler.TickThreadRunner tickThreadRunner)) {
++            return this.fullChunks.get(key);
++        }
++        final LevelChunk cached = tickThreadRunner.canvas$lastChunk;
++        if (cached != null && tickThreadRunner.canvas$lastChunkPos == key && tickThreadRunner.canvas$lastChunkSource == this && cached.canvas$fullChunk) {
++            return cached;
++        }
++        final LevelChunk found = this.fullChunks.get(key);
++        if (found != null) {
++            tickThreadRunner.canvas$lastChunkSource = this;
++            tickThreadRunner.canvas$lastChunkPos = key;
++            tickThreadRunner.canvas$lastChunk = found;
++        }
++        return found;
++    }
++    // Canvas end - reduce chunk lookups
++
+     private ChunkAccess syncLoad(final int chunkX, final int chunkZ, final ChunkStatus toStatus) {
+         // Folia start - region threading
+         if (ca.spottedleaf.moonrise.common.util.TickThread.isTickThread()) {
 @@ -161,7 +_,8 @@
  
          // TODO check on update: impl of forEachBlockTickingChunk will only iterate ENTITY ticking chunks!
@@ -24,7 +70,87 @@
                  continue;
              }
          }
-@@ -537,9 +_,9 @@
+@@ -278,7 +_,7 @@
+ 
+     @Nullable
+     public LevelChunk getChunkAtIfLoadedImmediately(int x, int z) {
+-        return this.fullChunks.get(ChunkPos.pack(x, z));
++        return this.canvas$getFullChunk(ChunkPos.pack(x, z)); // Canvas - reduce chunk lookups
+     }
+     // Paper end
+ 
+@@ -307,7 +_,7 @@
+     public @Nullable ChunkAccess getChunk(final int x, final int z, final ChunkStatus targetStatus, final boolean loadOrGenerate) {
+         // Paper start - rewrite chunk system
+         if (targetStatus == ChunkStatus.FULL) {
+-            final LevelChunk ret = this.fullChunks.get(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x, z));
++            final LevelChunk ret = this.canvas$getFullChunk(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkKey(x, z)); // Canvas - reduce chunk lookups
+ 
+             if (ret != null) {
+                 return ret;
+@@ -432,13 +_,19 @@
+     }
+ 
+     public boolean pollTask() {
+-        return this.mainThreadProcessor.pollTask();
++        return this.mainThreadProcessor.canvas$pollTask(false); // Canvas - chunk ticket wait fix
+     }
+ 
+     public boolean runDistanceManagerUpdates() {
+         return ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.level).moonrise$getChunkTaskScheduler().chunkHolderManager.processTicketUpdates(); // Paper - rewrite chunk system
+     }
+ 
++    // Canvas start - chunk ticket wait fix
++    private boolean canvas$runDistanceManagerUpdates(final boolean waitForOthers) {
++        return ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.level).moonrise$getChunkTaskScheduler().chunkHolderManager.processTicketUpdates(waitForOthers); // Canvas - chunk ticket wait fix
++    }
++    // Canvas end - chunk ticket wait fix
++
+     public boolean isPositionTicking(final long chunkKey) {
+         // Paper start - rewrite chunk system
+         final ca.spottedleaf.moonrise.patches.chunk_system.scheduling.NewChunkHolder newChunkHolder = ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.level).moonrise$getChunkTaskScheduler().chunkHolderManager.getChunkHolder(chunkKey);
+@@ -480,7 +_,7 @@
+             this.ticketStorage.purgeStaleTickets(this.chunkMap);
+         }
+ 
+-        this.runDistanceManagerUpdates();
++        this.canvas$runDistanceManagerUpdates(false); // Canvas - chunk ticket wait fix
+         if (tickChunks) {
+             ((ca.spottedleaf.moonrise.patches.chunk_system.level.ChunkSystemServerLevel)this.level).moonrise$getPlayerChunkLoader().tick(); // Paper - rewrite chunk system
+             this.tickChunks();
+@@ -501,6 +_,7 @@
+                 this.tickChunks(timeDiff);
+             }
+ 
++            regionizedWorldData.regionData.getTaskQueueData().drainChunkTasks(); // Canvas - batch light changes - apply finished light updates before they are broadcast
+             this.broadcastChangedChunks();
+         }
+     }
+@@ -522,6 +_,23 @@
+         int chunkCount = this.distanceManager.getNaturalSpawnChunkCount();
+         // Paper start - Optional per player mob spawns
+         NaturalSpawner.SpawnState spawnCookie;
++        // Canvas start - optimize natural spawning
++        boolean spawnStateSkipped = false;
++        final boolean mobSpawning = this.level.getGameRules().get(GameRules.SPAWN_MOBS) && !regionizedWorldData.getLocalPlayers().isEmpty();
++        if (!(this.spawnFriendlies || this.spawnEnemies) || !mobSpawning) {
++            spawnCookie = null;
++        } else if (!NaturalSpawner.canvas$anySpawnDue(regionizedWorldData, this.spawnFriendlies, this.spawnEnemies)) {
++            spawnStateSkipped = true;
++            spawnCookie = null;
++            if (this.level.paperConfig().entities.spawning.perPlayerMobSpawns) {
++                for (final ServerPlayer player : regionizedWorldData.getLocalPlayers()) {
++                    for (int j = 0; j < ServerPlayer.MOBCATEGORY_TOTAL_ENUMS; j++) {
++                        player.mobBackoffCounts[j] = Math.max(0, player.mobBackoffCounts[j] - 1);
++                    }
++                }
++            }
++        } else
++        // Canvas end - optimize natural spawning
+         if ((this.spawnFriendlies || this.spawnEnemies) && this.level.paperConfig().entities.spawning.perPlayerMobSpawns) { // don't count mobs when animals and monsters are disabled
+             // re-set mob counts
+             for (ServerPlayer player : this.level.getLocalPlayers()) { // Folia - region threading
+@@ -537,26 +_,42 @@
                  }
                  // Paper end - per player mob spawning backoff
              }
@@ -35,8 +161,16 @@
 +            spawnCookie = NaturalSpawner.createState(chunkCount, !this.level.paperConfig().entities.spawning.perPlayerMobSpawns ? new LocalMobCapCalculator(this.chunkMap) : null, false, regionizedWorldData); // Folia - region threading - note: function only cares about loaded entities, doesn't need all // Canvas - optimize natural spawning
          }
          // Paper end - Optional per player mob spawns
-         regionizedWorldData.lastSpawnState = spawnCookie; // Folia - region threading
-@@ -553,6 +_,7 @@
+-        regionizedWorldData.lastSpawnState = spawnCookie; // Folia - region threading
++        if (!spawnStateSkipped) regionizedWorldData.lastSpawnState = spawnCookie; // Folia - region threading // Canvas - optimize natural spawning
+         boolean doMobSpawning = this.level.getGameRules().get(GameRules.SPAWN_MOBS) && !this.level.getLocalPlayers().isEmpty(); // CraftBukkit // Folia - region threading
+         int tickSpeed = this.level.getGameRules().get(GameRules.RANDOM_TICK_SPEED);
+         List<MobCategory> spawningCategories;
+-        if (doMobSpawning && (this.spawnEnemies || this.spawnFriendlies)) { // Paper
++        if (mobSpawning && (this.spawnEnemies || this.spawnFriendlies)) { // Paper // Canvas - optimize natural spawning
+             // Paper start - PlayerNaturallySpawnCreaturesEvent
+             for (ServerPlayer player : this.level.getLocalPlayers()) { // Folia - region threading
+                 int chunkRange = Math.min(level.spigotConfig.mobSpawnRange, player.getBukkitEntity().getViewDistance());
                  chunkRange = Math.min(chunkRange, 8);
                  player.playerNaturallySpawnedEvent = new com.destroystokyo.paper.event.entity.PlayerNaturallySpawnCreaturesEvent(player.getBukkitEntity(), (byte) chunkRange);
                  player.playerNaturallySpawnedEvent.callEvent();
@@ -44,6 +178,26 @@
              }
              // Paper end - PlayerNaturallySpawnCreaturesEvent
              boolean spawnPersistent = this.level.ticksPerSpawnCategory.getLong(org.bukkit.entity.SpawnCategory.ANIMAL) != 0L && this.level.getRedstoneGameTime() % this.level.ticksPerSpawnCategory.getLong(org.bukkit.entity.SpawnCategory.ANIMAL) == 0L; // CraftBukkit // Folia - region threading
+-            spawningCategories = NaturalSpawner.getFilteredSpawningCategories(spawnCookie, this.spawnFriendlies, this.spawnEnemies, spawnPersistent, this.level); // CraftBukkit
++            // Canvas start - optimize natural spawning
++            if (spawnStateSkipped && NaturalSpawner.canvas$anySpawnDue(regionizedWorldData, this.spawnFriendlies, this.spawnEnemies)) {
++                // a spawn event listener changed the settings, count now
++                spawnStateSkipped = false;
++                if (this.level.paperConfig().entities.spawning.perPlayerMobSpawns) {
++                    for (final ServerPlayer player : regionizedWorldData.getLocalPlayers()) {
++                        java.util.Arrays.fill(player.mobCounts, 0);
++                    }
++                    spawnCookie = NaturalSpawner.createState(chunkCount, null, true, regionizedWorldData);
++                } else {
++                    spawnCookie = NaturalSpawner.createState(chunkCount, new LocalMobCapCalculator(this.chunkMap), false, regionizedWorldData);
++                }
++                regionizedWorldData.lastSpawnState = spawnCookie;
++            }
++            spawningCategories = spawnStateSkipped ? List.of() : NaturalSpawner.getFilteredSpawningCategories(spawnCookie, this.spawnFriendlies, this.spawnEnemies, spawnPersistent, this.level); // CraftBukkit
++            // Canvas end - optimize natural spawning
+         } else {
+             spawningCategories = List.of();
+         }
 @@ -564,16 +_,21 @@
          List<LevelChunk> spawningChunks = regionizedWorldData.temporaryChunkTickList; // Folia - region threading
  
@@ -68,4 +222,61 @@
 +            regionizedWorldData.getCanvasWorldData().natureSpawnChunkMap.clear(); // Canvas - optimize collect spawning chunks
              spawningChunks.clear();
          }
+ 
+@@ -647,6 +_,12 @@
+ 
+     @Override
+     public void onLightUpdate(final LightLayer layer, final SectionPos pos) {
++        // Canvas start - skip saving unchanged chunks
++        final LevelChunk relit = this.moonrise$getFullChunkIfLoaded(pos.getX(), pos.getZ());
++        if (relit != null) {
++            relit.markUnsaved();
++        }
++        // Canvas end - skip saving unchanged chunks
+         Runnable run = () -> { // Folia - region threading
+             ChunkHolder chunk = this.getVisibleChunkIfPresent(pos.chunk().pack());
+             if (chunk != null && chunk.sectionLightChanged(layer, pos.y())) {
+@@ -851,6 +_,23 @@
+         }
+         // Folia end - region threading
+ 
++        // Canvas start - batch light changes
++        @Override
++        public void managedBlock(final java.util.function.BooleanSupplier condition) {
++            final io.papermc.paper.threadedregions.RegionizedWorldData worldData = io.papermc.paper.threadedregions.TickRegionScheduler.getCurrentRegionizedWorldData();
++            if (worldData == null) {
++                super.managedBlock(condition);
++                return;
++            }
++
++            // vanilla runs its light updates whenever it waits on tasks
++            super.managedBlock(() -> {
++                worldData.flushLight();
++                return condition.getAsBoolean();
++            });
++        }
++        // Canvas end - batch light changes
++
+         @Override
+         protected void doRunTask(final Runnable task) {
+             if (true) throw new UnsupportedOperationException(); // Folia - region threading
+@@ -859,12 +_,18 @@
+ 
+         @Override
+         protected boolean pollTask() {
++            // Canvas start - chunk ticket wait fix
++            return this.canvas$pollTask(true);
++        }
++
++        private boolean canvas$pollTask(final boolean waitForOthers) {
++            // Canvas end - chunk ticket wait fix
+             // Folia start - region threading
+             if (ServerChunkCache.this.level != io.papermc.paper.threadedregions.TickRegionScheduler.getCurrentRegionizedWorldData().world) {
+                 throw new IllegalStateException("Polling tasks from non-owned region");
+             }
+             // Folia end - region threading
+-            if (ServerChunkCache.this.runDistanceManagerUpdates()) {
++            if (ServerChunkCache.this.canvas$runDistanceManagerUpdates(waitForOthers)) { // Canvas - chunk ticket wait fix
+                 return true;
+             }
  

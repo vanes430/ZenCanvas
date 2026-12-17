@@ -1,16 +1,20 @@
 --- a/net/minecraft/world/level/material/FlowingFluid.java
 +++ b/net/minecraft/world/level/material/FlowingFluid.java
-@@ -341,30 +_,122 @@
+@@ -44,7 +_,7 @@
+         map.defaultReturnValue((byte)127);
+         return map;
+     });
+-    private final Map<FluidState, VoxelShape> shapes = Maps.newIdentityHashMap();
++    private final Map<FluidState, VoxelShape> shapes = new java.util.concurrent.ConcurrentHashMap<>(); // Canvas - region threading
+ 
+     // Paper start - fluid method optimisations
+     private FluidState sourceFalling;
+@@ -341,30 +_,142 @@
          final LevelReader level, final BlockPos pos, final int pass, final Direction from, final BlockState state, final FlowingFluid.SpreadContext context
      ) {
          int lowest = 1000;
-+        // Leaf start - optimize fluid spread
-+        it.unimi.dsi.fastutil.longs.LongSet visited = ((ServerLevel) level).getCurrentWorldData().getCanvasWorldData().slopeDistanceCacheVisited;
-+        SlopeDistanceNodeDeque queue = ((ServerLevel) level).getCurrentWorldData().getCanvasWorldData().slopeDistanceCacheQueue;
-+        visited.clear();
-+        queue.clear();
- 
-         for (Direction direction : Direction.Plane.HORIZONTAL) {
+-
+-        for (Direction direction : Direction.Plane.HORIZONTAL) {
 -            if (direction != from) {
 -                BlockPos testPos = pos.relative(direction);
 -                BlockState testState = context.getBlockStateIfLoaded(testPos); // Paper - Prevent chunk loading from fluid flowing
@@ -27,9 +31,18 @@
 -                            lowest = v;
 -                        }
 -                    }
++        // Leaf start - optimize fluid spread
++        final io.canvasmc.canvas.world.CanvasRegionizedWorldData canvasWorldData = ((ServerLevel) level).getCurrentWorldData().getCanvasWorldData(); // Canvas - region threading
++        it.unimi.dsi.fastutil.longs.LongSet visited = canvasWorldData.slopeDistanceCacheVisited; // Canvas - region threading
++        SlopeDistanceNodeDeque queue = canvasWorldData.slopeDistanceCacheQueue; // Canvas - region threading
++        visited.clear();
++        queue.clear();
++        final BlockPos.MutableBlockPos testPos = new BlockPos.MutableBlockPos();
++
++        for (Direction direction : HORIZONTAL_DIRECTIONS) { // Canvas - optimize fluid
 +            if (direction == from) continue;
 +
-+            BlockPos testPos = pos.relative(direction); // immutable
++            testPos.setWithOffset(pos, direction);
 +            BlockState testState = context.getBlockStateIfLoaded(testPos); // Paper - Prevent chunk loading from fluid flowing
 +            if (testState == null) continue; // Paper - Prevent chunk loading from fluid flowing
 +
@@ -40,36 +53,41 @@
 +            }
 +            long visitKey = encodeSlopeNode(testPos, direction.getOpposite());
 +            if (visited.add(visitKey)) {
-+                queue.add(new FlowingFluid.SlopeDistanceNode(testPos, pass, direction.getOpposite(), testState));
++                queue.add(testPos.asLong(), pass, direction.getOpposite(), testState);
 +            }
 +        }
 +
 +        int slopeFindDistance = this.getSlopeFindDistance(level);
++        final BlockPos.MutableBlockPos currentPos = new BlockPos.MutableBlockPos();
 +
 +        // Process the queue
 +        while (!queue.isEmpty()) {
-+            FlowingFluid.SlopeDistanceNode current = queue.poll();
-+            if (context.isHole(current.pos)) {
-+                return current.pass;
++            final int head = queue.poll();
++            currentPos.set(queue.positions[head]);
++            final int currentPass = queue.passes[head];
++            final Direction currentFrom = queue.froms[head];
++            final BlockState currentState = queue.states[head];
++            if (context.isHole(currentPos)) {
++                return currentPass;
 +            }
 +
-+            if (current.pass >= slopeFindDistance) continue;
++            if (currentPass >= slopeFindDistance) continue;
 +
-+            for (Direction direction : Direction.Plane.HORIZONTAL) {
-+                if (direction == current.from) continue;
++            for (Direction direction : HORIZONTAL_DIRECTIONS) {
++                if (direction == currentFrom) continue;
 +
-+                BlockPos nextTestPos = current.pos.relative(direction); // immutable
-+                BlockState nextTestState = context.getBlockStateIfLoaded(nextTestPos); // Paper - Prevent chunk loading from fluid flowing
++                testPos.setWithOffset(currentPos, direction);
++                BlockState nextTestState = context.getBlockStateIfLoaded(testPos); // Paper - Prevent chunk loading from fluid flowing
 +                if (nextTestState == null) continue; // Paper - Prevent chunk loading from fluid flowing
 +
 +                FluidState nextTestFluidState = nextTestState.getFluidState();
-+                if (!this.canPassThrough(level, this.getFlowing(), current.pos, current.state, direction, nextTestPos, nextTestState, nextTestFluidState)) {
++                if (!this.canPassThrough(level, this.getFlowing(), currentPos, currentState, direction, testPos, nextTestState, nextTestFluidState)) {
 +                    continue;
                  }
 +
-+                long visitKey = encodeSlopeNode(nextTestPos, direction.getOpposite());
++                long visitKey = encodeSlopeNode(testPos, direction.getOpposite());
 +                if (visited.add(visitKey)) {
-+                    queue.add(new FlowingFluid.SlopeDistanceNode(nextTestPos, current.pass + 1, direction.getOpposite(), nextTestState));
++                    queue.add(testPos.asLong(), currentPass + 1, direction.getOpposite(), nextTestState);
 +                } // Leaf end - optimize fluid spread
              }
          }
@@ -83,22 +101,21 @@
 +    }
 +
 +    public static class SlopeDistanceNodeDeque {
-+        private SlopeDistanceNode[] array;
++        private long[] positions;
++        private int[] passes;
++        private Direction[] froms;
++        private BlockState[] states;
 +        private int length;
 +        private int start;
 +        private int end;
 +
 +        public SlopeDistanceNodeDeque() {
-+            array = new SlopeDistanceNode[256];
-+            length = array.length;
++            this.positions = new long[256];
++            this.passes = new int[256];
++            this.froms = new Direction[256];
++            this.states = new BlockState[256];
++            this.length = 256;
 +        }
-+
-+            /*
-+        private int size() {
-+            int apparent = end - start;
-+            return apparent >= 0 ? apparent : length + apparent;
-+        }
-+        */
 +
 +        private void clear() {
 +            start = 0;
@@ -109,32 +126,46 @@
 +            return end == start || (end <= start && length == start - end);
 +        }
 +
-+        private SlopeDistanceNode poll() {
-+            final SlopeDistanceNode t = array[start];
-+            if (++start == length) start = 0;
-+            return t;
++        // read before the next add can reuse it
++        private int poll() {
++            final int head = this.start;
++            if (++this.start == this.length) this.start = 0;
++            return head;
 +        }
 +
-+        private void add(final SlopeDistanceNode node) {
-+            array[end++] = node;
-+            if (end == length) end = 0;
-+            if (end == start) resize(length, 2 * length);
++        private void add(final long position, final int pass, final Direction from, final BlockState state) {
++            this.positions[this.end] = position;
++            this.passes[this.end] = pass;
++            this.froms[this.end] = from;
++            this.states[this.end] = state;
++            if (++this.end == this.length) this.end = 0;
++            if (this.end == this.start) this.resize(this.length, 2 * this.length);
 +        }
 +
 +        private void resize(final int size, final int newLength) {
-+            final SlopeDistanceNode[] newArray = new SlopeDistanceNode[newLength];
++            final long[] newPositions = new long[newLength];
++            final int[] newPasses = new int[newLength];
++            final Direction[] newFroms = new Direction[newLength];
++            final BlockState[] newStates = new BlockState[newLength];
 +            if (size != 0) {
-+                System.arraycopy(array, start, newArray, 0, length - start);
-+                System.arraycopy(array, 0, newArray, length - start, end);
++                System.arraycopy(this.positions, this.start, newPositions, 0, this.length - this.start);
++                System.arraycopy(this.positions, 0, newPositions, this.length - this.start, this.end);
++                System.arraycopy(this.passes, this.start, newPasses, 0, this.length - this.start);
++                System.arraycopy(this.passes, 0, newPasses, this.length - this.start, this.end);
++                System.arraycopy(this.froms, this.start, newFroms, 0, this.length - this.start);
++                System.arraycopy(this.froms, 0, newFroms, this.length - this.start, this.end);
++                System.arraycopy(this.states, this.start, newStates, 0, this.length - this.start);
++                System.arraycopy(this.states, 0, newStates, this.length - this.start, this.end);
 +            }
-+            start = 0;
-+            end = size;
-+            array = newArray;
-+            length = newLength;
++            this.start = 0;
++            this.end = size;
++            this.positions = newPositions;
++            this.passes = newPasses;
++            this.froms = newFroms;
++            this.states = newStates;
++            this.length = newLength;
 +        }
 +    }
-+
-+    private record SlopeDistanceNode(BlockPos pos, int pass, Direction from, BlockState state) {}
 +    // Leaf end - optimize fluid spread
  
      public boolean isWaterHole(
@@ -158,6 +189,127 @@
              && canPassThroughWall(direction, level, sourcePos, sourceState, testPos, testState);
      }
  
+@@ -421,47 +_,83 @@
+         return count;
+     }
+ 
++    // Canvas start - optimize fluid
++    private static final Direction[] HORIZONTAL_DIRECTIONS = Direction.Plane.HORIZONTAL.stream().toArray(Direction[]::new);
++
++    // with no replaceable side nothing spreads, so no slope search is needed
+     protected Map<Direction, FluidState> getSpread(final ServerLevel level, final BlockPos pos, final BlockState state) {
++        BlockPos[] testPositions = null;
++        BlockState[] testStates = null;
++        FluidState[] newFluids = null;
++        int passable = 0;
++        int fillable = 0;
++        for (int i = 0; i < HORIZONTAL_DIRECTIONS.length; ++i) {
++            final Direction direction = HORIZONTAL_DIRECTIONS[i];
++            final BlockPos testPos = pos.relative(direction);
++            final BlockState testState = level.getBlockStateIfLoaded(testPos); // Paper - Prevent chunk loading from fluid flowing
++            if (testState == null) {
++                continue;
++            }
++            final FluidState testFluidState = testState.getFluidState();
++            if (!this.canMaybePassThrough(level, pos, state, direction, testPos, testState, testFluidState)) {
++                continue;
++            }
++            final FluidState newFluid = this.getNewLiquid(level, testPos, testState);
++            if (!canHoldSpecificFluid(level, testPos, testState, newFluid.getType())) {
++                continue;
++            }
++            if (testPositions == null) {
++                testPositions = new BlockPos[HORIZONTAL_DIRECTIONS.length];
++                testStates = new BlockState[HORIZONTAL_DIRECTIONS.length];
++                newFluids = new FluidState[HORIZONTAL_DIRECTIONS.length];
++            }
++            testPositions[i] = testPos;
++            testStates[i] = testState;
++            newFluids[i] = newFluid;
++            passable |= 1 << i;
++            if (testFluidState.canBeReplacedWith(level, testPos, newFluid.getType(), direction)) {
++                fillable |= 1 << i;
++            }
++        }
++        if (fillable == 0) {
++            return java.util.Collections.emptyMap();
++        }
++
++        final FlowingFluid.SpreadContext context = new FlowingFluid.SpreadContext(level, pos);
+         int lowest = 1000;
+-        Map<Direction, FluidState> result = Maps.newEnumMap(Direction.class);
+-        FlowingFluid.SpreadContext context = null;
+-
+-        for (Direction direction : Direction.Plane.HORIZONTAL) {
+-            BlockPos testPos = pos.relative(direction);
+-            BlockState testState = level.getBlockStateIfLoaded(testPos); // Paper - Prevent chunk loading from fluid flowing
+-            if (testState == null) continue; // Paper - Prevent chunk loading from fluid flowing
+-            FluidState testFluidState = testState.getFluidState();
+-            if (this.canMaybePassThrough(level, pos, state, direction, testPos, testState, testFluidState)) {
+-                FluidState newFluid = this.getNewLiquid(level, testPos, testState);
+-                if (canHoldSpecificFluid(level, testPos, testState, newFluid.getType())) {
+-                    if (context == null) {
+-                        context = new FlowingFluid.SpreadContext(level, pos);
+-                    }
+-
+-                    int distance;
+-                    if (context.isHole(testPos)) {
+-                        distance = 0;
+-                    } else {
+-                        distance = this.getSlopeDistance(level, testPos, 1, direction.getOpposite(), testState, context);
+-                    }
+-
+-                    if (distance < lowest) {
+-                        result.clear();
+-                    }
+-
+-                    if (distance <= lowest) {
+-                        if (testFluidState.canBeReplacedWith(level, testPos, newFluid.getType(), direction)) {
+-                            result.put(direction, newFluid);
+-                        }
+-
+-                        lowest = distance;
+-                    }
+-                }
+-            }
+-        }
+-
++        int nearest = 0;
++        for (int i = 0; i < HORIZONTAL_DIRECTIONS.length; ++i) {
++            if ((fillable & 1 << i) == 0) {
++                continue;
++            }
++            final int distance = this.canvas$holeDistance(level, testPositions[i], HORIZONTAL_DIRECTIONS[i], testStates[i], context);
++            if (distance < lowest) {
++                lowest = distance;
++                nearest = 1 << i;
++            } else if (distance == lowest) {
++                nearest |= 1 << i;
++            }
++        }
++
++        final Map<Direction, FluidState> result = Maps.newEnumMap(Direction.class);
++        final int unfillable = passable & ~fillable;
++        for (int i = 0; i < HORIZONTAL_DIRECTIONS.length && lowest > 0; ++i) {
++            if ((unfillable & 1 << i) != 0 && this.canvas$holeDistance(level, testPositions[i], HORIZONTAL_DIRECTIONS[i], testStates[i], context) < lowest) {
++                return result;
++            }
++        }
++        for (int i = 0; i < HORIZONTAL_DIRECTIONS.length; ++i) {
++            if ((nearest & 1 << i) != 0) {
++                result.put(HORIZONTAL_DIRECTIONS[i], newFluids[i]);
++            }
++        }
+         return result;
+     }
++
++    private int canvas$holeDistance(final ServerLevel level, final BlockPos testPos, final Direction direction, final BlockState testState, final FlowingFluid.SpreadContext context) {
++        return context.isHole(testPos) ? 0 : this.getSlopeDistance(level, testPos, 1, direction.getOpposite(), testState, context);
++    }
++    // Canvas end - optimize fluid
+ 
+     public static boolean canHoldAnyFluid(final BlockState state) {
+         Block block = state.getBlock();
 @@ -479,7 +_,7 @@
      }
  
@@ -167,3 +319,28 @@
      }
  
      public static boolean canHoldSpecificFluid(final BlockGetter level, final BlockPos pos, final BlockState state, final Fluid newFluid) {
+@@ -610,12 +_,18 @@
+         }
+ 
+         public boolean isHole(final BlockPos pos) {
+-            return this.holeCache.computeIfAbsent(this.getCacheKey(pos), key -> {
+-                BlockState state = this.getBlockState(pos, key);
+-                BlockPos below = pos.below();
+-                BlockState belowState = this.level.getBlockState(below);
+-                return FlowingFluid.this.isWaterHole(this.level, pos, state, below, belowState);
+-            });
++            // Canvas start - optimize fluid
++            final short key = this.getCacheKey(pos);
++            if (this.holeCache.containsKey(key)) {
++                return this.holeCache.get(key);
++            }
++            BlockState state = this.getBlockState(pos, key);
++            BlockPos below = pos.below();
++            BlockState belowState = this.level.getBlockState(below);
++            final boolean hole = FlowingFluid.this.isWaterHole(this.level, pos, state, below, belowState);
++            this.holeCache.put(key, hole);
++            return hole;
++            // Canvas end - optimize fluid
+         }
+ 
+         private short getCacheKey(final BlockPos pos) {

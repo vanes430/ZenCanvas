@@ -1,9 +1,64 @@
 --- a/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
 +++ b/net/minecraft/world/level/pathfinder/WalkNodeEvaluator.java
-@@ -513,6 +_,8 @@
+@@ -38,6 +_,7 @@
+     @Override
+     public void prepare(final PathNavigationRegion level, final Mob entity) {
+         super.prepare(level, entity);
++        this.canvas$mobJumpHeight = Math.max(1.125, entity.maxUpStep()); // Canvas - optimize pathfinding
+         entity.onPathfindingStart();
+     }
+ 
+@@ -270,8 +_,10 @@
+         }
+     }
+ 
++    private double canvas$mobJumpHeight; // Canvas - optimize pathfinding
++
+     private double getMobJumpHeight() {
+-        return Math.max(1.125, this.mob.maxUpStep());
++        return this.canvas$mobJumpHeight; // Canvas - optimize pathfinding
+     }
+ 
+     private Node getNodeAndUpdateCostToMax(final int x, final int y, final int z, final PathType pathType, final float cost) {
+@@ -374,7 +_,15 @@
+     }
+ 
+     protected PathType getCachedPathType(final int x, final int y, final int z) {
+-        return this.pathTypesByPosCacheByMob.computeIfAbsent(BlockPos.asLong(x, y, z), k -> this.getPathTypeOfMob(this.currentContext, x, y, z, this.mob));
++        // Canvas start - optimize pathfinding
++        final long key = BlockPos.asLong(x, y, z);
++        PathType pathType = this.pathTypesByPosCacheByMob.get(key);
++        if (pathType == null) {
++            pathType = this.getPathTypeOfMob(this.currentContext, x, y, z, this.mob);
++            this.pathTypesByPosCacheByMob.put(key, pathType);
++        }
++        return pathType;
++        // Canvas end - optimize pathfinding
+     }
+ 
+     @Override
+@@ -485,6 +_,11 @@
+     }
+ 
+     public static PathType checkNeighbourBlocks(final PathfindingContext context, final int x, final int y, final int z, final PathType blockPathType) {
++        // Canvas start - optimize pathfinding
++        if (context.canvas$neighborsSafe(x, y, z)) {
++            return blockPathType;
++        }
++        // Canvas end - optimize pathfinding
+         for (int dx = -1; dx <= 1; dx++) {
+             for (int dy = -1; dy <= 1; dy++) {
+                 for (int dz = -1; dz <= 1; dz++) {
+@@ -513,6 +_,14 @@
          return blockPathType;
      }
  
++    // Canvas start - optimize pathfinding
++    public static boolean canvas$isNeighborDanger(final PathType pathType) {
++        return pathType == PathType.DAMAGING || pathType == PathType.FIRE || pathType == PathType.LAVA || pathType == PathType.WATER || pathType == PathType.DAMAGE_CAUTIOUS;
++    }
++    // Canvas end - optimize pathfinding
++
 +    // Canvas start - optimize path type cache
 +    private static final PathType[] PATH_TYPES = PathType.values();
      public static PathType getPathTypeFromState(final BlockGetter level, final BlockPos pos) {

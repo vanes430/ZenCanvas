@@ -29,7 +29,11 @@
              entry.updatePlayer(this.getHandle());
          }
  
-@@ -2111,6 +_,13 @@
+@@ -2108,9 +_,17 @@
+     // Paper end
+ 
+     public void onEntityRemove(Entity entity) {
++        if (this.invertedVisibilityEntities.isEmpty()) return; // Canvas - optimize visibility api
          this.invertedVisibilityEntities.remove(entity.getUUID());
      }
  
@@ -43,7 +47,7 @@
      @Override
      public boolean canSee(Player player) {
          return this.canSee((org.bukkit.entity.Entity) player);
-@@ -2118,8 +_,14 @@
+@@ -2118,8 +_,20 @@
  
      @Override
      public boolean canSee(org.bukkit.entity.Entity entity) {
@@ -52,6 +56,12 @@
 +        return this.equals(entity) || entity.isVisibleByDefault() ^ (!invertedVisibilityEntities.isEmpty() && this.invertedVisibilityEntities.containsKey(entity.getUniqueId())); // SPIGOT-7312: Can always see self // Leaf - optimize canSee checks
 +    }
 +    // Leaf start - optimize canSee checks
++
++    // Canvas start - optimize entity tracker
++    public boolean canvas$canSeeChunkMapUpdate(final net.minecraft.world.entity.Entity entity) {
++        return entity.visibleByDefault ^ (!this.invertedVisibilityEntities.isEmpty() && this.invertedVisibilityEntities.containsKey(entity.getUUID()));
++    }
++    // Canvas end - optimize entity tracker
 +
 +    public boolean canSeeChunkMapUpdatePlayer(org.bukkit.entity.Entity entity) {
 +        return entity.isVisibleByDefault() ^ (!invertedVisibilityEntities.isEmpty() && this.invertedVisibilityEntities.containsKey(entity.getUniqueId())); // SPIGOT-7312: Can always see self // SparklyPaper - optimize canSee checks
@@ -73,3 +83,26 @@
      }
  
      @Override
+@@ -3221,19 +_,19 @@
+     // Paper start - Add chunk view API
+     @Override
+     public Set<java.lang.Long> getSentChunkKeys() {
+-        org.spigotmc.AsyncCatcher.catchOp("accessing sent chunks");
++        io.canvasmc.canvas.util.TickGuard.guard(this.getHandle(), "Cannot access sent chunks async"); // Canvas - region guards
+         return FeatureHooks.getSentChunkKeys(this.getHandle());
+     }
+ 
+     @Override
+     public Set<org.bukkit.Chunk> getSentChunks() {
+-        org.spigotmc.AsyncCatcher.catchOp("accessing sent chunks");
++        io.canvasmc.canvas.util.TickGuard.guard(this.getHandle(), "Cannot access sent chunks async"); // Canvas - region guards
+         return FeatureHooks.getSentChunks(this.getHandle());
+     }
+ 
+     @Override
+     public boolean isChunkSent(final long chunkKey) {
+-        org.spigotmc.AsyncCatcher.catchOp("accessing sent chunks");
++        io.canvasmc.canvas.util.TickGuard.guard(this.getHandle(), "Cannot access sent chunks async"); // Canvas - region guards
+         return FeatureHooks.isChunkSent(this.getHandle(), chunkKey);
+     }
+     // Paper end

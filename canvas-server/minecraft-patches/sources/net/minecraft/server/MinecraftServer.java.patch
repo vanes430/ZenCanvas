@@ -32,6 +32,23 @@
      // Folia end - region threading
  
      public void stopServer() { // Folia - region threading - public
+@@ -1094,7 +_,7 @@
+         // CraftBukkit start
+         if (this.server != null) {
+             this.server.spark.disable(); // Paper - spark
+-            this.server.disablePlugins();
++            io.canvasmc.canvas.util.ThreadDumps.watch("Disabling plugins", 15L, LOGGER::error, this.server::disablePlugins); // Canvas - say where a plugin's disable hangs the stop
+             this.server.waitForAsyncTasksShutdown(); // Paper - Wait for Async Tasks during shutdown
+         }
+         // CraftBukkit end
+@@ -1142,6 +_,7 @@
+         // Folia end - region threading
+         this.savedDataStorage.close();
+         this.resources.close();
++        this.playerDataStorage.awaitPendingSaves(); // Canvas - async player data saves
+ 
+         try {
+             this.storageSource.close();
 @@ -1358,11 +_,7 @@
                  LOGGER.info("*************************************************************************************");
              }
@@ -74,18 +91,19 @@
                  scheduler.executeTick();
              }
 +            // fix passenger desync
-+            for (final net.minecraft.world.entity.Entity entity : region.world.getCurrentWorldData().getLocalEntitiesCopy()) {
++            for (final net.minecraft.world.entity.Entity entity : region.world.getCurrentWorldData().getVehiclesCopy()) { // Canvas - optimize passenger desync check
 +                entity.fixPassengerDesync();
 +            }
          }
          // Canvas start - rewrite world load and unload
          if (region.world.canvas$unloadTicket.isPresent()) {
-@@ -1686,31 +_,15 @@
+@@ -1686,31 +_,20 @@
          // Folia end - region threading
          //this.tickCount++; // Folia - region threading
          //this.tickRateManager.tick(); // Folia - region threading
 -        // Canvas start - optimize flush calls with region threading
 +        // Canvas start - region threading
++        final io.papermc.paper.threadedregions.RegionizedWorldData regionizedWorldData = region.world.getCurrentWorldData(); // Canvas - batch light changes
          try {
 -            List<ServerPlayer> flushing = new java.util.ArrayList<>(region.world.getCurrentWorldData().getLocalPlayers());
 -            for (final ServerPlayer localPlayer : flushing) {
@@ -93,6 +111,7 @@
 -                // however, if a diff thread sends a packet, it automatically flushes
 -                localPlayer.connection.suspendFlushing();
 -            }
++            regionizedWorldData.batchingLight = true; // Canvas - batch light changes
              this.tickChildren(haveTime, region);
 -            for (final ServerPlayer localPlayer : flushing) {
 -                // if this thread doesn't own the player for some reason, or they were marked to
@@ -109,8 +128,11 @@
              CrashReport crashReport = CrashReport.forThrowable(thrown, "Exception ticking region");
              region.world.fillReportDetails(crashReport);
              throw new ReportedException(crashReport);
++        } finally {
++            regionizedWorldData.batchingLight = false; // Canvas - batch light changes
          }
 -        // Canvas end - optimize flush calls with region threading
++        regionizedWorldData.flushLight(); // Canvas - batch light changes
 +        // Canvas end - region threading
          if (false && nano - this.lastServerStatus >= STATUS_EXPIRE_TIME_NANOS) { // Folia - region threading
              this.lastServerStatus = nano;

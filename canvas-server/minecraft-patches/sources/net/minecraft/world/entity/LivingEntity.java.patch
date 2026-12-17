@@ -8,12 +8,13 @@
      public Set<UUID> collidableExemptions = new java.util.HashSet<>();
      public boolean bukkitPickUpLoot;
      public org.bukkit.craftbukkit.entity.CraftLivingEntity getBukkitLivingEntity() { return (org.bukkit.craftbukkit.entity.CraftLivingEntity) super.getBukkitEntity(); } // Paper
-@@ -290,6 +_,16 @@
+@@ -290,6 +_,17 @@
      public net.kyori.adventure.util.TriState frictionState = net.kyori.adventure.util.TriState.NOT_SET; // Paper - Friction API
      public int invulnerableDuration = LivingEntity.INVULNERABLE_DURATION; // Paper - configurable invulnerable duration
      // CraftBukkit end
 +    // Canvas start - region threading
 +    public volatile double waypointTransmitRangeCached = Attributes.WAYPOINT_TRANSMIT_RANGE.value().getDefaultValue();
++    public int canvas$witherSkullHitTick = -1; // Canvas - region threading
 +
 +    public void updateWaypointCache() {
 +        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot update waypoint cache async");
@@ -25,6 +26,15 @@
      // Folia start - region threading
      @Override
      public void updateTicks(long fromTickOffset, long fromRedstoneTimeOffset) {
+@@ -311,6 +_,8 @@
+     }
+     // Folia end - region threading
+ 
++    private float canvas$health = 1.0F; // Canvas - cache living entity health
++
+     protected LivingEntity(final EntityType<? extends LivingEntity> type, final Level level) {
+         super(type, level);
+         this.attributes = new AttributeMap(DefaultAttributes.getSupplier(type));
 @@ -393,7 +_,7 @@
          if (this.level() instanceof ServerLevel level && onGround && this.fallDistance > 0.0) {
              this.onChangedBlock(level, pos);
@@ -126,7 +136,77 @@
      }
  
      @Override
-@@ -1001,7 +_,7 @@
+@@ -961,47 +_,49 @@
+ 
+     protected void tickEffects() {
+         if (this.level() instanceof ServerLevel serverLevel) {
+-            Iterator<Holder<MobEffect>> iterator = this.activeEffects.keySet().iterator();
++            if (!this.activeEffects.isEmpty()) { // Canvas - optimize tickEffects
++                Iterator<Holder<MobEffect>> iterator = this.activeEffects.keySet().iterator();
+ 
+-            this.isTickingEffects = true; // CraftBukkit
+-            try {
+-                while (iterator.hasNext()) {
+-                    Holder<MobEffect> mobEffect = iterator.next();
+-                    MobEffectInstance effect = this.activeEffects.get(mobEffect);
+-                    if (!effect.tickServer(serverLevel, this, () -> this.onEffectUpdated(effect, true, null))) {
+-                        // CraftBukkit start
+-                        EntityPotionEffectEvent event = CraftEventFactory.callEntityPotionEffectChangeEvent(this, effect, null, org.bukkit.event.entity.EntityPotionEffectEvent.Cause.EXPIRATION);
+-                        if (event.isCancelled()) {
+-                            continue;
++                this.isTickingEffects = true; // CraftBukkit
++                try {
++                    while (iterator.hasNext()) {
++                        Holder<MobEffect> mobEffect = iterator.next();
++                        MobEffectInstance effect = this.activeEffects.get(mobEffect);
++                        if (!effect.tickServer(serverLevel, this, () -> this.onEffectUpdated(effect, true, null))) {
++                            // CraftBukkit start
++                            EntityPotionEffectEvent event = CraftEventFactory.callEntityPotionEffectChangeEvent(this, effect, null, org.bukkit.event.entity.EntityPotionEffectEvent.Cause.EXPIRATION);
++                            if (event.isCancelled()) {
++                                continue;
++                            }
++                            // CraftBukkit end
++                            iterator.remove();
++                            this.onEffectsRemoved(List.of(effect));
++                        } else if (effect.getDuration() % 600 == 0) {
++                            this.onEffectUpdated(effect, false, null);
+                         }
+-                        // CraftBukkit end
+-                        iterator.remove();
+-                        this.onEffectsRemoved(List.of(effect));
+-                    } else if (effect.getDuration() % 600 == 0) {
+-                        this.onEffectUpdated(effect, false, null);
+                     }
++                } catch (ConcurrentModificationException var6) {
+                 }
+-            } catch (ConcurrentModificationException var6) {
+-            }
+ 
+-            // CraftBukkit start
+-            this.isTickingEffects = false;
+-            for (ProcessableEffect effect : this.effectsToProcess) {
+-                if (effect.effect != null) {
+-                    this.addEffect(effect.effect, effect.cause);
+-                } else {
+-                    this.removeEffect(effect.type, effect.cause);
++                // CraftBukkit start
++                this.isTickingEffects = false;
++                for (ProcessableEffect effect : this.effectsToProcess) {
++                    if (effect.effect != null) {
++                        this.addEffect(effect.effect, effect.cause);
++                    } else {
++                        this.removeEffect(effect.type, effect.cause);
++                    }
+                 }
+-            }
+-            this.effectsToProcess.clear();
+-            // CraftBukkit end
++                this.effectsToProcess.clear();
++                // CraftBukkit end
++            } // Canvas - optimize tickEffects
+         } else {
+             for (MobEffectInstance effect : this.activeEffects.values()) {
+                 effect.tickClient();
              }
  
              List<ParticleOptions> particles = this.entityData.get(DATA_EFFECT_PARTICLES);
@@ -181,6 +261,15 @@
                  waypointManager.trackWaypoint(this);
              } else {
                  waypointManager.untrackWaypoint(this);
+@@ -1407,7 +_,7 @@
+             return (float) player.getBukkitEntity().getHealth();
+         }
+         // CraftBukkit end
+-        return this.entityData.get(DATA_HEALTH_ID);
++        return this.canvas$health; // Canvas - cache living entity health
+     }
+ 
+     // Paper start - Check for NaN
 @@ -1592,7 +_,7 @@
              }
          }
@@ -188,6 +277,24 @@
 -        if (source.getEntity() instanceof ServerPlayer sourcePlayer) {
 +        if (source.getEntity() instanceof ServerPlayer sourcePlayer && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(sourcePlayer)) { // Canvas - region threading
              CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(sourcePlayer, this, source, originalDamage, damage, blocked);
+         }
+ 
+@@ -1915,7 +_,7 @@
+     protected void createWitherRose(final @Nullable LivingEntity killer) {
+         if (this.level() instanceof ServerLevel serverLevel) {
+             boolean var6 = false;
+-            if (this.dead && killer instanceof WitherBoss) { // Paper
++            if (this.dead && (killer instanceof WitherBoss || (killer == null && this.canvas$witherSkullHitTick >= 0 && this.tickCount - this.canvas$witherSkullHitTick <= 100))) { // Canvas - region threading
+                 if (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
+                     BlockPos pos = this.blockPosition();
+                     BlockState state = Blocks.WITHER_ROSE.defaultBlockState();
+@@ -2035,7 +_,7 @@
+             .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
+             .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity());
+         Player killerPlayer = this.getLastHurtByPlayer();
+-        if (playerKilled && killerPlayer != null) {
++        if (playerKilled && killerPlayer != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(killerPlayer)) { // Canvas - region threading
+             builder = builder.withParameter(LootContextParams.LAST_DAMAGE_PLAYER, killerPlayer).withLuck(killerPlayer.getLuck());
          }
  
 @@ -2226,7 +_,7 @@
@@ -236,6 +343,15 @@
              slowDown += (0.54600006F - slowDown) * waterWalker;
              speed += (this.getSpeed() - speed) * waterWalker;
          }
+@@ -3790,7 +_,7 @@
+ 
+         if (this.level() instanceof ServerLevel serverLevel) {
+             if ((!this.isInPowderSnow || !this.canFreeze()) && !this.freezeLocked) { // Paper - Freeze Tick Lock API
+-                this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2));
++                if (this.getTicksFrozen() != 0) this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2)); // Canvas - optimize frozen ticks
+             }
+ 
+             this.removeFrost();
 @@ -3805,7 +_,7 @@
              this.checkAutoSpinAttack(beforeTravelBox, this.getBoundingBox());
          }
@@ -274,7 +390,7 @@
 +        // Canvas start - only players push config
 +        List<? extends Entity> pushableEntities = collisionMode.onlyPlayersPushable() ?
 +            this.level().canvas$getIntersectingPlayers(this, this.getBoundingBox(), EntitySelector.pushableBy(this))
-+            : this.level().getPushableEntities(this, this.getBoundingBox());
++            : this.level().canvas$getPushableEntities(this, this.getBoundingBox(), maxCramming, this.level().paperConfig().collisions.maxEntityCollisions); // Canvas - optimize pushing
 +        // Canvas end - only players push config
          if (!pushableEntities.isEmpty()) {
              if (this.level() instanceof ServerLevel serverLevel) {
@@ -326,3 +442,28 @@
          return entity;
      }
  
+@@ -4251,6 +_,11 @@
+     @Override
+     public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+         super.onSyncedDataUpdated(accessor);
++        // Canvas start - cache living entity health
++        if (DATA_HEALTH_ID.equals(accessor)) {
++            this.canvas$health = this.entityData.get(DATA_HEALTH_ID);
++        }
++        // Canvas end - cache living entity health
+         if (SLEEPING_POS_ID.equals(accessor)) {
+             if (this.level().isClientSide()) {
+                 this.getSleepingPos().ifPresent(this::setPosToBed);
+@@ -4386,6 +_,12 @@
+     }
+ 
+     public void stopUsingItem() {
++        // Canvas start - implement sword blocking
++        if (this instanceof net.minecraft.world.entity.player.Player player && player.canvas$isTemporarilyBlocking) {
++            player.canvas$isTemporarilyBlocking = false;
++            if (this.useItem.getItem() instanceof io.canvasmc.canvas.world.item.SwordItem) this.useItem.remove(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS);
++        }
++        // Canvas end - implement sword blocking
+         if (!this.level().isClientSide()) {
+             boolean wasUsingItem = this.isUsingItem();
+             this.recentKineticEnemies = null;

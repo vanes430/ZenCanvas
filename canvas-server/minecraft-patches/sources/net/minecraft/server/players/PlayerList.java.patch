@@ -150,6 +150,15 @@
          return playerQuitEvent.quitMessage(); // Paper - Adventure
      }
  
+@@ -703,7 +_,7 @@
+         LevelData levelData = playerLevel.getLevelData();
+         player.connection.send(new ClientboundRespawnPacket(player.createCommonSpawnInfo(playerLevel), dataToKeep));
+         player.connection.internalTeleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot()); // Paper
+-        player.connection.send(new ClientboundSetDefaultSpawnPositionPacket(level.getRespawnData()));
++        player.connection.send(new ClientboundSetDefaultSpawnPositionPacket(level.getCompassRespawnData())); // Canvas - per-world compass spawn
+         player.connection.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
+         player.connection.send(new ClientboundSetExperiencePacket(player.experienceProgress, player.totalExperience, player.experienceLevel));
+         this.sendActivePlayerEffects(player);
 @@ -798,6 +_,20 @@
      }
  
@@ -234,15 +243,19 @@
  
      // CraftBukkit start - add a world/entity limited version
      public void broadcastAll(Packet packet, net.minecraft.world.entity.player.Player entityhuman) {
-@@ -1023,16 +_,19 @@
+@@ -1022,17 +_,22 @@
+         final ResourceKey<Level> dimension,
          final Packet<?> packet
      ) {
-         for (ServerPlayer player : this.players) { // Folia - region threading
+-        for (ServerPlayer player : this.players) { // Folia - region threading
 -            // CraftBukkit start - Test if player receiving packet can see the source of the packet
 -            if (except != null && !player.getBukkitEntity().canSee(except.getBukkitEntity())) {
 -               continue;
 -            }
 -            // CraftBukkit end
++        final io.papermc.paper.threadedregions.RegionizedWorldData worldData = io.papermc.paper.threadedregions.TickRegionScheduler.getCurrentRegionizedWorldData(); // Canvas - optimize
++        final boolean local = range >= 0.0 && range <= 64.0 && worldData != null && worldData.world.dimension() == dimension && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(worldData.world, ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkCoordinate(x), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkCoordinate(z), 4); // Canvas - optimize
++        for (ServerPlayer player : local ? worldData.getLocalPlayers() : this.players) { // Folia - region threading // Canvas - optimize
 +            // Canvas - optimize - move down
              if (player != except && player.level().dimension() == dimension) {
                  double xd = x - player.getX();
@@ -288,6 +301,15 @@
                  if (interval != -1 && ++numSaved >= io.papermc.paper.configuration.GlobalConfiguration.get().playerAutoSave.maxPerTick()) {
                      break;
                  }
+@@ -1090,7 +_,7 @@
+         WorldBorder worldBorder = level.getWorldBorder();
+         player.connection.send(new ClientboundInitializeBorderPacket(worldBorder));
+         player.connection.send(level.clockManager().createFullSyncPacket(player)); // Paper - per-world time; per-player time
+-        player.connection.send(new ClientboundSetDefaultSpawnPositionPacket(level.getRespawnData()));
++        player.connection.send(new ClientboundSetDefaultSpawnPositionPacket(level.getCompassRespawnData())); // Canvas - per-world compass spawn
+         // Paper start - view distances
+         //player.connection.send(new ClientboundSetChunkCacheRadiusPacket(io.papermc.paper.FeatureHooks.getViewDistance(level))); // Paper - rewrite chunk system
+         //player.connection.send(new ClientboundSetSimulationDistancePacket(io.papermc.paper.FeatureHooks.getSimulationDistance(level))); // Paper - rewrite chunk system
 @@ -1267,6 +_,7 @@
      }
  

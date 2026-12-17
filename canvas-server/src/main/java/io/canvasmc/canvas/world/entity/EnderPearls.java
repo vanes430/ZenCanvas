@@ -105,12 +105,16 @@ public final class EnderPearls extends SavedData {
             LOGGER.warn("Trying to add removed ({}) ender pearl, skipping", thrownEnderpearl.getRemovalReason(), new Throwable());
             return;
         }
-        final List<Pearl> pearlsForUUID = pearls.computeIfAbsent(uuid, (ignored) -> new CopyOnWriteArrayList<>());
         final Pearl encoded = Pearl.of(thrownEnderpearl);
 
-        // remove if it's already in the list, we don't want duplicates
-        pearlsForUUID.remove(encoded);
-        pearlsForUUID.add(encoded);
+        pearls.compute(uuid, (_, existing) -> {
+            final List<Pearl> pearlsForUUID = existing == null ? new CopyOnWriteArrayList<>() : existing;
+
+            // remove if it's already in the list, we don't want duplicates
+            pearlsForUUID.remove(encoded);
+            pearlsForUUID.add(encoded);
+            return pearlsForUUID;
+        });
 
         // mark dirty, we added a pearl(even if the pearl was present already)
         setDirty();

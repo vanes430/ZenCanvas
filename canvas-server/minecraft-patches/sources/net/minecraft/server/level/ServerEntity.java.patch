@@ -8,6 +8,22 @@
  import net.minecraft.world.entity.ai.attributes.AttributeInstance;
  import net.minecraft.world.entity.decoration.ItemFrame;
  import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+@@ -62,6 +_,7 @@
+     private byte lastSentYRot;
+     private byte lastSentXRot;
+     private byte lastSentYHeadRot;
++    private byte canvas$lastSeenYHeadRot; // Canvas - optimize head rotation sync
+     private Vec3 lastSentMovement;
+     private int tickCount;
+     private int teleportDelay;
+@@ -85,6 +_,7 @@
+         this.lastSentYRot = Mth.packDegrees(entity.getYRot());
+         this.lastSentXRot = Mth.packDegrees(entity.getXRot());
+         this.lastSentYHeadRot = Mth.packDegrees(entity.getYHeadRot());
++        this.canvas$lastSeenYHeadRot = this.lastSentYHeadRot; // Canvas - optimize head rotation sync
+         this.wasOnGround = entity.onGround();
+         this.trackedDataValues = entity.getEntityData().getNonDefaultValues();
+     }
 @@ -164,13 +_,29 @@
                  boolean positionChanged = (vec3_dx * vec3_dx + vec3_dy * vec3_dy + vec3_dz * vec3_dz) >= 7.62939453125E-6D;
                  // Paper end - reduce allocation of Vec3D here
@@ -134,7 +150,23 @@
                      }
                  }
  
-@@ -268,6 +_,15 @@
+@@ -234,10 +_,14 @@
+             }
+ 
+             byte yHeadRot = Mth.packDegrees(this.entity.getYHeadRot());
+-            if (Math.abs(yHeadRot - this.lastSentYHeadRot) >= 1) {
++            // Canvas start - optimize head rotation sync
++            final int headTurn = Math.abs(yHeadRot - this.lastSentYHeadRot);
++            if (headTurn > 1 || headTurn == 1 && yHeadRot == this.canvas$lastSeenYHeadRot) {
+                 this.synchronizer.sendToTrackingPlayers(new ClientboundRotateHeadPacket(this.entity, yHeadRot));
+                 this.lastSentYHeadRot = yHeadRot;
+             }
++            this.canvas$lastSeenYHeadRot = yHeadRot;
++            // Canvas end - optimize head rotation sync
+ 
+             this.entity.needsSync = false;
+             this.forceStateResync = false; // Paper - fix desync when a player is added to the tracker
+@@ -268,6 +_,81 @@
              this.synchronizer.sendToTrackingPlayersAndSelf(new ClientboundSetEntityMotionPacket(this.entity));
          }
      }
@@ -147,6 +179,72 @@
 +        return false;
 +    }
 +    // Canvas end - reduce useless move packets
++
++    // Canvas start - rest unchanged tracked entities
++    public int canvas$restBudget() {
++        final Entity entity = this.entity;
++        if (((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$isHardColliding()
++            || entity instanceof ItemFrame
++            || entity instanceof AbstractArrow
++            || entity instanceof AbstractMinecart
++            || entity instanceof LivingEntity
++            || this.wasRiding
++            || this.wasOnGround != entity.onGround()
++            || !entity.getPassengers().isEmpty()
++            || !this.lastPassengers.isEmpty()
++            || this.teleportDelay > FORCED_TELEPORT_PERIOD) {
++            return 0;
++        }
++
++        final Vec3 position = entity.trackingPosition();
++        final Vec3 base = this.positionCodec.base;
++        if (position.x != base.x || position.y != base.y || position.z != base.z
++            || Mth.packDegrees(entity.getYRot()) != this.lastSentYRot
++            || Mth.packDegrees(entity.getXRot()) != this.lastSentXRot
++            || Mth.packDegrees(entity.getYHeadRot()) != this.lastSentYHeadRot
++            || this.lastSentYHeadRot != this.canvas$lastSeenYHeadRot) {
++            return 0;
++        }
++
++        if (this.trackDelta) {
++            final Vec3 movement = entity.getDeltaMovement();
++            final double diff = movement.distanceToSqr(this.lastSentMovement);
++            if (diff > 1.0E-7 || diff > 0.0 && movement.lengthSqr() == 0.0) {
++                return 0;
++            }
++        }
++
++        final long tick = this.tickCount;
++        final long period = this.canvas$period();
++        long budget = Integer.MAX_VALUE - tick;
++        if (period != 0L) {
++            final long firstUpdate = Math.floorDiv(tick + period - 1L, period) * period;
++            budget = Math.min(budget, firstUpdate + (FORCED_TELEPORT_PERIOD - this.teleportDelay) * period - tick);
++        }
++        return (int)Math.clamp(budget, 0L, Integer.MAX_VALUE);
++    }
++
++    public void canvas$skip(final int calls, final Vec3 restingPosition) {
++        final long first = this.tickCount;
++        final long period = this.canvas$period();
++        if (period != 0L) {
++            final long last = first + calls - 1L;
++            this.teleportDelay += (int)(Math.floorDiv(last, period) - Math.floorDiv(first - 1L, period));
++            long heartbeat = period;
++            while (heartbeat % FORCED_POS_UPDATE_PERIOD != 0L) {
++                heartbeat += period;
++            }
++            if (Math.floorDiv(last, heartbeat) != Math.floorDiv(first - 1L, heartbeat)) {
++                this.positionCodec.setBase(restingPosition);
++            }
++        }
++        this.tickCount += calls;
++    }
++
++    private long canvas$period() {
++        return this.updateInterval == Integer.MAX_VALUE ? 0L : this.updateInterval;
++    }
++    // Canvas end - rest unchanged tracked entities
  
      private void handleMinecartPosRot(final NewMinecartBehavior newMinecartBehavior, final byte yRotn, final byte xRotn, final boolean shouldSendRotation) {
          this.sendDirtyEntityData();

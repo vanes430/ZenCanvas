@@ -30,18 +30,47 @@
      public final io.canvasmc.canvas.util.ticket.TicketHolder<io.canvasmc.canvas.util.ticket.UnloadTicket>
          canvas$unloadTicket = new io.canvasmc.canvas.util.ticket.TicketHolder<>();
      // this lock should be used whenever we need to check or modify the unload state of the world
-@@ -1038,71 +_,84 @@
+@@ -747,7 +_,7 @@
+     }
+     // Canvas end - region threading
+ 
+-    public static final record PendingTeleport(Entity.EntityTreeNode rootVehicle, Vec3 to) {}
++    public static final record PendingTeleport(Entity.EntityTreeNode rootVehicle, Vec3 to, Runnable placeBack) {} // Canvas - region threading
+     private final it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<PendingTeleport> pendingTeleports = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
+ 
+     public long lastMapAutoSave = System.nanoTime();
+@@ -819,6 +_,19 @@
+         return this.environmentAttributes;
+     }
+ 
++    // Canvas start - optimize natural spawning
++    private @Nullable Predicate<EntityType<?>> canvas$spawnCostTypes;
++
++    public boolean canvas$mayHaveSpawnCost(final EntityType<?> type) {
++        Predicate<EntityType<?>> spawnCostTypes = this.canvas$spawnCostTypes;
++        if (spawnCostTypes == null) {
++            spawnCostTypes = NaturalSpawner.canvas$spawnCostTypes(this.registryAccess().lookupOrThrow(Registries.BIOME));
++            this.canvas$spawnCostTypes = spawnCostTypes;
++        }
++        return spawnCostTypes.test(type);
++    }
++    // Canvas end - optimize natural spawning
++
+     @Deprecated
+     @VisibleForTesting
+     public EnvironmentAttributeSystem setEnvironmentAttributes(final EnvironmentAttributeSystem environmentAttributes) {
+@@ -1038,72 +_,78 @@
      // Paper start - optimise random ticking
      private final io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource simpleRandom = io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource.INSTANCE; // Folia - region threading
  
 -    private void optimiseRandomTick(final LevelChunk chunk, final int tickSpeed) {
-+    // Canvas start - optimize random tick
-+    // the modifications in this method essentially reduce tick volume drastically without
-+    // any sort of bias or skipping important updates, and significantly reduce RNG calls
-+    private void optimiseRandomTick(final LevelChunk chunk, final int tickSpeed, io.papermc.paper.threadedregions.RegionizedWorldData worldData) {
-         final LevelChunkSection[] sections = chunk.getSections();
+-        final LevelChunkSection[] sections = chunk.getSections();
 -        final int minSection = ca.spottedleaf.moonrise.common.util.WorldUtil.getMinSection((ServerLevel)(Object)this);
 -        final io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource simpleRandom = this.simpleRandom; // Folia - region threading
++    // Canvas start - optimize random tick
++    // misses between picks are drawn geometrically, so a section is read on its first landing
++    private void optimiseRandomTick(final LevelChunk chunk, final io.canvasmc.canvas.world.chunk.RandomTickSchedule schedule, final net.minecraft.util.RandomSource random) {
++        LevelChunkSection[] sections = null;
 +        final int minSection = ca.spottedleaf.moonrise.common.util.WorldUtil.getMinSection(this);
          final boolean doubleTickFluids = !ca.spottedleaf.moonrise.common.PlatformHooks.get().configFixMC224294();
  
@@ -49,16 +78,36 @@
          final int offsetX = cpos.x() << 4;
          final int offsetZ = cpos.z() << 4;
  
-+        final net.minecraft.util.RandomSource random = worldData.getCanvasWorldData().simpleUnsafeLocalRandom;
+-        for (int sectionIndex = 0, sectionsLen = sections.length; sectionIndex < sectionsLen; sectionIndex++) {
++        int loadedSection = -1;
++        net.minecraft.world.level.chunk.PalettedContainer<BlockState> states = null;
++        ca.spottedleaf.moonrise.common.list.ShortList tickList = null;
 +
-         for (int sectionIndex = 0, sectionsLen = sections.length; sectionIndex < sectionsLen; sectionIndex++) {
--            final int offsetY = (sectionIndex + minSection) << 4;
-             final LevelChunkSection section = sections[sectionIndex];
++        for (int landing = schedule.nextLanding(random); landing >= 0; landing = schedule.nextLanding(random)) {
++            final int sectionIndex = io.canvasmc.canvas.world.chunk.RandomTickSchedule.section(landing);
++            if (sectionIndex != loadedSection) {
++                if (sections == null) {
++                    sections = chunk.getSections();
++                }
++                final LevelChunkSection section = sections[sectionIndex];
++                states = section.states;
++                tickList = ((ca.spottedleaf.moonrise.patches.block_counting.BlockCountingChunkSection)section).moonrise$getTickingBlockList();
++                loadedSection = sectionIndex;
++            }
++
++            final int index = io.canvasmc.canvas.world.chunk.RandomTickSchedule.index(landing);
++            if (index >= tickList.size()) continue; // Paper's own bound on the pick
++
++            final int location = (int)tickList.getRaw(index) & 0xFFFF;
++            final BlockState state = states.get(location);
++
+             final int offsetY = (sectionIndex + minSection) << 4;
+-            final LevelChunkSection section = sections[sectionIndex];
 -            final net.minecraft.world.level.chunk.PalettedContainer<net.minecraft.world.level.block.state.BlockState> states = section.states;
-             if (!section.isRandomlyTickingBlocks()) {
-                 continue;
-             }
- 
+-            if (!section.isRandomlyTickingBlocks()) {
+-                continue;
+-            }
+-
 -            final ca.spottedleaf.moonrise.common.list.ShortList tickList = ((ca.spottedleaf.moonrise.patches.block_counting.BlockCountingChunkSection)section).moonrise$getTickingBlockList();
 -
 -            for (int i = 0; i < tickSpeed; ++i) {
@@ -68,46 +117,31 @@
 -                if (index >= tickingBlocks) {
 -                    // most of the time we fall here
 -                    continue;
-+            final var states = section.states;
-+            final var tickList = ((ca.spottedleaf.moonrise.patches.block_counting.BlockCountingChunkSection)section).moonrise$getTickingBlockList();
-+            final int tickingBlocks = tickList.size();
-+            if (tickingBlocks == 0) continue;
-+
-+            final int offsetY = (sectionIndex + minSection) << 4;
-+
-+            // cached rng for block selection
-+            long rndCache = random.nextLong();
-+            int bitsLeft = 64;
-+
-+            for (int i = 0; i < tickSpeed; i++) {
-+                if (bitsLeft < 12) { // need 12 bits for 0-4095
-+                    rndCache = random.nextLong();
-+                    bitsLeft = 64;
-                 }
-+                bitsLeft -= 12;
-+
-+                final int index = (int)((rndCache >>> bitsLeft) & 0xFFF);
-+                if (index >= tickingBlocks) continue;
- 
-                 final int location = (int)tickList.getRaw(index) & 0xFFFF;
-                 final BlockState state = states.get(location);
- 
+-                }
+-
+-                final int location = (int)tickList.getRaw(index) & 0xFFFF;
+-                final BlockState state = states.get(location);
+-
 -                // do not use a mutable pos, as some random tick implementations store the input without calling immutable()!
 -                final BlockPos pos = new BlockPos((location & 15) | offsetX, ((location >>> (4 + 4)) & 15) | offsetY, ((location >>> 4) & 15) | offsetZ);
-+                final BlockPos pos = new BlockPos(
-+                    (location & 15) | offsetX,
-+                    ((location >>> 8) & 15) | offsetY,
-+                    ((location >>> 4) & 15) | offsetZ
-+                );
- 
+-
 -                state.randomTick((ServerLevel)(Object)this, pos, simpleRandom);
-+                state.randomTick(this, pos, random);
-                 if (doubleTickFluids) {
-                     final FluidState fluidState = state.getFluidState();
-                     if (fluidState.isRandomlyTicking()) {
+-                if (doubleTickFluids) {
+-                    final FluidState fluidState = state.getFluidState();
+-                    if (fluidState.isRandomlyTicking()) {
 -                        fluidState.randomTick((ServerLevel)(Object)this, pos, simpleRandom);
-+                        fluidState.randomTick(this, pos, random);
-                     }
+-                    }
++            final BlockPos pos = new BlockPos(
++                (location & 15) | offsetX,
++                ((location >>> 8) & 15) | offsetY,
++                ((location >>> 4) & 15) | offsetZ
++            );
++
++            state.randomTick(this, pos, random);
++            if (doubleTickFluids) {
++                final FluidState fluidState = state.getFluidState();
++                if (fluidState.isRandomlyTicking()) {
++                    fluidState.randomTick(this, pos, random);
                  }
              }
          }
@@ -120,25 +154,35 @@
 -    public void tickChunk(final LevelChunk chunk, final int tickSpeed) {
 -        final io.papermc.paper.threadedregions.util.SimpleThreadLocalRandomSource simpleRandom = this.simpleRandom; // Paper - optimise random ticking // Folia - region threading
 +    public void tickChunk(final LevelChunk chunk, final int tickSpeed, io.papermc.paper.threadedregions.RegionizedWorldData worldData) { // Canvas - optimize random tick
++        // Canvas start - optimize random tick
++        final io.canvasmc.canvas.world.chunk.RandomTickSchedule schedule = chunk.canvas$getRandomTickSchedule();
++        if (schedule.idle(tickSpeed)) {
++            return;
++        }
++        final net.minecraft.util.RandomSource random = worldData.getCanvasWorldData().simpleUnsafeLocalRandom;
++        final int precipitations = schedule.begin(tickSpeed, random);
++        // Canvas end - optimize random tick
          ChunkPos chunkPos = chunk.getPos();
          int minX = chunkPos.getMinBlockX();
          int minZ = chunkPos.getMinBlockZ();
  
          if (!this.paperConfig().environment.disableIceAndSnow) { // Paper - Option to disable ice and snow
-         for (int i = 0; i < tickSpeed; i++) {
+-        for (int i = 0; i < tickSpeed; i++) {
 -            if (simpleRandom.nextInt(48) == 0) { // Paper - optimise random ticking
-+            if (worldData.getCanvasWorldData().simpleUnsafeLocalRandom.nextInt(48) == 0) { // Paper - optimise random ticking // Canvas - optimize random tick
-                 this.tickPrecipitation(this.getBlockRandomPos(minX, 0, minZ, 15));
-             }
+-                this.tickPrecipitation(this.getBlockRandomPos(minX, 0, minZ, 15));
+-            }
++        for (int i = 0; i < precipitations; i++) { // Canvas - optimize random tick
++            this.tickPrecipitation(this.getBlockRandomPos(minX, 0, minZ, 15));
          }
          } // Paper - Option to disable ice and snow
  
-         if (tickSpeed > 0) {
+-        if (tickSpeed > 0) {
 -            this.optimiseRandomTick(chunk, tickSpeed); // Paper - optimise random ticking
-+            this.optimiseRandomTick(chunk, tickSpeed, worldData); // Paper - optimise random ticking // Canvas - optimize random tick
-         }
+-        }
++        this.optimiseRandomTick(chunk, schedule, random); // Paper - optimise random ticking // Canvas - optimize random tick
      }
  
+     public void tickThunder(final LevelChunk chunk) {
 @@ -1111,7 +_,7 @@
          boolean raining = this.isRaining();
          int minX = chunkPos.getMinBlockX();
@@ -148,7 +192,7 @@
              BlockPos pos = this.findLightningTargetAround(this.getBlockRandomPos(minX, 0, minZ, 15));
              if (this.isRainingAt(pos)) {
                  DifficultyInstance difficulty = this.getCurrentDifficultyAt(pos);
-@@ -1142,6 +_,17 @@
+@@ -1142,6 +_,25 @@
      public void tickPrecipitation(final BlockPos pos) {
          BlockPos topPos = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
          BlockPos belowPos = topPos.below();
@@ -163,6 +207,14 @@
 +            return;
 +        }
 +        // Canvas end - optimize precipitation
++        // Canvas start - optimize getBiome
++        // clear weather only freezes, which needs a water source below the top
++        if (!this.isRaining()) {
++            if (!(heighestBlockState.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) || !heighestBlockState.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER)) {
++                return;
++            }
++        }
++        // Canvas end - optimize getBiome
          Biome biome = this.getBiome(topPos).value();
          if (biome.shouldFreeze(this, belowPos)) {
              org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockFormEvent(this, belowPos, Blocks.ICE.defaultBlockState(), Block.UPDATE_ALL, null); // CraftBukkit
@@ -265,6 +317,19 @@
              if (player.level() == this && player.getId() != id) {
                  double xd = blockPos.getX() - player.getX();
                  double yd = blockPos.getY() - player.getY();
+@@ -2484,6 +_,12 @@
+         return this.getServer().getRespawnData();
+     }
+ 
++    // Canvas start - per-world compass spawn
++    public LevelData.RespawnData getCompassRespawnData() {
++        return this.getTypeKey() == LevelStem.OVERWORLD ? this.serverLevelData.getRespawnData() : this.getRespawnData();
++    }
++    // Canvas end - per-world compass spawn
++
+     public LongSet getForceLoadedChunks() {
+         return this.chunkSource.getForceLoadedChunks();
+     }
 @@ -2647,6 +_,7 @@
  
          for (TickingBlockEntity ticker : (Iterable<? extends net.minecraft.world.level.block.entity.TickingBlockEntity>)null) { // Folia - region threading
@@ -273,6 +338,14 @@
              csvOutput.writeRow(blockPos.getX(), blockPos.getY(), blockPos.getZ(), ticker.getType());
          }
      }
+@@ -2828,6 +_,7 @@
+ 
+     public boolean canSpreadFireAround(final BlockPos pos) {
+         int spreadRadius = this.getGameRules().get(GameRules.FIRE_SPREAD_RADIUS_AROUND_PLAYER);
++        if (spreadRadius == 0) return false; // Canvas - optimize fire spread
+         return spreadRadius == -1 || this.chunkSource.chunkMap.anyPlayerCloseEnoughTo(pos, spreadRadius);
+     }
+ 
 @@ -3047,11 +_,23 @@
              if (entity.getBukkitEntity() instanceof org.bukkit.inventory.InventoryHolder && (!(entity instanceof ServerPlayer) || entity.getRemovalReason() != Entity.RemovalReason.KILLED)) { // SPIGOT-6876: closeInventory clears death message
                  // Paper start - Fix merchant inventory not closing on entity removal
@@ -299,3 +372,12 @@
                  }
              }
              // Spigot end
+@@ -3084,7 +_,7 @@
+             // CraftBukkit start
+             entity.valid = false;
+             // Folia - region threading - TODO THIS SHIT
+-            if (!(entity instanceof ServerPlayer)) {
++            if (!(entity instanceof ServerPlayer) && io.canvasmc.canvas.util.ViewerVisibility.release(entity.getUUID())) { // Canvas - optimize visibility api
+                 for (ServerPlayer player : ServerLevel.this.server.getPlayerList().players) { // Paper - call onEntityRemove for all online players
+                     player.getBukkitEntity().onEntityRemove(entity);
+                 }

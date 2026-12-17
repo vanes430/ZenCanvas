@@ -25,14 +25,36 @@
  import net.minecraft.world.entity.Entity;
  import net.minecraft.world.entity.Mob;
  import net.minecraft.world.entity.ai.village.VillageSiege;
-@@ -84,6 +_,7 @@
+@@ -49,7 +_,6 @@
+ import org.bukkit.craftbukkit.block.CraftBlockState;
+ import org.slf4j.Logger;
+ import javax.annotation.Nullable;
+-import java.util.ArrayDeque;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collection;
+@@ -84,14 +_,21 @@
                  player.getBukkitEntity().updateRegion(into);
                  into.nearbyPlayers.addPlayer(player);
              }
 +            into.endCreditsPlayers.addAll(from.endCreditsPlayers); // Canvas - region threading
              for (final Entity entity : from.allEntities) {
                  into.allEntities.add(entity);
++                entity.canvas$worldData = into; // Canvas - optimize thread check
                  entity.updateTicks(fromTickOffset, fromRedstoneTimeOffset);
+                 entity.getBukkitEntity().taskScheduler.registerTo(into.entitySchedulerTickList);
+             }
+             for (final Entity entity : from.loadedEntities) {
+                 into.loadedEntities.add(entity);
+             }
++            // Canvas start - optimize passenger desync check
++            for (final Entity vehicle : from.vehicles) {
++                into.vehicles.add(vehicle);
++            }
++            // Canvas end - optimize passenger desync check
+             for (final Iterator<Entity> iterator = from.entityTickList.unsafeIterator(); iterator.hasNext();) {
+                 into.entityTickList.add(iterator.next());
+             }
 @@ -120,7 +_,13 @@
              }
              for (final TickingBlockEntity tileEntityWrapped : from.blockEntityTickers) {
@@ -48,7 +70,27 @@
                  if (tileEntity != null) {
                      tileEntity.updateTicks(fromTickOffset, fromRedstoneTimeOffset);
                  }
-@@ -179,6 +_,15 @@
+@@ -139,7 +_,7 @@
+             // redstone torches
+             if (from.redstoneUpdateInfos != null && !from.redstoneUpdateInfos.isEmpty()) {
+                 if (into.redstoneUpdateInfos == null) {
+-                    into.redstoneUpdateInfos = new ArrayDeque<>();
++                    into.redstoneUpdateInfos = new net.minecraft.world.level.block.RedstoneTorchBlock.Toggles(); // Canvas - optimize redstone torches
+                 }
+                 for (final net.minecraft.world.level.block.RedstoneTorchBlock.Toggle info : from.redstoneUpdateInfos) {
+                     info.offsetTime(fromRedstoneTimeOffset);
+@@ -154,6 +_,10 @@
+             for (final ChunkHolder chunkHolder : from.chunkHoldersToBroadcast) {
+                 into.chunkHoldersToBroadcast.add(chunkHolder);
+             }
++            // Canvas start - batch light changes
++            into.pendingLight.addAll(from.pendingLight);
++            into.pendingLightChanges += from.pendingLightChanges;
++            // Canvas end - batch light changes
+         }
+ 
+         @Override
+@@ -179,12 +_,22 @@
                  player.getBukkitEntity().updateRegion(into);
                  into.nearbyPlayers.addPlayer(player);
              }
@@ -64,6 +106,25 @@
              for (final Entity entity : from.allEntities) {
                  final ChunkPos pos = entity.chunkPosition();
                  // Note: It is impossible for an entity in the world to _not_ be in an entity chunk, which means
+                 // the chunk holder must _exist_, and so the region section exists.
+                 final RegionizedWorldData into = regionToData.get(CoordinateUtils.getChunkKey(pos.x() >> chunkToRegionShift, pos.z() >> chunkToRegionShift));
+                 into.allEntities.add(entity);
++                entity.canvas$worldData = into; // Canvas - optimize thread check
+                 // Note: entityTickList is a subset of allEntities
+                 if (from.entityTickList.contains(entity)) {
+                     into.entityTickList.add(entity);
+@@ -193,6 +_,11 @@
+                 if (from.loadedEntities.contains(entity)) {
+                     into.loadedEntities.add(entity);
+                 }
++                // Canvas start - optimize passenger desync check
++                if (from.vehicles.contains(entity)) {
++                    into.vehicles.add(entity);
++                }
++                // Canvas end - optimize passenger desync check
+                 // Note: navigatingMobs is a subset of allEntities
+                 if (entity instanceof Mob mob && from.navigatingMobs.contains(mob)) {
+                     into.navigatingMobs.add(mob);
 @@ -248,7 +_,18 @@
                    //       marked as removed. So if there is no section, it's probably removed!
              }
@@ -84,7 +145,31 @@
                  final int chunkX = pos.getX() >> 4;
                  final int chunkZ = pos.getZ() >> 4;
  
-@@ -323,11 +_,26 @@
+@@ -296,7 +_,7 @@
+                     final RegionizedWorldData worldData = regionToData.get(CoordinateUtils.getChunkKey((pos.getX() >> 4) >> chunkToRegionShift, (pos.getZ() >> 4) >> chunkToRegionShift));
+                     if (worldData != null) {
+                         if (worldData.redstoneUpdateInfos == null) {
+-                            worldData.redstoneUpdateInfos = new ArrayDeque<>();
++                            worldData.redstoneUpdateInfos = new net.minecraft.world.level.block.RedstoneTorchBlock.Toggles(); // Canvas - optimize redstone torches
+                         }
+                         worldData.redstoneUpdateInfos.add(info);
+                     } // else: chunk unloaded
+@@ -319,15 +_,41 @@
+                     into.chunkHoldersToBroadcast.add(chunkHolder);
+                 }
+             }
++            // Canvas start - batch light changes
++            for (final ca.spottedleaf.moonrise.patches.starlight.light.StarLightInterface.ServerLightQueue.ServerChunkTasks tasks : from.pendingLight) {
++                final RegionizedWorldData into = regionToData.get(CoordinateUtils.getChunkKey(CoordinateUtils.getChunkX(tasks.chunkCoordinate) >> chunkToRegionShift, CoordinateUtils.getChunkZ(tasks.chunkCoordinate) >> chunkToRegionShift));
++                if (into != null) {
++                    into.pendingLight.add(tasks);
++                    ++into.pendingLightChanges;
++                } else {
++                    tasks.schedule();
++                }
++            }
++            // Canvas end - batch light changes
+         }
      };
  
      public final ServerLevel world;
@@ -97,7 +182,7 @@
 +
 +    public io.canvasmc.canvas.world.CanvasRegionizedWorldData getCanvasWorldData() {
 +        if (this.canvasWorldData == null) {
-+            this.canvasWorldData = io.canvasmc.canvas.world.CanvasRegionizedWorldData.getCurrentWorldData();
++            this.canvasWorldData = io.canvasmc.canvas.world.CanvasRegionizedWorldData.getWorldData(this.regionData);
 +        }
 +        return canvasWorldData;
 +    }
@@ -112,7 +197,7 @@
  
      // misc. fields
      private boolean isHandlingTick;
-@@ -343,6 +_,22 @@
+@@ -343,10 +_,27 @@
      // entities
      // this is copy on write to allow packet processing to iterate safely
      private final CopyOnWriteArrayList<ServerPlayer> localPlayers = new CopyOnWriteArrayList<>();
@@ -135,6 +220,11 @@
      private final NearbyPlayers nearbyPlayers;
      public final io.papermc.paper.threadedregions.EntityScheduler.EntitySchedulerTickList entitySchedulerTickList = new io.papermc.paper.threadedregions.EntityScheduler.EntitySchedulerTickList();
      private final ReferenceList<Entity> allEntities = new ReferenceList<>(EMPTY_ENTITY_ARRAY);
+     private final ReferenceList<Entity> loadedEntities = new ReferenceList<>(EMPTY_ENTITY_ARRAY);
++    private final ReferenceList<Entity> vehicles = new ReferenceList<>(EMPTY_ENTITY_ARRAY); // Canvas - optimize passenger desync check
+     private final IteratorSafeOrderedReferenceSet<Entity> entityTickList = new IteratorSafeOrderedReferenceSet<>();
+     private final IteratorSafeOrderedReferenceSet<Mob> navigatingMobs = new IteratorSafeOrderedReferenceSet<>();
+     public final ReferenceList<Entity> trackerEntities = new ReferenceList<>(EMPTY_ENTITY_ARRAY); // Moonrise - entity tracker
 @@ -358,8 +_,8 @@
      private final LevelTicks<Fluid> fluidLevelTicks;
  
@@ -165,21 +255,54 @@
      public List<ItemEntity> captureDrops;
      // Paper start
      public int wakeupInactiveRemainingAnimals;
-@@ -412,7 +_,7 @@
+@@ -412,11 +_,35 @@
      public boolean shouldSignal = true;
      public final Map<ServerExplosion.CacheKey, Float> explosionDensityCache = new HashMap<>(64, 0.25f);
      public final PathTypeCache pathTypesByPosCache = new PathTypeCache();
 -    public final List<LevelChunk> temporaryChunkTickList = new java.util.ArrayList<>();
 +    public final List<LevelChunk> temporaryChunkTickList = new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(); // Canvas - optimized collection
      public final Set<ChunkHolder> chunkHoldersToBroadcast = new ReferenceLinkedOpenHashSet<>();
++    // Canvas start - batch light changes
++    public boolean batchingLight;
++    private final Set<ca.spottedleaf.moonrise.patches.starlight.light.StarLightInterface.ServerLightQueue.ServerChunkTasks> pendingLight = new ReferenceLinkedOpenHashSet<>();
++    private int pendingLightChanges;
++
++    public void deferLight(final ca.spottedleaf.moonrise.patches.starlight.light.StarLightInterface.ServerLightQueue.ServerChunkTasks tasks) {
++        this.pendingLight.add(tasks);
++        if (++this.pendingLightChanges >= 1000) { // as vanilla, which runs its light updates once 1000 are queued
++            this.flushLight();
++        }
++    }
++
++    public void flushLight() {
++        if (this.pendingLight.isEmpty()) {
++            return;
++        }
++
++        this.pendingLightChanges = 0;
++        for (final java.util.Iterator<ca.spottedleaf.moonrise.patches.starlight.light.StarLightInterface.ServerLightQueue.ServerChunkTasks> iterator = this.pendingLight.iterator(); iterator.hasNext();) {
++            iterator.next().schedule();
++            iterator.remove();
++        }
++    }
++    // Canvas end - batch light changes
  
      // not transient
-@@ -438,6 +_,8 @@
+-    public java.util.ArrayDeque<net.minecraft.world.level.block.RedstoneTorchBlock.Toggle> redstoneUpdateInfos;
++    public net.minecraft.world.level.block.RedstoneTorchBlock.Toggles redstoneUpdateInfos; // Canvas - optimize redstone torches
+ 
+     // Mob spawning
+     public final ca.spottedleaf.moonrise.common.misc.PositionCountingAreaMap<ServerPlayer> spawnChunkTracker = new ca.spottedleaf.moonrise.common.misc.PositionCountingAreaMap<>();
+@@ -438,6 +_,12 @@
      // Redstone
      public final alternate.current.wire.WireHandler wireHandler;
      public final io.papermc.paper.redstone.RedstoneWireTurbo turbo;
 +    // Environment attribute system
 +    public Reference2ObjectOpenHashMap<EnvironmentAttribute<?>, EnvironmentAttributeSystem.ValueSampler<?>> attributeSamplers;
++    // Canvas start - region threading
++    public final net.minecraft.world.entity.ai.sensing.Sensor.Targeting sensorTargeting = new net.minecraft.world.entity.ai.sensing.Sensor.Targeting();
++    public final net.minecraft.world.item.crafting.RecipeCache crafterRecipeCache = new net.minecraft.world.item.crafting.RecipeCache(64); // Canvas - optimize recipe lookup
++    // Canvas end - region threading
  
      public final TickRegions.TickRegionData regionData;
  
@@ -300,3 +423,56 @@
  
                  conn.send(new ClientboundDisconnectPacket(ichatmutablecomponent), PacketSendListener.thenRun(() -> {
                      conn.disconnect(ichatmutablecomponent);
+@@ -549,6 +_,25 @@
+         return Arrays.copyOf(this.allEntities.getRawData(), this.allEntities.size(), Entity[].class);
+     }
+ 
++    // Canvas start - optimize passenger desync check
++    public void addVehicle(final Entity vehicle) {
++        this.vehicles.add(vehicle);
++    }
++
++    public Entity[] getVehiclesCopy() {
++        final Entity[] vehicles = Arrays.copyOf(this.vehicles.getRawData(), this.vehicles.size(), Entity[].class);
++        int kept = 0;
++        for (final Entity vehicle : vehicles) {
++            if (vehicle.canvas$worldData != this || !vehicle.isVehicle()) {
++                this.vehicles.remove(vehicle);
++                continue;
++            }
++            vehicles[kept++] = vehicle;
++        }
++        return kept == vehicles.length ? vehicles : Arrays.copyOf(vehicles, kept);
++    }
++    // Canvas end - optimize passenger desync check
++
+     public List<ServerPlayer> getLocalPlayers() {
+         return this.localPlayers;
+     }
+@@ -605,6 +_,8 @@
+             throw new IllegalArgumentException("Entity " + entity + " is not under this region's control");
+         }
+         if (this.allEntities.add(entity)) {
++            entity.canvas$worldData = this; // Canvas - optimize thread check
++            if (entity.isVehicle()) this.vehicles.add(entity); // Canvas - optimize passenger desync check
+             if (entity instanceof ServerPlayer player) {
+                 this.localPlayers.add(player);
+                 player.getBukkitEntity().updateRegion(this);
+@@ -614,7 +_,7 @@
+     }
+ 
+     public boolean hasEntity(final Entity entity) {
+-        return this.allEntities.contains(entity);
++        return entity.canvas$worldData == this || this.allEntities.contains(entity); // Canvas - optimize thread check
+     }
+ 
+     public void removeEntity(final Entity entity) {
+@@ -622,6 +_,8 @@
+             throw new IllegalArgumentException("Entity " + entity + " is not under this region's control");
+         }
+         if (this.allEntities.remove(entity)) {
++            entity.canvas$worldData = null; // Canvas - optimize thread check
++            this.vehicles.remove(entity); // Canvas - optimize passenger desync check
+             if (entity instanceof ServerPlayer player) {
+                 this.localPlayers.remove(player);
+                 player.getBukkitEntity().updateRegion(null);

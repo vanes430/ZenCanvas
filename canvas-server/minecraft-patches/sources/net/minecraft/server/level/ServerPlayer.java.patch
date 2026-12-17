@@ -145,9 +145,9 @@
                  consumeAnchorCharge = () -> level.canvas$loadOrRunAtChunksAsync(pos, 1, ca.spottedleaf.concurrentutil.util.Priority.NORMAL, () -> {
 -                    level.setBlock(pos, blockState.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, blockState.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
 +                    final BlockState respawnBlock = level.getBlockState(pos);
-+                    if (respawnBlock.getBlock() instanceof RespawnAnchorBlock && blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) {
++                    if (respawnBlock.getBlock() instanceof RespawnAnchorBlock && respawnBlock.getValue(RespawnAnchorBlock.CHARGE) > 0) { // Canvas - fix respawn anchor charge
 +                        // respawn block still valid, update
-+                        level.setBlock(pos, blockState.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, blockState.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
++                        level.setBlock(pos, respawnBlock.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, respawnBlock.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event) // Canvas - fix respawn anchor charge
 +                    }
                  });
                  // Canvas end - region threading
@@ -261,33 +261,25 @@
                  TELEPORT_FLAG_LOAD_CHUNK | TELEPORT_FLAGS_PLAYER_RESPAWN,
                  passengerTree, // note: we expect this to just be the player, no passengers
 -                (entity) -> {
--                    // now the player is in the world, and can receive sound
--                    if (usedRespawnAnchor[0]) {
 +                (_) -> {
 +
-+                    // now the player is in the world, and can receive sound and can decrement the anchor charge
+                     // now the player is in the world, and can receive sound
+-                    if (usedRespawnAnchor[0]) {
 +                    if (respawnArgs.usedRespawnAnchor) { // Canvas - region threading
                          ServerPlayer.this.connection.send(
                              new net.minecraft.network.protocol.game.ClientboundSoundPacket(
                                  net.minecraft.sounds.SoundEvents.RESPAWN_ANCHOR_DEPLETE, net.minecraft.sounds.SoundSource.BLOCKS,
-@@ -1816,8 +_,15 @@
+@@ -1816,8 +_,8 @@
                                  1.0F, 1.0F, ServerPlayer.this.level().getRandom().nextLong()
                              )
                          );
 -                        if (respawnPosAngle[0] != null && respawnPosAngle[0].consumeAnchorCharge != null) respawnPosAngle[0].consumeAnchorCharge.run(); // Canvas - region threading
-+                        // Canvas start - region threading
-+                        // we fix the anchor charge to be thread-safe, so this should be fine
-+                        if (
-+                            respawnArgs.respawnPosAngle != null &&
-+                            respawnArgs.respawnPosAngle.consumeAnchorCharge != null
-+                        ) respawnArgs.respawnPosAngle.consumeAnchorCharge.run();
-+                        // Canvas end - region threading
                      }
 +
                      ServerPlayer.this.connection.restartClientLoadTimerAfterRespawn();
                      // now the respawn logic is complete
  
-@@ -1826,27 +_,31 @@
+@@ -1826,27 +_,35 @@
                          respawnComplete.accept(ServerPlayer.this);
                      }
                      // Canvas start - region threading
@@ -317,6 +309,10 @@
 +            final org.bukkit.Location eventRespawnLocation = respawnEvent.getRespawnLocation();
 +            // set the atomic, then compare locations
 +            spawnLocAtomic.set(eventRespawnLocation);
++            // still on the anchor's region, in the call that found it charged, so a second respawn finds the charge spent
++            if (respawnArgs.respawnPosAngle != null && respawnArgs.respawnPosAngle.consumeAnchorCharge() != null && spawnLoc.equals(eventRespawnLocation)) { // Canvas - fix respawn anchor charge
++                respawnArgs.respawnPosAngle.consumeAnchorCharge().run(); // Canvas - fix respawn anchor charge
++            }
 +            if (spawnLoc != eventRespawnLocation) {
                  // event changed the location, load async and then call finalizer
                  // use all the events location for this, they may have changed the world
@@ -330,7 +326,7 @@
                      16, ca.spottedleaf.concurrentutil.util.Priority.HIGHER, finalize
                  );
              } else {
-@@ -1855,24 +_,95 @@
+@@ -1855,24 +_,98 @@
              }
              // Canvas end - region threading
          });
@@ -346,7 +342,7 @@
 +            // this region active and ticking our connection
 +
 +            //noinspection rawtypes
-+            final Ticket ticket = new Ticket(TicketType.END_CREDITS, ChunkMap.FORCED_TICKET_LEVEL);
++            final Ticket ticket = new Ticket(TicketType.END_CREDITS, ChunkMap.FORCED_TICKET_LEVEL, Integer.valueOf(this.getId()));
 +            final int chunkX = chunkPosition().x();
 +            final int chunkZ = chunkPosition().z();
 +            final int radius = 1;
@@ -366,7 +362,6 @@
 +
 +            canvas$exitEndCreditsCallback = () -> {
 +                ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot complete end credits lifecycle async");
-+                LOGGER.info("Received signal to exit credits, completing respawn for {}", getScoreboardName());
 +
 +                // remove the player from the connections again and remove from end credits list
 +                final io.papermc.paper.threadedregions.RegionizedWorldData worldData = this.level().getCurrentWorldData();
@@ -379,6 +374,10 @@
 +                        origin.getChunkSource().ticketStorage.removeTicket(ticket, new ChunkPos(x, z));
 +                    }
 +                }
++
++                if (this.hasDisconnected()) return;
++
++                LOGGER.info("Received signal to exit credits, completing respawn for {}", getScoreboardName());
 +
 +                // complete respawn part 2
 +                respawnPart2(respawnWorld, respawnArgs, spawnPosComplete, alive, respawnConfig);
@@ -507,6 +506,15 @@
  
              // required to set up the pending teleport stuff to the client, and to actually update
              // the player's position clientside
+@@ -2004,7 +_,7 @@
+             this.setShiftKeyDown(false);
+ 
+             this.connection.send(new net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket(
+-                destination.getRespawnData()
++                destination.getCompassRespawnData() // Canvas - per-world compass spawn
+             ));
+             this.connection.send(new ClientboundChangeDifficultyPacket(
+                 worlddata.getDifficulty(), worlddata.isDifficultyLocked()
 @@ -2022,7 +_,7 @@
              destination.addDuringTeleport(this);
  
@@ -581,6 +589,41 @@
          this.ejectPassengers();
  
          // Paper start - Workaround vehicle not tracking the passenger disconnection dismount
+@@ -2854,14 +_,14 @@
+             this.levitationStartPos = this.position();
+         }
+ 
+-        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, source);
++        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, source != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(source) ? source : null); // Canvas - region threading
+     }
+ 
+     @Override
+     protected void onEffectUpdated(final MobEffectInstance effect, final boolean doRefreshAttributes, final @Nullable Entity source) {
+         super.onEffectUpdated(effect, doRefreshAttributes, source);
+         this.connection.send(new ClientboundUpdateMobEffectPacket(this.getId(), effect, false));
+-        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, source);
++        CriteriaTriggers.EFFECTS_CHANGED.trigger(this, source != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(source) ? source : null); // Canvas - region threading
+     }
+ 
+     @Override
+@@ -3193,7 +_,7 @@
+         if (this != cameraFinal) {
+             this.getBukkitEntity().taskScheduler.scheduleOrExecute((final ServerPlayer newPlayer) -> { // Canvas - region threading
+                 io.papermc.paper.threadedregions.TeleportUtils.teleport(
+-                        newPlayer, false, cameraFinal, null, null, 0L,
++                        newPlayer, false, cameraFinal, false, 0L,
+                         org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.SPECTATE, null,
+                         (final ServerPlayer newerPlayer) -> {
+                             return newerPlayer.camera == cameraFinal;
+@@ -3468,7 +_,7 @@
+     public void onItemPickup(final ItemEntity entity) {
+         super.onItemPickup(entity);
+         Entity thrower = entity.getOwner();
+-        if (thrower != null) {
++        if (thrower != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(thrower)) { // Canvas - region threading
+             CriteriaTriggers.THROWN_ITEM_PICKED_UP_BY_PLAYER.trigger(this, entity.getItem(), thrower);
+         }
+     }
 @@ -3587,12 +_,10 @@
      }
  

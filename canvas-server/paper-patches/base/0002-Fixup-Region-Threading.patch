@@ -830,9 +830,9 @@ index 0eeef1e8ab14f25db5089e4d389ef7e49eed6d0f..38c2b58f77d4b50eda7d7d2e64a3eeb6
 -
 -        this.world.noSave = oldSave;
 +        // Canvas start - region threading
-+        this.world.regioniser.computeForAllRegionsUnsynchronised((region) -> {
++        this.world.regioniser.computeForAllRegions((region) -> {
 +            region.getData().canvas$saveAllTicket.propagate(
-+                new io.canvasmc.canvas.util.ticket.SaveAllTicket(() -> {}, (thrown) -> net.minecraft.server.MinecraftServer.LOGGER.error("Failed to save region", thrown), flush)
++                new io.canvasmc.canvas.util.ticket.SaveAllTicket(() -> {}, (thrown) -> net.minecraft.server.MinecraftServer.LOGGER.error("Failed to save region", thrown), flush), io.canvasmc.canvas.util.ticket.SaveAllTicket::and
 +            );
 +        });
 +        // Canvas end - region threading
@@ -920,11 +920,18 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
              boolean success = nmsEntity.teleportAsync(
                  ((CraftWorld)locationClone.getWorld()).getHandle(),
                  new net.minecraft.world.phys.Vec3(locationClone.getX(), locationClone.getY(), locationClone.getZ()),
-@@ -1147,13 +1147,37 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1147,13 +1147,51 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
                  ret.complete(Boolean.FALSE);
              }
          };
 +        // Canvas start - region threading
++
++        // leaving the region swaps the world or removes the entity at once, while the caller may still be using it
++        final boolean synchronous = org.bukkit.Bukkit.isOwnedByCurrentRegion(this) && this.getHandle().isIsSameRegion(
++            ((CraftWorld) locationClone.getWorld()).getHandle(),
++            new net.minecraft.world.phys.Vec3(locationClone.getX(), locationClone.getY(), locationClone.getZ()),
++            Entity.TELEPORT_FLAG_LOAD_CHUNK
++        );
 +
 +        // we have to create this early so that the call-trace is
 +        // properly created, or else we risk losing the caller
@@ -933,14 +940,22 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
 +            new io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState(
 +                "api-fronted teleport async call" + (
 +                    // include this bit of debug since this can be called async from the entity context
-+                    org.bukkit.Bukkit.isOwnedByCurrentRegion(this) ? " - synchronous" : " - to be scheduled"
++                    synchronous ? " - synchronous" : " - to be scheduled"
 +                ),
 +                io.canvasmc.canvas.util.ServerLocation.fromBukkit(getLocation()),
 +                io.canvasmc.canvas.util.ServerLocation.fromBukkit(locationClone)
 +            );
 +        // Canvas end - region threading
 +
-         if (org.bukkit.Bukkit.isOwnedByCurrentRegion(this)) {
+-        if (org.bukkit.Bukkit.isOwnedByCurrentRegion(this)) {
++        if (synchronous) { // Canvas - region threading
++            // Canvas start - region threading
++            // refused before the state is touched, as it belongs to the teleport still placing the entity
++            if (this.getHandle().canvas$placing) {
++                ret.complete(Boolean.FALSE);
++                return ret;
++            }
++            // Canvas end - region threading
 +            setPluginTransferState(transferState); // Canvas - region threading
              run.accept(this.getHandle());
              return ret;
@@ -960,7 +975,7 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
              // retired
              (Entity nmsEntity) -> {
                  ret.complete(Boolean.FALSE);
-@@ -1168,6 +1192,23 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1168,6 +1206,23 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
          return ret;
          // Folia end - region threading
      }
@@ -1072,7 +1087,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
          if (this.getHandle().connection == null) return;
  
          this.getHandle().setGameMode(GameType.byId(mode.getValue()), org.bukkit.event.player.PlayerGameModeChangeEvent.Cause.PLUGIN, null); // Paper - Expand PlayerGameModeChangeEvent
-@@ -1886,16 +1891,30 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -1886,16 +1891,34 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      }
  
      private boolean addInvertedVisibility(@Nullable Plugin plugin, org.bukkit.entity.Entity entity) {
@@ -1107,6 +1122,10 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
 -        invertedPlugins = new HashSet<>();
 -        invertedPlugins.add(CraftPlayer.getPluginWeakReference(plugin));
 -        this.invertedVisibilityEntities.put(entity.getUniqueId(), invertedPlugins);
++
++        if (!(entity instanceof Player)) { // Canvas - optimize visibility api
++            io.canvasmc.canvas.util.ViewerVisibility.held(uuid);
++        }
 +        // Canvas end - fix folia visibility api
  
          return true;
