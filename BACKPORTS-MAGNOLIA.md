@@ -156,7 +156,7 @@
 | M#144 | `29363a70` | FIX (`DONE`) | Adds `TickGuard.guard` to `CraftInventoryPlayer` mutation methods to prevent cross-region inventory writes |
 | M#145 | `5742ae36` | PERFORMANCE (`DONE`) | Staggers `ActivationRange` entity activation checks (`CHECK_INTERVAL = 4`) |
 | M#146 | `3954b08a` | PERFORMANCE (`DONE`) | Offloads `PlayerDataStorage` disk writes off region threads with `awaitPendingSaves()` on shutdown/save-all |
-| M#147 | `09a6f831` | PERFORMANCE | Replaces world-wide regionizer lock with per-region `ReentrantKeyLock` and `ConcurrentChainedLong2ReferenceHashTable` |
+| M#147 | `ecc7fd50` | PERFORMANCE (`DEFERRED`) | Replaces world-wide regionizer lock with per-region `ReentrantKeyLock` and `ConcurrentChainedLong2ReferenceHashTable` (deferred: ~550 lines, core regionizer locking rework) |
 | M#148 | `51302eb8` | FIX | Looks up profiled region's split successor by section key (`sectionChunkShift`) in `0004-Region-Threading.patch` |
 | M#149 | `0967cfbe` | FIX | Resolves Canvas `RegionizedWorldData` from its own region instead of `TickRegionScheduler.getCurrentRegionizedWorldData()` |
 | M#150 | `66d5d63d` | FIX | Caches `RegionizedWorldData`'s Canvas data from its own `region.getData()` |
