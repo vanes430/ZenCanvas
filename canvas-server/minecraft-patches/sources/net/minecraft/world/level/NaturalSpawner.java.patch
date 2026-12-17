@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/level/NaturalSpawner.java
 +++ b/net/minecraft/world/level/NaturalSpawner.java
-@@ -69,54 +_,93 @@
+@@ -69,55 +_,117 @@
          final LocalMobCapCalculator localMobCapCalculator
      ) {
          // Paper start - Optional per player mob spawns
@@ -80,7 +80,7 @@
 +
 +                // Note: this should be safe, this only effects the rate of spawning, and specifically for a
 +                // few mobs for a few nether biomes, so farms shouldn't be impacted
-+                if (!perPlayerMobSpawning || !shouldSkipBecauseOfLimit) {
++                if ((!perPlayerMobSpawning || !shouldSkipBecauseOfLimit) && worldData.world.canvas$mayHaveSpawnCost(entity.getType())) { // Canvas - optimize natural spawning
 +                    // only do this lookup if we aren't using per-player spawns(since we skip above), and
 +                    // if we are doing per-player mob spawning and not over the limit yet
 +                    MobSpawnSettings.MobSpawnCost mobSpawnCost = getRoughBiome(pos, chunk).getMobSettings().getMobSpawnCost(entity.getType());
@@ -107,6 +107,11 @@
 -                        // Paper end - Optional per player mob spawns
 -                    });
 -                }
+-            }
+-        }
+-
+-        return new NaturalSpawner.SpawnState(spawnableChunkCount, mobCounts, spawnPotential, localMobCapCalculator);
+-    }
 +                }
 +
 +                // only runs if we are not doing per-player
@@ -120,15 +125,38 @@
 +                    chunk.level.getChunkSource().chunkMap.updatePlayerMobTypeMap(entity);
 +                }
 +                // Paper end - Optional per player mob spawns
-             }
-         }
++            }
++        }
 +        // Canvas end - optimize natural spawning
- 
--        return new NaturalSpawner.SpawnState(spawnableChunkCount, mobCounts, spawnPotential, localMobCapCalculator);
++
 +        return new NaturalSpawner.SpawnState(spawnableChunkCount, mobCounts, spawnPotential, localMobCapCalculator, worldData, limits); // Canvas - optimize natural spawning
-     }
++    }
++
++    // Canvas start - optimize natural spawning
++    public static java.util.function.Predicate<EntityType<?>> canvas$spawnCostTypes(
++        final net.minecraft.core.HolderLookup<Biome> biomes
++    ) {
++        // 26.1.2 backport of Magnolia 4200d42e: spawn costs live on each biome's
++        // MobSpawnSettings (there is no NATURAL_MOB_SPAWNS environment attribute or
++        // allSpawnCosts() accessor yet), and MobSpawnSettings exposes no key set, so
++        // probe the registered entity types once per biome. The result is the exact
++        // union of types getMobSpawnCost() can answer non-null for on this version.
++        final java.util.Set<EntityType<?>> types = new java.util.HashSet<>();
++        for (final Holder<Biome> biome : biomes.listElements().toList()) {
++            final MobSpawnSettings settings = biome.value().getMobSettings();
++            for (final EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
++                if (settings.getMobSpawnCost(type) != null) {
++                    types.add(type);
++                }
++            }
++        }
++
++        return java.util.Set.copyOf(types)::contains;
++    }
++    // Canvas end - optimize natural spawning
  
      private static Biome getRoughBiome(final BlockPos pos, final ChunkAccess chunk) {
+         return chunk.getNoiseBiome(QuartPos.fromBlock(pos.getX()), QuartPos.fromBlock(pos.getY()), QuartPos.fromBlock(pos.getZ())).value();
 @@ -160,6 +_,11 @@
      public static void spawnForChunk(
          final ServerLevel level, final LevelChunk chunk, final NaturalSpawner.SpawnState state, final List<MobCategory> spawningCategories
