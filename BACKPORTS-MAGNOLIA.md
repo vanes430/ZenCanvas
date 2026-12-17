@@ -207,7 +207,7 @@
 | M#195 | `28f8ff0d` | DONE | Introduces `SectionTicketExpiry` in `ChunkHolderManager` to expire chunk tickets on the exact tick they are due |
 | M#196 | `7d515a91` | DONE | Adds `ThreadDumps` utility to name locks and plugins behind a stuck region in watchdog dumps |
 | M#197 | `18953f3d` | DONE | Adds reusable `InsideBlockScan` on `Entity` to check inside blocks without per-tick allocations |
-| M#198 | `cfb77191` | PERFORMANCE | Reuses `RecordedEffect` slots and `positionsInStep` arrays between steps in `InsideBlockEffectApplier` |
+| M#198 | `9fd5f2ec` | DONE | Reuses `RecordedEffect` slots and `positionsInStep` arrays between steps in `InsideBlockEffectApplier` |
 | M#199 | `d4a2befd` | PERFORMANCE | Skips `CraftLocation.toBukkit` allocations in `AbstractBoat` and `AbstractMinecart` when vehicle did not move |
 | M#200 | `edcf5b0b` | PERFORMANCE | Reuses cached supporting block in `Level` when the entity remains on the same block |
 | M#201 | `a19d8fed` | PERFORMANCE | Indexes crafting recipes by ingredient count in `RecipeMap`/`RecipeManager` for faster lookups |
