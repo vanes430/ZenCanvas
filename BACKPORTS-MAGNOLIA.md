@@ -89,7 +89,7 @@
 | M#077 | `210df9b3` | PERFORMANCE (`DONE`) | Caches `AdventureComponent` -> vanilla `Component` conversions in a weak-key Guava cache (max 8192) |
 | M#078 | `fbc733fc` | FIX (`DONE`) | Bounds-checks `index >= tickList.size()` in `ServerLevel` random tick loop when list shrinks mid-tick |
 | M#079 | `b7b94032` | FIX (`DONE`) | Re-reads `tickingBlockCounts[sectionIndex]` in `ServerLevel` random tick loop so newly added ticking blocks are eligible |
-| M#080 | `33635e5b` | FIX | Fixes and speeds up light data copying in `CraftChunkSnapshot` / `FeatureHooks#copyLightDataLayer` |
+| M#080 | `33635e5b` | FIX (`DONE`) | Fixes and speeds up light data copying in `CraftChunkSnapshot` / `FeatureHooks#copyLightDataLayer` |
 | M#081 | `06ce0361` | PERFORMANCE | Indexes `WorldConfiguration` despawn ranges by `MobCategory` ordinal in `@PostLoad` |
 | M#082 | `e5ca7ac6` | PERFORMANCE | Checks `canvas$noneTempting()` before searching players/ranges in `TemptGoal` |
 | M#083 | `0963d000` | PERFORMANCE | Schedules each chunk's random ticks by the pick they land on, reducing RNG calls without bias |
