@@ -228,7 +228,7 @@
 | M#216 | `09efa497` | SKIP / N/A | `SuggestionBox`/`CommandBox` node-conversion classes don't exist in 26.1.2 (commands packet builds directly from brigadier nodes via `ClientboundCommandsPacket.NodeInspector`); requirements pass through unwrapped so `RestrictedMarker` can't be lost |
 | M#217 | `a21e95af` | DONE | Fixes retrogen chunk load status handling via `ChunkTaskScheduler.isGeneratedTo` (adapted to `BelowZeroRetrogen`), used by `CraftChunk#isGenerated` and `CraftWorld#isChunkGenerated` |
 | M#218 | `c8f1e17c` | DONE | Adds per-world compass spawn support via `ServerLevel#getCompassRespawnData` (overworlds send their own spawn; nether/end keep the server's) |
-| M#219 | `49b60e13` | FEATURE / CUSTOM | Supports pre-26.4 saved chunks in Extended View Distance (`0006-Extended-View-Distance.patch`) |
+| M#219 | `0ba8449c` | SKIP / N/A | Extended View Distance is not in this tree (same as M#194) |
 | M#220 | `bf5b99cc` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$getPushableEntities` to stop entity push scan once `maxCramming`/`maxCollisions` is reached |
 | M#221 | `e62f9cd7` | FEATURE / CUSTOM | Optimizes Extended View Distance visual chunk packet byte counting (`0006-Extended-View-Distance.patch`) |
 | M#222 | `561095df` | PERFORMANCE | Reserves headroom in `PacketEncoder`/`CompressionEncoder` so `Varint21LengthFieldPrepender` writes length in-place |
