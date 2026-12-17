@@ -204,34 +204,34 @@
 | M#192 | `9b7ce14b` | PERFORMANCE (`DONE`) | Replaces `PriorityQueue` in `LevelChunkTicks` with `Long2ReferenceAVLTreeMap<OrderedTickQueue>` bucketed by trigger tick/priority |
 | M#193 | `c4c06bd3` | PERFORMANCE (`DONE`) | Adds `ChunkEntitySlices#canvas$getMergeCandidates` filtering by `Item` type during `ItemEntity` merge scans |
 | M#194 | `70c41038` | SKIP / N/A | Relights Extended View Distance visual chunks whose stored light is not usable (`0006-Extended-View-Distance.patch`) |
-| M#195 | `28f8ff0d` | DONE | Introduces `SectionTicketExpiry` in `ChunkHolderManager` to expire chunk tickets on the exact tick they are due |
-| M#196 | `7d515a91` | DONE | Adds `ThreadDumps` utility to name locks and plugins behind a stuck region in watchdog dumps |
-| M#197 | `18953f3d` | DONE | Adds reusable `InsideBlockScan` on `Entity` to check inside blocks without per-tick allocations |
-| M#198 | `9fd5f2ec` | DONE | Reuses `RecordedEffect` slots and `positionsInStep` arrays between steps in `InsideBlockEffectApplier` |
-| M#199 | `6e337eec` | DONE | Skips `CraftLocation.toBukkit` allocations in `AbstractBoat` and `AbstractMinecart` when vehicle did not move |
-| M#200 | `75f0050a` | DONE | Reuses cached supporting block in `Level` when the entity remains on the same block |
-| M#201 | `be476e04` | DONE | Indexes crafting recipes by ingredient count in `RecipeMap`/`RecipeManager` for faster lookups |
-| M#202 | `04d66db9` | DONE | Tracks `WeakReference<RecipeMap> canvas$cachedRecipes` in `RecipeCache` to clear stale crafter cache when recipes change |
-| M#203 | `f181747d` | DONE | Increases per-region crafter recipe cache capacity in `RegionizedWorldData` |
-| M#204 | `3ba9cdbb` | DONE | Caches `canvas$lastChunkSource` / `canvas$lastChunk` per tick thread runner to avoid repeated full-chunk lookups |
-| M#205 | `6a609607` | DONE | Leaves claimed chunk ticket updates to their owning thread during the tick (`ChunkHolderManager`, `ThreadedTicketLevelPropagator`) |
-| M#206 | `e4faba45` | DONE | Reads `PistonBaseBlock#getNeighborSignal` directly on `ServerLevel` without per-block capture checks |
+| M#195 | `28f8ff0d` | PERFORMANCE (`DONE`) | Introduces `SectionTicketExpiry` in `ChunkHolderManager` to expire chunk tickets on the exact tick they are due |
+| M#196 | `7d515a91` | FEATURE / CUSTOM (`DONE`) | Adds `ThreadDumps` utility to name locks and plugins behind a stuck region in watchdog dumps |
+| M#197 | `18953f3d` | PERFORMANCE (`DONE`) | Adds reusable `InsideBlockScan` on `Entity` to check inside blocks without per-tick allocations |
+| M#198 | `9fd5f2ec` | PERFORMANCE (`DONE`) | Reuses `RecordedEffect` slots and `positionsInStep` arrays between steps in `InsideBlockEffectApplier` |
+| M#199 | `6e337eec` | PERFORMANCE (`DONE`) | Skips `CraftLocation.toBukkit` allocations in `AbstractBoat` and `AbstractMinecart` when vehicle did not move |
+| M#200 | `75f0050a` | PERFORMANCE (`DONE`) | Reuses cached supporting block in `Level` when the entity remains on the same block |
+| M#201 | `be476e04` | PERFORMANCE (`DONE`) | Indexes crafting recipes by ingredient count in `RecipeMap`/`RecipeManager` for faster lookups |
+| M#202 | `04d66db9` | FIX (`DONE`) | Tracks `WeakReference<RecipeMap> canvas$cachedRecipes` in `RecipeCache` to clear stale crafter cache when recipes change |
+| M#203 | `f181747d` | PERFORMANCE (`DONE`) | Increases per-region crafter recipe cache capacity in `RegionizedWorldData` |
+| M#204 | `3ba9cdbb` | PERFORMANCE (`DONE`) | Caches `canvas$lastChunkSource` / `canvas$lastChunk` per tick thread runner to avoid repeated full-chunk lookups |
+| M#205 | `6a609607` | PERFORMANCE (`DONE`) | Leaves claimed chunk ticket updates to their owning thread during the tick (`ChunkHolderManager`, `ThreadedTicketLevelPropagator`) |
+| M#206 | `e4faba45` | PERFORMANCE (`DONE`) | Reads `PistonBaseBlock#getNeighborSignal` directly on `ServerLevel` without per-block capture checks |
 | M#207 | `a61c4bc4` | SKIP / N/A | Removes redundant `entries.isEmpty()` check before map lookup in `ViewerVisibility` (`canSee`/`entries` map not in this tree) |
-| M#208 | `638e2281` | DONE | Adds `TickSlices` helper thread pool for pure parallelizable work split from a tick thread |
-| M#209 | `888f67f8` | DONE | Parallelizes `NaturalSpawner` mob cap counting using `TickSlices` (`canvas$countInSlices`) |
-| M#210 | `75bfbee4` | DONE | Parallelizes `ChunkMap` entity tracker viewer decisions using `TickSlices` (`TrackerDecisions`) |
-| M#211 | `de8a8b19` | DONE | Resets stored entity positions before placing a teleported entity (Folia#555) |
-| M#212 | `f8ee5039` | DONE | Reuses already-fetched `RegionizedWorldData` in `ActivationRange`, `NaturalSpawner`, `FlowingFluid`, and `ClientboundUpdateAttributesPacket` |
-| M#213 | `b17ed849` | DONE | Updates Netty BOM to `4.2.22.Final` for security/bug fixes (`canvas-server/build.gradle.kts.patch`) |
-| M#214 | `60a1c434` | DONE | Passes `true` to `CraftBlock#getState(true)` so captured block states snapshot block entities in `Level` |
-| M#215 | `e8c6e385` | DONE | Guards `Block#popExperience` with `!this.getCurrentWorldData().captureBlockStates` so reverted block changes don't leak XP |
+| M#208 | `638e2281` | PERFORMANCE (`DONE`) | Adds `TickSlices` helper thread pool for pure parallelizable work split from a tick thread |
+| M#209 | `888f67f8` | PERFORMANCE (`DONE`) | Parallelizes `NaturalSpawner` mob cap counting using `TickSlices` (`canvas$countInSlices`) |
+| M#210 | `75bfbee4` | PERFORMANCE (`DONE`) | Parallelizes `ChunkMap` entity tracker viewer decisions using `TickSlices` (`TrackerDecisions`) |
+| M#211 | `de8a8b19` | FIX (`DONE`) | Resets stored entity positions before placing a teleported entity (Folia#555) |
+| M#212 | `f8ee5039` | PERFORMANCE (`DONE`) | Reuses already-fetched `RegionizedWorldData` in `ActivationRange`, `NaturalSpawner`, `FlowingFluid`, and `ClientboundUpdateAttributesPacket` |
+| M#213 | `b17ed849` | FIX (`DONE`) | Updates Netty BOM to `4.2.22.Final` for security/bug fixes (`canvas-server/build.gradle.kts.patch`) |
+| M#214 | `60a1c434` | FIX (`DONE`) | Passes `true` to `CraftBlock#getState(true)` so captured block states snapshot block entities in `Level` |
+| M#215 | `e8c6e385` | FIX (`DONE`) | Guards `Block#popExperience` with `!this.getCurrentWorldData().captureBlockStates` so reverted block changes don't leak XP |
 | M#216 | `09efa497` | SKIP / N/A | `SuggestionBox`/`CommandBox` node-conversion classes don't exist in 26.1.2 (commands packet builds directly from brigadier nodes via `ClientboundCommandsPacket.NodeInspector`); requirements pass through unwrapped so `RestrictedMarker` can't be lost |
-| M#217 | `a21e95af` | DONE | Fixes retrogen chunk load status handling via `ChunkTaskScheduler.isGeneratedTo` (adapted to `BelowZeroRetrogen`), used by `CraftChunk#isGenerated` and `CraftWorld#isChunkGenerated` |
-| M#218 | `c8f1e17c` | DONE | Adds per-world compass spawn support via `ServerLevel#getCompassRespawnData` (overworlds send their own spawn; nether/end keep the server's) |
+| M#217 | `a21e95af` | FIX (`DONE`) | Fixes retrogen chunk load status handling via `ChunkTaskScheduler.isGeneratedTo` (adapted to `BelowZeroRetrogen`), used by `CraftChunk#isGenerated` and `CraftWorld#isChunkGenerated` |
+| M#218 | `c8f1e17c` | FEATURE / CUSTOM (`DONE`) | Adds per-world compass spawn support via `ServerLevel#getCompassRespawnData` (overworlds send their own spawn; nether/end keep the server's) |
 | M#219 | `0ba8449c` | SKIP / N/A | Extended View Distance is not in this tree (same as M#194) |
-| M#220 | `cd2775d0` | DONE | Stops the entity push scan once it holds the collision cap and enough non-passengers to cram (`canvas$getPushableEntities` through `EntityLookup`/`ChunkEntitySlices`) |
+| M#220 | `cd2775d0` | PERFORMANCE (`DONE`) | Stops the entity push scan once it holds the collision cap and enough non-passengers to cram (`canvas$getPushableEntities` through `EntityLookup`/`ChunkEntitySlices`) |
 | M#221 | `c111f6f3` | SKIP / N/A | Extended View Distance visual chunk packets are not in this tree (same as M#194/M#219) |
-| M#222 | `d609719b` | DONE | Reserves headroom in `PacketEncoder`/`CompressionEncoder` so `Varint21LengthFieldPrepender` writes length in-place |
+| M#222 | `d609719b` | PERFORMANCE (`DONE`) | Reserves headroom in `PacketEncoder`/`CompressionEncoder` so `Varint21LengthFieldPrepender` writes length in-place |
 | M#223 | `f1565daa` | PERFORMANCE | Removes unused `AtomicBoolean consumed` allocation from `Connection.WrappedConsumer` |
 | M#224 | `24839617` | FIX | Honors `customGenerator.shouldGenerateNoise()` in `NoiseBasedChunkGenerator` |
 

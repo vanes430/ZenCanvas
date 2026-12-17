@@ -399,10 +399,31 @@
          }
          this.becomeActive = true; // Folia - region threading
      }
-@@ -1032,12 +_,28 @@
-         }
-     }
+@@ -1012,7 +_,7 @@
  
+     private static class WrappedConsumer implements Consumer<Connection> {
+         private final Consumer<Connection> delegate;
+-        private final java.util.concurrent.atomic.AtomicBoolean consumed = new java.util.concurrent.atomic.AtomicBoolean(false);
++        // Canvas - remove unused consumed flag
+ 
+         private WrappedConsumer(final Consumer<Connection> delegate) {
+             this.delegate = delegate;
+@@ -1023,21 +_,31 @@
+             this.delegate.accept(connection);
+         }
+ 
+-        public boolean tryMarkConsumed() {
+-            return consumed.compareAndSet(false, true);
+-        }
+-
+-        public boolean isConsumed() {
+-            return consumed.get();
+-        }
+-    }
+-
++        // Canvas - remove unused consumed flag
++    }
++
 +    // Canvas start - batch queued packet writes
 +    private static final class FlushAction extends WrappedConsumer {
 +        private FlushAction() {
