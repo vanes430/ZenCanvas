@@ -145,9 +145,9 @@
                  consumeAnchorCharge = () -> level.canvas$loadOrRunAtChunksAsync(pos, 1, ca.spottedleaf.concurrentutil.util.Priority.NORMAL, () -> {
 -                    level.setBlock(pos, blockState.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, blockState.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
 +                    final BlockState respawnBlock = level.getBlockState(pos);
-+                    if (respawnBlock.getBlock() instanceof RespawnAnchorBlock && blockState.getValue(RespawnAnchorBlock.CHARGE) > 0) {
++                    if (respawnBlock.getBlock() instanceof RespawnAnchorBlock && respawnBlock.getValue(RespawnAnchorBlock.CHARGE) > 0) { // Canvas - fix respawn anchor charge
 +                        // respawn block still valid, update
-+                        level.setBlock(pos, blockState.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, blockState.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event)
++                        level.setBlock(pos, respawnBlock.setValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE, respawnBlock.getValue(net.minecraft.world.level.block.RespawnAnchorBlock.CHARGE) - 1), net.minecraft.world.level.block.Block.UPDATE_ALL); // Paper - Fix SPIGOT-5989 (don't use charge until after respawn event) // Canvas - fix respawn anchor charge
 +                    }
                  });
                  // Canvas end - region threading
@@ -261,33 +261,25 @@
                  TELEPORT_FLAG_LOAD_CHUNK | TELEPORT_FLAGS_PLAYER_RESPAWN,
                  passengerTree, // note: we expect this to just be the player, no passengers
 -                (entity) -> {
--                    // now the player is in the world, and can receive sound
--                    if (usedRespawnAnchor[0]) {
 +                (_) -> {
 +
-+                    // now the player is in the world, and can receive sound and can decrement the anchor charge
+                     // now the player is in the world, and can receive sound
+-                    if (usedRespawnAnchor[0]) {
 +                    if (respawnArgs.usedRespawnAnchor) { // Canvas - region threading
                          ServerPlayer.this.connection.send(
                              new net.minecraft.network.protocol.game.ClientboundSoundPacket(
                                  net.minecraft.sounds.SoundEvents.RESPAWN_ANCHOR_DEPLETE, net.minecraft.sounds.SoundSource.BLOCKS,
-@@ -1816,8 +_,15 @@
+@@ -1816,8 +_,8 @@
                                  1.0F, 1.0F, ServerPlayer.this.level().getRandom().nextLong()
                              )
                          );
 -                        if (respawnPosAngle[0] != null && respawnPosAngle[0].consumeAnchorCharge != null) respawnPosAngle[0].consumeAnchorCharge.run(); // Canvas - region threading
-+                        // Canvas start - region threading
-+                        // we fix the anchor charge to be thread-safe, so this should be fine
-+                        if (
-+                            respawnArgs.respawnPosAngle != null &&
-+                            respawnArgs.respawnPosAngle.consumeAnchorCharge != null
-+                        ) respawnArgs.respawnPosAngle.consumeAnchorCharge.run();
-+                        // Canvas end - region threading
                      }
 +
                      ServerPlayer.this.connection.restartClientLoadTimerAfterRespawn();
                      // now the respawn logic is complete
  
-@@ -1826,27 +_,31 @@
+@@ -1826,27 +_,35 @@
                          respawnComplete.accept(ServerPlayer.this);
                      }
                      // Canvas start - region threading
@@ -317,6 +309,10 @@
 +            final org.bukkit.Location eventRespawnLocation = respawnEvent.getRespawnLocation();
 +            // set the atomic, then compare locations
 +            spawnLocAtomic.set(eventRespawnLocation);
++            // still on the anchor's region, in the call that found it charged, so a second respawn finds the charge spent
++            if (respawnArgs.respawnPosAngle != null && respawnArgs.respawnPosAngle.consumeAnchorCharge() != null && spawnLoc.equals(eventRespawnLocation)) { // Canvas - fix respawn anchor charge
++                respawnArgs.respawnPosAngle.consumeAnchorCharge().run(); // Canvas - fix respawn anchor charge
++            }
 +            if (spawnLoc != eventRespawnLocation) {
                  // event changed the location, load async and then call finalizer
                  // use all the events location for this, they may have changed the world
