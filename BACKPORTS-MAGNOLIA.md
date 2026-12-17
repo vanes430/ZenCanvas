@@ -151,7 +151,7 @@
 | M#139 | `60288535` | FIX (`DONE`) | Stops `CraftWorld#isChunkGenerated` from blocking/waiting on another region thread |
 | M#140 | `8e750c2c` | FIX (`DONE`) | Adds `TickGuard.guard` to `CraftChunk#getHandle(ChunkStatus)` to prevent unsafe cross-region chunk access |
 | M#141 | `ff60f664` | FIX (`DONE`) | Replaces `AsyncCatcher` with `TickGuard.guard` on `CraftPlayer#getSentChunkKeys()` / sent chunk API |
-| M#142 | `aade2f1b` | FIX | Returns `CraftOfflinePlayer` respawn location without unsafe cross-region validation |
+| M#142 | `42bd4fe3` | FIX (`DONE`) | Returns `CraftOfflinePlayer` respawn location without unsafe cross-region validation |
 | M#143 | `82ee2ecf` | FIX | Uses `world.canvas$loadOrRunAtChunksAsync(blockPos, 2, ...)` to load full stand-up area before async respawn validation |
 | M#144 | `26ea4f07` | FIX | Adds `TickGuard.guard` to `CraftInventoryPlayer` mutation methods to prevent cross-region inventory writes |
 | M#145 | `cd759375` | PERFORMANCE | Staggers `ActivationRange` entity activation checks (`CHECK_INTERVAL = 4`) |
