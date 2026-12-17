@@ -57,7 +57,7 @@
 | M#045 | `862fa97e` | PERFORMANCE (`DONE`) | Checks `this.getRemainingFireTicks() > 0` before `this.isInRain()` in `Entity` |
 | M#046 | `3737a0ba` | PERFORMANCE (`DONE`) | Direct slot reads for `PLAIN_CONTAINERS` (Chest/Barrel/Dispenser/Dropper) in `HopperBlockEntity` |
 | M#047 | `cde2a8aa` | FIX (`DONE`) | Moves `Sensor` `TargetingConditions` to per-region `RegionizedWorldData#sensorTargeting` (fixes cross-region mutation) |
-| M#048 | `57e88891` | FIX | Builds `ArmadilloAi` and `WardenAi` `OneShot` behaviors per brain instead of shared static instances (thread-safety) |
+| M#048 | `57e88891` | FIX (`DONE`) | Builds `ArmadilloAi` and `WardenAi` `OneShot` behaviors per brain instead of shared static instances (thread-safety) |
 | M#049 | `1ccdff76` | FEATURE / CUSTOM | Adds Extended View Distance (visual view distance fake chunks) feature (`0006-Extended-View-Distance.patch`) |
 | M#050 | `6e7a817f` | FEATURE / CUSTOM | Fixes fake chunk caching and light in Extended View Distance feature |
 | M#051 | `498b63d2` | FEATURE / CUSTOM | Fixes fake chunk hollowing and build starvation in Extended View Distance feature |
