@@ -1,9 +1,10 @@
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -278,6 +_,56 @@
+@@ -278,6 +_,57 @@
      // Canvas start - region threading
      private volatile float canvas$threadSafeYRot;
      private volatile float canvas$threadSafeXRot;
++    public io.papermc.paper.threadedregions.@Nullable RegionizedWorldData canvas$worldData; // Canvas - optimize thread check
 +
 +    // region transfer state logic, this is specifically for debugging
 +    // and tracking callers of cross-region transfers
