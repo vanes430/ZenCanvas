@@ -176,7 +176,7 @@
 | M#164 | `e91d32b8` | PERFORMANCE (`DONE`) | Replaces world-wide monitor on `PoiManager` village distance reads with `StampedLock` |
 | M#165 | `4181072f` | FIX (`DONE`) | Computes region tick length `1_000_000_000.0D / rate` in double precision and clamps `DEFAULT_TICK_RATE` |
 | M#166 | `981c1553` | FIX (`DONE`) | Prevents `int` overflow in `ExperienceOrb` fast-orb merging (`orb.getValue() > Integer.MAX_VALUE - this.getValue()`) |
-| M#167 | `a8f464b1` | FIX | Checks chained `EndCrystal` invulnerability and notifies `EnderDragonFight#onCrystalDestroyed` in `ServerExplosion` |
+| M#167 | `8b19bec4` | FIX (`DONE`) | Checks chained `EndCrystal` invulnerability (dragon damage source) and notifies `EnderDragonFight#onCrystalDestroyed` in `ServerExplosion` |
 | M#168 | `9310a579` | FIX | Checks `input.ingredientCount() == this.ingredients.size()` and falls back to full matching when `ShapelessRecipe` shortcut fails |
 | M#169 | `f691a151` | FIX | Cleans up sword blocking state whenever item use stops in `LivingEntity` / `SwordItem` |
 | M#170 | `0234906f` | FIX | Spawns `NaturalSpawner` group members in the chunk they actually land in (fixes cross-chunk spawn bug) |
