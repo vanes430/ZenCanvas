@@ -754,12 +754,13 @@
                      if (!destination.removePendingTeleport(pendingTeleport)) {
                          // shutdown logic placed the entity already, and we are shutting down - do nothing to ensure
                          // we do not produce any errors here
-@@ -4273,6 +_,8 @@
+@@ -4273,6 +_,9 @@
                      );
                      List<EntityTreeNode> fullTree = passengerTree.getFullTree();
                      for (EntityTreeNode node : fullTree) {
 +                        // a teleport set off by placing it would leave the placing half done
 +                        node.root.canvas$placing = true;
++                        node.root.resetStoredPositions(); // Canvas - region threading
                          node.root.placeSingleSync(originWorld, destination, node, teleportFlags, respawning); // Canvas - region threading
                      }
  
