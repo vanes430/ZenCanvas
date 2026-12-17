@@ -79,7 +79,7 @@
 | M#067 | `ba145895` | PERFORMANCE (`DEFERRED`) | Skips travel/physics for resting entities while supporting/surrounding chunk sections remain unchanged (deferred: 6 files, 272+/3- multi-system `RestFingerprint` subsystem) |
 | M#068 | `8e061844` | PERFORMANCE (`DONE`) | Defers entity collision push sync to the next tracker update in `Entity#push` |
 | M#069 | `9efdfe57` | PERFORMANCE (`DONE`) | Avoids syncing `DATA_AIR_SUPPLY_ID` over network for non-`ServerPlayer` entities |
-| M#070 | `eee81340` | PERFORMANCE | Syncs `Wolf` persistent anger extension only when client copy is about to expire |
+| M#070 | `eee81340` | PERFORMANCE (`DONE`) | Syncs `Wolf` persistent anger extension only when client copy is about to expire |
 | M#071 | `69024d60` | FEATURE / CUSTOM | Keeps disarmed `TripWireBlock` static (skips shape updates when `DISARMED` is true) |
 | M#072 | `0b09e6e2` | PERFORMANCE | Introduces `ReusableLZ4BlockOutputStream` to reuse LZ4 compression buffers across chunk saves |
 | M#073 | `b90ae343` | PERFORMANCE | Skips players with empty hidden-entity sets when an entity is removed (`CraftPlayer`) |
