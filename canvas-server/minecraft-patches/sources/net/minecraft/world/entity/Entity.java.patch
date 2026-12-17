@@ -154,6 +154,15 @@
              Vec3 movement = this.collide(delta);
              double movementLength = movement.lengthSqr();
              if (movementLength > 1.0E-7 || delta.lengthSqr() - movementLength < 1.0E-7) {
+@@ -1380,7 +_,7 @@
+             int previousRemainingFireTicks = this.getRemainingFireTicks();
+             this.checkInsideBlocks(movements, this.insideEffectCollector);
+             this.insideEffectCollector.applyAndClear(this);
+-            if (this.isInRain()) {
++            if (this.getRemainingFireTicks() > 0 && this.isInRain()) { // Canvas - optimize fire extinguishing
+                 this.clearFire();
+             }
+ 
 @@ -1719,8 +_,81 @@
          return SoundEvents.GENERIC_SPLASH;
      }
