@@ -126,7 +126,77 @@
      }
  
      @Override
-@@ -1001,7 +_,7 @@
+@@ -961,47 +_,49 @@
+ 
+     protected void tickEffects() {
+         if (this.level() instanceof ServerLevel serverLevel) {
+-            Iterator<Holder<MobEffect>> iterator = this.activeEffects.keySet().iterator();
++            if (!this.activeEffects.isEmpty()) { // Canvas - optimize tickEffects
++                Iterator<Holder<MobEffect>> iterator = this.activeEffects.keySet().iterator();
+ 
+-            this.isTickingEffects = true; // CraftBukkit
+-            try {
+-                while (iterator.hasNext()) {
+-                    Holder<MobEffect> mobEffect = iterator.next();
+-                    MobEffectInstance effect = this.activeEffects.get(mobEffect);
+-                    if (!effect.tickServer(serverLevel, this, () -> this.onEffectUpdated(effect, true, null))) {
+-                        // CraftBukkit start
+-                        EntityPotionEffectEvent event = CraftEventFactory.callEntityPotionEffectChangeEvent(this, effect, null, org.bukkit.event.entity.EntityPotionEffectEvent.Cause.EXPIRATION);
+-                        if (event.isCancelled()) {
+-                            continue;
++                this.isTickingEffects = true; // CraftBukkit
++                try {
++                    while (iterator.hasNext()) {
++                        Holder<MobEffect> mobEffect = iterator.next();
++                        MobEffectInstance effect = this.activeEffects.get(mobEffect);
++                        if (!effect.tickServer(serverLevel, this, () -> this.onEffectUpdated(effect, true, null))) {
++                            // CraftBukkit start
++                            EntityPotionEffectEvent event = CraftEventFactory.callEntityPotionEffectChangeEvent(this, effect, null, org.bukkit.event.entity.EntityPotionEffectEvent.Cause.EXPIRATION);
++                            if (event.isCancelled()) {
++                                continue;
++                            }
++                            // CraftBukkit end
++                            iterator.remove();
++                            this.onEffectsRemoved(List.of(effect));
++                        } else if (effect.getDuration() % 600 == 0) {
++                            this.onEffectUpdated(effect, false, null);
+                         }
+-                        // CraftBukkit end
+-                        iterator.remove();
+-                        this.onEffectsRemoved(List.of(effect));
+-                    } else if (effect.getDuration() % 600 == 0) {
+-                        this.onEffectUpdated(effect, false, null);
+                     }
++                } catch (ConcurrentModificationException var6) {
+                 }
+-            } catch (ConcurrentModificationException var6) {
+-            }
+ 
+-            // CraftBukkit start
+-            this.isTickingEffects = false;
+-            for (ProcessableEffect effect : this.effectsToProcess) {
+-                if (effect.effect != null) {
+-                    this.addEffect(effect.effect, effect.cause);
+-                } else {
+-                    this.removeEffect(effect.type, effect.cause);
++                // CraftBukkit start
++                this.isTickingEffects = false;
++                for (ProcessableEffect effect : this.effectsToProcess) {
++                    if (effect.effect != null) {
++                        this.addEffect(effect.effect, effect.cause);
++                    } else {
++                        this.removeEffect(effect.type, effect.cause);
++                    }
+                 }
+-            }
+-            this.effectsToProcess.clear();
+-            // CraftBukkit end
++                this.effectsToProcess.clear();
++                // CraftBukkit end
++            } // Canvas - optimize tickEffects
+         } else {
+             for (MobEffectInstance effect : this.activeEffects.values()) {
+                 effect.tickClient();
              }
  
              List<ParticleOptions> particles = this.entityData.get(DATA_EFFECT_PARTICLES);
@@ -236,6 +306,15 @@
              slowDown += (0.54600006F - slowDown) * waterWalker;
              speed += (this.getSpeed() - speed) * waterWalker;
          }
+@@ -3790,7 +_,7 @@
+ 
+         if (this.level() instanceof ServerLevel serverLevel) {
+             if ((!this.isInPowderSnow || !this.canFreeze()) && !this.freezeLocked) { // Paper - Freeze Tick Lock API
+-                this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2));
++                if (this.getTicksFrozen() != 0) this.setTicksFrozen(Math.max(0, this.getTicksFrozen() - 2)); // Canvas - optimize frozen ticks
+             }
+ 
+             this.removeFrost();
 @@ -3805,7 +_,7 @@
              this.checkAutoSpinAttack(beforeTravelBox, this.getBoundingBox());
          }
