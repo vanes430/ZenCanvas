@@ -53,7 +53,7 @@
 | M#041 | `761f9ad7` | PERFORMANCE (`DONE`) | Lazily loads `chunk.getSections()` in `ServerLevel#tickChunk` only when a section has ticking blocks |
 | M#042 | `ad9ba7a1` | PERFORMANCE (`DONE`) | Skips `getBiome` in `ServerLevel#tickPrecipitation` when clear weather has no water source below top |
 | M#043 | `f2859f70` | PERFORMANCE (`DONE`) | Replaces `EnumMap` with `WrappedGoal[]` array and skips no-op bookkeeping in `GoalSelector` |
-| M#044 | `0dc62241` | PERFORMANCE | Uses `ClassValue<Boolean>` to skip `checkInsideBlocks` when no block in swept area overrides `entityInside` |
+| M#044 | `0dc62241` | PERFORMANCE (`DONE`) | Uses `ClassValue<Boolean>` to skip `checkInsideBlocks` when no block in swept area overrides `entityInside` |
 | M#045 | `862fa97e` | PERFORMANCE | Checks `this.getRemainingFireTicks() > 0` before `this.isInRain()` in `Entity` |
 | M#046 | `3737a0ba` | PERFORMANCE | Direct slot reads for `PLAIN_CONTAINERS` (Chest/Barrel/Dispenser/Dropper) in `HopperBlockEntity` |
 | M#047 | `cde2a8aa` | FIX | Moves `Sensor` `TargetingConditions` to per-region `RegionizedWorldData#sensorTargeting` (fixes cross-region mutation) |
