@@ -217,7 +217,7 @@
 | M#205 | `6a609607` | DONE | Leaves claimed chunk ticket updates to their owning thread during the tick (`ChunkHolderManager`, `ThreadedTicketLevelPropagator`) |
 | M#206 | `e4faba45` | DONE | Reads `PistonBaseBlock#getNeighborSignal` directly on `ServerLevel` without per-block capture checks |
 | M#207 | `a61c4bc4` | SKIP / N/A | Removes redundant `entries.isEmpty()` check before map lookup in `ViewerVisibility` (`canSee`/`entries` map not in this tree) |
-| M#208 | `107f988f` | PERFORMANCE | Adds `TickSlices` helper thread pool for pure parallelizable work split from a tick thread |
+| M#208 | `638e2281` | DONE | Adds `TickSlices` helper thread pool for pure parallelizable work split from a tick thread |
 | M#209 | `58b243d5` | PERFORMANCE | Parallelizes `NaturalSpawner` mob cap counting using `TickSlices` (`canvas$countInSlices`) |
 | M#210 | `9ff5a0a5` | PERFORMANCE | Parallelizes `ChunkMap` entity tracker viewer decisions using `TickSlices` (`TrackerDecisions`) |
 | M#211 | `266b7773` | FIX | Resets stored entity positions before placing a teleported entity (`0004-Region-Threading.patch`) |
