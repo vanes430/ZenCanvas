@@ -9,7 +9,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 |---|---:|
 | Ported fixes | 95 |
 | Ported performance | 6 |
-| Deferred (temporary skip) | 11 |
+| Adopted via follow-up PRs | 11 |
 | Skipped (reason required) | 44 |
 
 ---
@@ -129,7 +129,7 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Deferred (11) — all adopted via follow-up PRs
+## Adopted via follow-up PRs (11)
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
