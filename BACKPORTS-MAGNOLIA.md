@@ -161,7 +161,7 @@
 | M#149 | `c790c353` | FIX (`DONE`) | Resolves Canvas `RegionizedWorldData` from `regionData` instead of `TickRegionScheduler.getCurrentRegionizedWorldData()` in `CanvasRegionizedWorldData` |
 | M#150 | `66d5d63d` | FIX (`DONE`) | Caches `RegionizedWorldData`'s Canvas data from its own `regionData` via `CanvasRegionizedWorldData.getWorldData` |
 | M#151 | `eabae1e3` | FIX (`DONE`) | Checks `getPoiChunkIfLoaded` in `PoiCompetitorScan` to skip job-site competition while POI chunk is unloaded |
-| M#152 | `feb2be92` | FIX | Tracks `canvas$scheduledSections` on `LevelChunk` to attach random tick schedules to sections swapped in by world editors (fix for M#083) |
+| M#152 | `a3a942cf` | FIX (`DONE`) | Tracks `canvas$scheduledSections` on `LevelChunk` to attach random tick schedules to sections swapped in by world editors (fix for M#083) |
 | M#153 | `131f0ce5` | FIX | Rejects `MinecraftExecutorServiceImpl` tasks with `ServerStopRejectedExecutionException` once server stops |
 | M#154 | `22c0a2e5` | FIX | Guards `CriteriaTriggers` (e.g. `EFFECTS_CHANGED`) with `TickThread.isTickThreadFor(source)` for cross-region entities |
 | M#155 | `05778567` | FIX | Marks block entities opened from item meta as `real = false` so `BarrelBlockEntity#startOpen` etc. don't touch world state |
