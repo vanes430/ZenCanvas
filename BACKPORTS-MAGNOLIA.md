@@ -166,7 +166,7 @@
 | M#154 | `527edb79` | FIX (`DONE`) | Guards `CriteriaTriggers` (`EFFECTS_CHANGED`, `THROWN_ITEM_PICKED_UP_BY_PLAYER`, `CHANNELED_LIGHTNING`) and allay `getLikedPlayer` with `TickThread.isTickThreadFor` for cross-region entities |
 | M#155 | `3c78188b` | FIX (`DONE`) | Marks block entities opened from item meta as `real = false` (adds Paper `real` field) so `BarrelBlockEntity`/`ChestBlockEntity`/`ShulkerBoxBlockEntity` `startOpen`/`stopOpen` skip world state |
 | M#156 | `51e811b1` | FIX (`DONE`) | Preserves `TeleportFlag.Relative` flags (including velocity) on async teleports in `CraftEntity.teleportAsync` |
-| M#157 | `2a01f1eb` | FIX | Samples another world's `EnvironmentAttributeSystem` from a safe copy instead of current region's data |
+| M#157 | `b3abc142` | FIX (`DONE`) | Samples another world's `EnvironmentAttributeSystem` from a safe copy instead of current region's data |
 | M#158 | `84bfb473` | FIX | Reads destination entity's rotation on its owning region in `/tp` (`copyRotation` parameter) |
 | M#159 | `329d0d8d` | FIX | Passes `Locale.ROOT` to `String.format` in `CpuInfoReport`, `Util`, `RegionizedRamBar`, `RegionizedTpsBar` |
 | M#160 | `b1aac1b9` | FIX | Tracks `canvas$witherSkullHitTick` on `LivingEntity` so wither roses drop even if the wither is on another region |
