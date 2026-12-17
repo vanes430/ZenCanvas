@@ -114,7 +114,7 @@
 | M#102 | `db6fd381` | FIX (`DEFERRED`) | Tracks `canvas$changes` on `LevelChunkSection`/`PalettedContainer` to wake resting mobs on direct section writes/swaps (fix for M#067; deferred: depends on M#067 `RestFingerprint`, which is deferred) |
 | M#103 | `5e11676b` | FIX (`DONE`) | Reads region `TickRegionScheduler` game time instead of `level().getGameTime()` in `Wolf#canvas$syncAnger` (fix for M#070) |
 | M#104 | `79b782f9` | FIX (`DONE`) | Copy-on-write `RecipeManager#recipes` so region threads never observe concurrent recipe map mutations |
-| M#105 | `85c1cda0` | FEATURE / CUSTOM | Adds custom `PermissionResolver` API (`0002-Permission-Resolver.patch`) |
+| M#105 | `85c1cda0` | FEATURE / CUSTOM (`DONE`) | Adds custom `PermissionResolver` API (`0002-Permission-Resolver.patch`) |
 | M#106 | `e33113c1` | FIX | Checks `TickThread.isTickThreadFor(target)` in `PrepareRamNearestTarget` so goats stop ramming targets that left the region |
 | M#107 | `d2cb4aa4` | PERFORMANCE | Stores `entity.canvas$worldData` directly on `Entity` to answer `RegionizedWorldData` ownership without hash lookup |
 | M#108 | `453ba577` | FIX | Checks `waypoints.remove(waypoint)` before untracking non-player waypoints in `0004-Region-Threading.patch` |
