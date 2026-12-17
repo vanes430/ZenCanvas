@@ -82,7 +82,7 @@
 | M#070 | `eee81340` | PERFORMANCE (`DONE`) | Syncs `Wolf` persistent anger extension only when client copy is about to expire |
 | M#071 | `69024d60` | FEATURE / CUSTOM | Keeps disarmed `TripWireBlock` static (skips shape updates when `DISARMED` is true) |
 | M#072 | `0b09e6e2` | PERFORMANCE (`DONE`) | Introduces `ReusableLZ4BlockOutputStream` to reuse LZ4 compression buffers across chunk saves |
-| M#073 | `b90ae343` | PERFORMANCE | Skips players with empty hidden-entity sets when an entity is removed (`CraftPlayer`) |
+| M#073 | `b90ae343` | PERFORMANCE (`DONE`) | Skips players with empty hidden-entity sets when an entity is removed (`CraftPlayer`) |
 | M#074 | `47503041` | PERFORMANCE | Short-circuits unchanged `AbstractContainerMenu` slots when `lastSlots` & `remoteSlots` both match |
 | M#075 | `1edfe0e6` | PERFORMANCE | Batches drained `Connection` `PacketSendAction`s into a single Netty event-loop task (`sendPackets`) |
 | M#076 | `8619a97c` | PERFORMANCE | Overrides `AdventureComponent#tryCollapseToString()` to return plain `TextComponent` without conversion |

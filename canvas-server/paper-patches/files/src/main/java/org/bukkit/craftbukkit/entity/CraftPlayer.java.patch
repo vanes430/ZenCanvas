@@ -29,7 +29,11 @@
              entry.updatePlayer(this.getHandle());
          }
  
-@@ -2111,6 +_,13 @@
+@@ -2108,9 +_,17 @@
+     // Paper end
+ 
+     public void onEntityRemove(Entity entity) {
++        if (this.invertedVisibilityEntities.isEmpty()) return; // Canvas - optimize visibility api
          this.invertedVisibilityEntities.remove(entity.getUUID());
      }
  
