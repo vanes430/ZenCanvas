@@ -109,6 +109,31 @@
                      if (player.getBukkitEntity().packetProcessor.hasPackets()) {
                          this.hasPackets.set(true);
                          break;
+@@ -362,6 +_,8 @@
+                 }
+             }
+ 
++            io.canvasmc.canvas.tick.ScheduledHandleTickState.carry(this.tickHandle.getTickManager(), regions.stream().map((region) -> region.getData().tickHandle.getTickManager()).toList()); // Canvas - region threading
++
+             io.canvasmc.canvas.tick.SchedulerUtil.getHandle().onRegionSplit(this, into, world); // Canvas - region profiler
+             // generic regionised data
+             for (final Iterator<Reference2ReferenceMap.Entry<RegionizedData<?>, Object>> dataIterator = this.regionizedData.reference2ReferenceEntrySet().fastIterator();
+@@ -428,6 +_,7 @@
+             // there's not really a great solution to the tick problem, no matter what it'll be messed up
+             // we will pick the greatest time delay so that tps will not exceed TICK_RATE
+             data.tickHandle.updateSchedulingToMax(this.tickHandle);
++            io.canvasmc.canvas.tick.ScheduledHandleTickState.carry(this.tickHandle.getTickManager(), java.util.List.of(data.tickHandle.getTickManager())); // Canvas - region threading
+             // just be lazy about this one, it's not very important
+             if (this.hasPackets.getOpaque()) {
+                 data.hasPackets.setOpaque(true);
+@@ -469,6 +_,7 @@
+             ret.currentTick = this.currentTick;
+             ret.lastTickStart = this.lastTickStart;
+             ret.tickSchedule.setLastPeriod(this.tickSchedule.getLastPeriod());
++            io.canvasmc.canvas.tick.ScheduledHandleTickState.carry(this.getTickManager(), java.util.List.of(ret.getTickManager())); // Canvas - region threading
+             io.canvasmc.canvas.tick.SchedulerUtil.getHandle().tryTransferPinningState(this, ret); // Canvas - region profiler
+ 
+             return ret;
 @@ -539,7 +_,7 @@
  
              if (processedChunkTask) {
