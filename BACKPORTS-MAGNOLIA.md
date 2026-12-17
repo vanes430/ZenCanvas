@@ -44,7 +44,7 @@
 | M#032 | `276e7d94` | PERFORMANCE (`DONE`) | Skips mob cap counting on ticks where `NaturalSpawner.canvas$anySpawnDue(...)` is false |
 | M#033 | `dfaf1b37` | PERFORMANCE (`DONE`) | Tracks per-chunk `short[]` ticking block counts to skip empty sections during random ticks |
 | M#034 | `83bf395b` | SKIP / ALREADY-PRESENT | Caches `canvas$worldState` on `BlockEntity`; later reverted by M#174 (`f725c14c`) |
-| M#035 | `776913b3` | PERFORMANCE | Adds `CraftPlayer#canvas$canSeeChunkMapUpdate` reading `entity.visibleByDefault` directly in `ChunkMap` |
+| M#035 | `776913b3` | PERFORMANCE (`DONE`) | Adds `CraftPlayer#canvas$canSeeChunkMapUpdate` reading `entity.visibleByDefault` directly in `ChunkMap` |
 | M#036 | `5c202d0b` | PERFORMANCE | Caches `NearbyPlayers.TrackedChunk` on tracked entities in `ChunkMap` with removal flag |
 | M#037 | `fb3537a2` | PERFORMANCE | Caches `canvas$fullChunk` on `NewChunkHolder` / `LevelChunk` to avoid repeated full-status lookups |
 | M#038 | `fb49096b` | PERFORMANCE | Precomputes `canvas$mobJumpHeight` once in `WalkNodeEvaluator#prepare` per pathfinding search |
