@@ -149,8 +149,8 @@
 | M#137 | `83b9738d` | FIX (`DONE`) | Consumes `RespawnAnchorBlock` charge on the anchor's owning region instead of player's destination region |
 | M#138 | `c329b6a4` | FIX (`DONE`) | Preserves entity rotation when teleported via `/tp` without explicit rotation (`TeleportCommand`) |
 | M#139 | `60288535` | FIX (`DONE`) | Stops `CraftWorld#isChunkGenerated` from blocking/waiting on another region thread |
-| M#140 | `b6dd1c73` | FIX | Adds `TickGuard.guard` to `CraftChunk#getHandle(ChunkStatus)` to prevent unsafe cross-region chunk access |
-| M#141 | `7efddaf1` | FIX | Replaces `AsyncCatcher` with `TickGuard.guard` on `CraftPlayer#getSentChunkKeys()` / sent chunk API |
+| M#140 | `8e750c2c` | FIX (`DONE`) | Adds `TickGuard.guard` to `CraftChunk#getHandle(ChunkStatus)` to prevent unsafe cross-region chunk access |
+| M#141 | `ff60f664` | FIX (`DONE`) | Replaces `AsyncCatcher` with `TickGuard.guard` on `CraftPlayer#getSentChunkKeys()` / sent chunk API |
 | M#142 | `aade2f1b` | FIX | Returns `CraftOfflinePlayer` respawn location without unsafe cross-region validation |
 | M#143 | `82ee2ecf` | FIX | Uses `world.canvas$loadOrRunAtChunksAsync(blockPos, 2, ...)` to load full stand-up area before async respawn validation |
 | M#144 | `26ea4f07` | FIX | Adds `TickGuard.guard` to `CraftInventoryPlayer` mutation methods to prevent cross-region inventory writes |
