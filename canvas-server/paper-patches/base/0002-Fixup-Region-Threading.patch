@@ -920,7 +920,7 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
              boolean success = nmsEntity.teleportAsync(
                  ((CraftWorld)locationClone.getWorld()).getHandle(),
                  new net.minecraft.world.phys.Vec3(locationClone.getX(), locationClone.getY(), locationClone.getZ()),
-@@ -1147,13 +1147,45 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1147,13 +1147,51 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
                  ret.complete(Boolean.FALSE);
              }
          };
@@ -956,7 +956,7 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
 +                return ret;
 +            }
 +            // Canvas end - region threading
-             setPluginTransferState(transferState); // Canvas - region threading
++            setPluginTransferState(transferState); // Canvas - region threading
              run.accept(this.getHandle());
              return ret;
          }
@@ -975,7 +975,7 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
              // retired
              (Entity nmsEntity) -> {
                  ret.complete(Boolean.FALSE);
-@@ -1168,6 +1192,23 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1168,6 +1206,23 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
          return ret;
          // Folia end - region threading
      }

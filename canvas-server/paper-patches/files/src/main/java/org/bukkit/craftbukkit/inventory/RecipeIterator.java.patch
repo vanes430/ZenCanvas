@@ -11,4 +11,3 @@
 +        this.recipes.remove();
          MinecraftServer.getServer().getPlayerList().reloadRecipes();
      }
- }
