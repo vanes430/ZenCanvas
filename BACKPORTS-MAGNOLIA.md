@@ -121,7 +121,7 @@
 | M#109 | `9a0a4fc6` | FEATURE / CUSTOM (`DONE`) | Adds custom `ComposterOutput` API (`0007-Composter-Output.patch`) |
 | M#110 | `efabccf2` | FEATURE / CUSTOM (`DONE`) | Adds custom `ComposterInput` API (`0008-Composter-Input.patch`) |
 | M#111 | `c5bda64e` | PERFORMANCE (`DONE`) | Caches `LivingEntity` health in a `float canvas$health` field to avoid `SynchedEntityData` lookups |
-| M#112 | `8263e8f7` | FEATURE / CUSTOM | Changes `GlobalConfiguration`/`WorldConfig` defaults to Magnolia production tuning |
+| M#112 | `8263e8f7` | FEATURE / CUSTOM (`DONE`) | Changes `GlobalConfiguration`/`WorldConfig` defaults to Magnolia production tuning |
 | M#113 | `4fabd907` | PERFORMANCE | Marks chunks loaded from disk at current data version as clean so unchanged chunks are not re-saved |
 | M#114 | `5c5abfe1` | PERFORMANCE | Shares cached `BlockData` with `BlockPhysicsEvent` in `Level` / `NeighborUpdater` |
 | M#115 | `323878d6` | PERFORMANCE | Counts `RedstoneTorchBlock` toggles per position in `RegionizedWorldData` instead of scanning a global deque |
