@@ -195,7 +195,7 @@
 | M#183 | `9cc69324` | PERFORMANCE (`DONE`) | Only cleans up hidden-entity entries for removed entities that a player actually hid (`CraftPlayer`, `ServerLevel`) |
 | M#184 | `2f865a7b` | PERFORMANCE (`DONE`) | Caches moving block collision shapes in `PistonMovingBlockEntity` and `VoxelShape` |
 | M#185 | `f8a779af` | PERFORMANCE (`DONE`) | Batches StarLight light changes per region tick (`ChunkHolderManager`, `StarLightInterface`, `RegionizedTaskQueue`) |
-| M#186 | `34364ad1` | FIX | Wakes sleeping `AbstractFurnaceBlockEntity` on `CraftFurnace` / `ContainerData` changes and only sleeps when idle |
+| M#186 | `63fd2693` | FIX (`DONE`) | Wakes sleeping `AbstractFurnaceBlockEntity` on `CraftFurnace` / `ContainerData` changes and only sleeps when idle |
 | M#187 | `49b9bcbc` | FIX | Defers cross-region API teleports by a tick in `CraftEntity` so caller's region state isn't mutated mid-tick |
 | M#188 | `b9d2ba2e` | FIX | Adds `canSleep()` check to `BrewingStandBlockEntity` and wakes on `CraftBrewingStand` changes |
 | M#189 | `8caa4305` | FIX | Calls `wakeUpNow()` on sleeping campfire when modified via `CraftCampfire#setItem` |
