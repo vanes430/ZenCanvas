@@ -32,3 +32,12 @@
          });
          return entities.size(); // original is 'positions.length'
          // Canvas end - region threading
+@@ -267,7 +_,7 @@
+                     io.papermc.paper.threadedregions.RegionizedServer.getInstance().taskQueue.queueChunkTask(
+                         level, Mth.floor(pileToCheck.x) >> 4, Mth.floor(pileToCheck.z) >> 4, () -> {
+                             if (!pileToCheck.isSafe(level, maxY)) {
+-                                pileToCheck.randomize(random, minX, minZ, maxX, maxZ);
++                                pileToCheck.randomize(RandomSource.createThreadLocalInstance(), minX, minZ, maxX, maxZ); // Canvas - region threading
+                                 invalidPositionFound.set(true);
+                             }
+                             future.complete(null);
