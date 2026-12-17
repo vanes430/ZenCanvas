@@ -50,7 +50,7 @@
 | M#038 | `fb49096b` | PERFORMANCE (`DONE`) | Precomputes `canvas$mobJumpHeight` once in `WalkNodeEvaluator#prepare` per pathfinding search |
 | M#039 | `18ebf207` | PERFORMANCE (`DONE`) | Caches configured behavior tick rate table lookup in `Behavior` |
 | M#040 | `990716d8` | PERFORMANCE (`DONE`) | Checks replaceable horizontal sides before running `FlowingFluid` slope search |
-| M#041 | `761f9ad7` | PERFORMANCE | Lazily loads `chunk.getSections()` in `ServerLevel#tickChunk` only when a section has ticking blocks |
+| M#041 | `761f9ad7` | PERFORMANCE (`DONE`) | Lazily loads `chunk.getSections()` in `ServerLevel#tickChunk` only when a section has ticking blocks |
 | M#042 | `ad9ba7a1` | PERFORMANCE | Skips `getBiome` in `ServerLevel#tickPrecipitation` when clear weather has no water source below top |
 | M#043 | `f2859f70` | PERFORMANCE | Replaces `EnumMap` with `WrappedGoal[]` array and skips no-op bookkeeping in `GoalSelector` |
 | M#044 | `0dc62241` | PERFORMANCE | Uses `ClassValue<Boolean>` to skip `checkInsideBlocks` when no block in swept area overrides `entityInside` |
