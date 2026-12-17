@@ -199,6 +199,17 @@
              }
              effectType = ((CraftBlockData) event.getEffectBlock()).getState();
              playEffect = event.playEffect();
+@@ -1256,7 +_,9 @@
+         if (dropResources) {
+             BlockEntity blockEntity = blockState.hasBlockEntity() ? this.getBlockEntity(pos) : null;
+             Block.dropResources(blockState, this, pos, blockEntity, breaker, ItemStack.EMPTY, false); // Paper - Properly handle xp dropping
+-            blockState.getBlock().popExperience((ServerLevel) this, pos, xp, breaker); // Paper - Properly handle xp dropping; custom amount
++            if (!this.getCurrentWorldData().captureBlockStates) { // Canvas - Don't leak drops of reverted block changes
++                blockState.getBlock().popExperience((ServerLevel) this, pos, xp, breaker); // Paper - Properly handle xp dropping; custom amount
++            } // Canvas - Don't leak drops of reverted block changes
+         }
+ 
+         boolean destroyed = this.setBlock(pos, fluidState.createLegacyBlock(), Block.UPDATE_ALL, updateLimit);
 @@ -1264,8 +_,9 @@
              this.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(breaker, blockState));
          }
