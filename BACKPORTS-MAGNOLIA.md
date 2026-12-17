@@ -172,7 +172,7 @@
 | M#160 | `25f0cc5e` | FIX (`DONE`) | Tracks `canvas$witherSkullHitTick` on `LivingEntity` so wither roses drop even if the wither is on another region |
 | M#161 | `347656e1` | FIX (`DONE`) | Region-thread-checks the full bounding area of structure, test, and jigsaw block actions in `ServerGamePacketListenerImpl` |
 | M#162 | `debce2ba` | FIX (`DONE`) | Clears `this.finalMovementsThisTick` on entity teleport in `Entity.resetStoredPositions` |
-| M#163 | `7403255c` | FIX | Schedules `acceptConversationInput` onto `player.getBukkitEntity().taskScheduler` instead of throwing `UnsupportedOperationException` |
+| M#163 | `734d263a` | FIX (`DONE`) | Schedules `acceptConversationInput` onto `player.getBukkitEntity().taskScheduler` instead of throwing `UnsupportedOperationException` |
 | M#164 | `21ec81be` | PERFORMANCE | Replaces world-wide monitor on `PoiManager` village distance reads with `StampedLock` |
 | M#165 | `95b07f90` | FIX | Computes region tick length `1_000_000_000.0D / rate` in double precision and clamps `DEFAULT_TICK_RATE` |
 | M#166 | `bb1a794f` | FIX | Prevents `int` overflow in `ExperienceOrb` fast-orb merging (`orb.getValue() > Integer.MAX_VALUE - this.getValue()`) |
