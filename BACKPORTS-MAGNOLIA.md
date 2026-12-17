@@ -42,7 +42,7 @@
 | M#030 | `f29773ff` | PERFORMANCE (`DEFERRED`) | Bitmask-indexes `PoiType` per `PoiChunk`/`PoiSection` (`PoiTypeMasks`) to skip non-matching POI sections (deferred: 6 files, 695+/39- multi-system POI refactor) |
 | M#031 | `4a3c4fe6` | PERFORMANCE (`DONE`) | Replaces class-map lookups in `ChunkEntitySlices`/`EntityLookup` with `EntityClassIndex` array indexing |
 | M#032 | `276e7d94` | PERFORMANCE (`DONE`) | Skips mob cap counting on ticks where `NaturalSpawner.canvas$anySpawnDue(...)` is false |
-| M#033 | `dfaf1b37` | PERFORMANCE | Tracks per-chunk `short[]` ticking block counts to skip empty sections during random ticks |
+| M#033 | `dfaf1b37` | PERFORMANCE (`DONE`) | Tracks per-chunk `short[]` ticking block counts to skip empty sections during random ticks |
 | M#034 | `83bf395b` | SKIP / ALREADY-PRESENT | Caches `canvas$worldState` on `BlockEntity`; later reverted by M#174 (`f725c14c`) |
 | M#035 | `776913b3` | PERFORMANCE | Adds `CraftPlayer#canvas$canSeeChunkMapUpdate` reading `entity.visibleByDefault` directly in `ChunkMap` |
 | M#036 | `5c202d0b` | PERFORMANCE | Caches `NearbyPlayers.TrackedChunk` on tracked entities in `ChunkMap` with removal flag |
