@@ -241,6 +241,14 @@
                  if (this.level.paperConfig().collisions.onlyPlayersCollide && !(entity instanceof ServerPlayer || this instanceof ServerPlayer)) return; // Paper - Collision option for requiring a player participant
                  double xa = entity.getX() - this.getX();
                  double za = entity.getZ() - this.getZ();
+@@ -3315,6 +_,7 @@
+             } // Folia - region threading - suppress entire event logic during worldgen
+             if (this.isPassenger()) {
+                 this.stopRiding();
++                if (this.isPassenger()) return false; // Canvas - region threading
+             }
+ 
+             this.setPose(Pose.STANDING);
 @@ -3338,8 +_,14 @@
      }
  
@@ -922,7 +930,7 @@
                              switch (type) {
                                  case END -> org.bukkit.PortalType.ENDER;
                                  case NETHER -> org.bukkit.PortalType.NETHER;
-@@ -5013,12 +_,94 @@
+@@ -5013,12 +_,106 @@
                  }
              );
          });
@@ -942,6 +950,7 @@
 +            return;
 +        }
 +
++        this.dropPassengersNotRiding();
 +        final List<Entity> indirectPassengers = (List<Entity>)this.getIndirectPassengers();
 +        final List<ChunkPos> positions = new java.util.ArrayList<>(indirectPassengers.size() + 1);
 +
@@ -1012,6 +1021,17 @@
 +            org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.UNKNOWN, Entity.TELEPORT_FLAG_LOAD_CHUNK | Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS,
 +            null
 +        );
++    }
++
++    private void dropPassengersNotRiding() {
++        for (final Entity passenger : this.passengers) {
++            if (passenger.getVehicle() != this) {
++                LOGGER.warn("Vehicle {} still listed passenger {} which rides {}, removing it", this, passenger, passenger.getVehicle());
++                this.passengers = this.passengers.stream().filter(p -> p != passenger).collect(ImmutableList.toImmutableList());
++            } else {
++                passenger.dropPassengersNotRiding();
++            }
++        }
 +    }
 +
      // Folia end - region threading
