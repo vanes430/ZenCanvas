@@ -194,7 +194,7 @@
              BlockPos pos = this.findLightningTargetAround(this.getBlockRandomPos(minX, 0, minZ, 15));
              if (this.isRainingAt(pos)) {
                  DifficultyInstance difficulty = this.getCurrentDifficultyAt(pos);
-@@ -1142,6 +_,17 @@
+@@ -1142,6 +_,25 @@
      public void tickPrecipitation(final BlockPos pos) {
          BlockPos topPos = this.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos);
          BlockPos belowPos = topPos.below();
@@ -209,6 +209,14 @@
 +            return;
 +        }
 +        // Canvas end - optimize precipitation
++        // Canvas start - optimize getBiome
++        // clear weather only freezes, which needs a water source below the top
++        if (!this.isRaining()) {
++            if (!(heighestBlockState.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock) || !heighestBlockState.getFluidState().is(net.minecraft.world.level.material.Fluids.WATER)) {
++                return;
++            }
++        }
++        // Canvas end - optimize getBiome
          Biome biome = this.getBiome(topPos).value();
          if (biome.shouldFreeze(this, belowPos)) {
              org.bukkit.craftbukkit.event.CraftEventFactory.handleBlockFormEvent(this, belowPos, Blocks.ICE.defaultBlockState(), Block.UPDATE_ALL, null); // CraftBukkit
