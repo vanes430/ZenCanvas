@@ -1,0 +1,42 @@
+--- a/net/minecraft/world/level/block/ComposterBlock.java
++++ b/net/minecraft/world/level/block/ComposterBlock.java
+@@ -420,6 +_,15 @@
+     public WorldlyContainer getContainer(final BlockState state, final LevelAccessor level, final BlockPos pos) {
+         int contentLevel = state.getValue(LEVEL);
+         if (contentLevel == 8) {
++            // Canvas start - composter output
++            final io.canvasmc.canvas.block.ComposterOutput output = io.canvasmc.canvas.block.ComposterOutput.current();
++            final org.bukkit.inventory.@Nullable ItemStack given = output == null ? null : output.output(org.bukkit.craftbukkit.block.CraftBlock.at(level, pos));
++            if (given != null) {
++                final ComposterBlock.OutputContainer container = new ComposterBlock.OutputContainer(state, level, pos, org.bukkit.craftbukkit.inventory.CraftItemStack.asNMSCopy(given));
++                container.canvas$output = output;
++                return container;
++            }
++            // Canvas end - composter output
+             return new ComposterBlock.OutputContainer(state, level, pos, new ItemStack(Items.BONE_MEAL));
+         } else {
+             return contentLevel < 7 ? new ComposterBlock.InputContainer(state, level, pos) : new ComposterBlock.EmptyContainer(level, pos); // CraftBukkit - empty levelAccessor, blockPos
+@@ -504,6 +_,7 @@
+         private final LevelAccessor level;
+         private final BlockPos pos;
+         private boolean changed;
++        private io.canvasmc.canvas.block.@Nullable ComposterOutput canvas$output; // Canvas - composter output
+ 
+         public OutputContainer(final BlockState state, final LevelAccessor level, final BlockPos pos, final ItemStack contents) {
+             super(contents);
+@@ -530,13 +_,14 @@
+ 
+         @Override
+         public boolean canTakeItemThroughFace(final int slot, final ItemStack itemStack, final Direction direction) {
+-            return !this.changed && direction == Direction.DOWN && itemStack.is(Items.BONE_MEAL);
++            return !this.changed && direction == Direction.DOWN && (this.canvas$output != null || itemStack.is(Items.BONE_MEAL)); // Canvas - composter output
+         }
+ 
+         @Override
+         public void setChanged() {
+             // CraftBukkit start - allow putting items back (eg cancelled InventoryMoveItemEvent)
+             if (this.isEmpty()) {
++            if (this.canvas$output != null) this.canvas$output.taken(org.bukkit.craftbukkit.block.CraftBlock.at(this.level, this.pos)); // Canvas - composter output
+             ComposterBlock.empty(null, this.state, this.level, this.pos);
+             this.changed = true;
+             } else {

@@ -118,7 +118,7 @@
 | M#106 | `e33113c1` | FIX (`DONE`) | Checks `TickThread.isTickThreadFor(target)` in `PrepareRamNearestTarget` so goats stop ramming targets that left the region |
 | M#107 | `d2cb4aa4` | PERFORMANCE (`DONE`) | Stores `entity.canvas$worldData` directly on `Entity` to answer `RegionizedWorldData` ownership without hash lookup |
 | M#108 | `453ba577` | FIX (`DONE`) | Checks `waypoints.remove(waypoint)` before untracking non-player waypoints in `0004-Region-Threading.patch` |
-| M#109 | `9a0a4fc6` | FEATURE / CUSTOM | Adds custom `ComposterOutput` API (`0007-Composter-Output.patch`) |
+| M#109 | `9a0a4fc6` | FEATURE / CUSTOM (`DONE`) | Adds custom `ComposterOutput` API (`0007-Composter-Output.patch`) |
 | M#110 | `efabccf2` | FEATURE / CUSTOM | Adds custom `ComposterInput` API (`0008-Composter-Input.patch`) |
 | M#111 | `c5bda64e` | PERFORMANCE | Caches `LivingEntity` health in a `float canvas$health` field to avoid `SynchedEntityData` lookups |
 | M#112 | `8263e8f7` | FEATURE / CUSTOM | Changes `GlobalConfiguration`/`WorldConfig` defaults to Magnolia production tuning |
