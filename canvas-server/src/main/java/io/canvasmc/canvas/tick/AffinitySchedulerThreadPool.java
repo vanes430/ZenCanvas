@@ -362,6 +362,16 @@ public final class AffinitySchedulerThreadPool extends Scheduler {
                 throw new IllegalStateException("Local queue must be drained before going idle. Currently " + s);
             }
         }
+        else {
+            // an idle runner would otherwise wait for this runner's next tick to steal queued work
+            for (int i = this.idleThreads.nextSetBit(0); i >= 0; i = this.idleThreads.nextSetBit(i + 1)) {
+                if (this.runners[i].linked == null) {
+                    final ScheduledState queued = enableWorkStealing ? runner.localQueue.poll() : globalQueue.poll();
+                    if (queued != null) this.insertFresh(queued);
+                    break;
+                }
+            }
+        }
 
         return ret;
     }
