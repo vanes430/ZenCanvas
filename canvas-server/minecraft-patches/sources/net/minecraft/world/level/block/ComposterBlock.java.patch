@@ -16,6 +16,24 @@
              return new ComposterBlock.OutputContainer(state, level, pos, new ItemStack(Items.BONE_MEAL));
          } else {
              return contentLevel < 7 ? new ComposterBlock.InputContainer(state, level, pos) : new ComposterBlock.EmptyContainer(level, pos); // CraftBukkit - empty levelAccessor, blockPos
+@@ -474,8 +_,15 @@
+ 
+         @Override
+         public boolean canPlaceItemThroughFace(final int slot, final ItemStack itemStack, final @Nullable Direction direction) {
+-            return !this.changed && direction == Direction.UP && ComposterBlock.COMPOSTABLES.containsKey(itemStack.getItem());
+-        }
++            return !this.changed && direction == Direction.UP && ComposterBlock.COMPOSTABLES.containsKey(itemStack.getItem()) && this.canvas$accepts(itemStack); // Canvas - composter input
++        }
++
++        // Canvas start - composter input
++        private boolean canvas$accepts(final ItemStack itemStack) {
++            final io.canvasmc.canvas.block.ComposterInput input = io.canvasmc.canvas.block.ComposterInput.current();
++            return input == null || input.accepts(org.bukkit.craftbukkit.block.CraftBlock.at(this.level, this.pos), org.bukkit.craftbukkit.inventory.CraftItemStack.asBukkitCopy(itemStack));
++        }
++        // Canvas end - composter input
+ 
+         @Override
+         public boolean canTakeItemThroughFace(final int slot, final ItemStack itemStack, final Direction direction) {
 @@ -504,6 +_,7 @@
          private final LevelAccessor level;
          private final BlockPos pos;
