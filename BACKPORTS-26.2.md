@@ -129,21 +129,21 @@ Comparison range: `ver/26.1.2..ver/26.2` (284 commits, merge-base `9f444cf0`). I
 
 ---
 
-## Deferred (11)
+## Deferred (11) — all adopted via follow-up PRs
 
 | Upstream | Status | Reason | Summary |
 |---|---|---|---|
-| [`c80c0004`](https://github.com/CraftCanvasMC/Canvas/commit/c80c0004) | `DEFERRED` | Temporarily skipped (deferred to end of stream): PR #264 squash of `b6d291de` Vanilla command-execution rewrite; planned to adopt last. | Improve command execution in region threading (#264) |
-| [`d64886d6`](https://github.com/CraftCanvasMC/Canvas/commit/d64886d6) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | If scheduling failed run callback |
-| [`66e05fb3`](https://github.com/CraftCanvasMC/Canvas/commit/66e05fb3) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Make CSEs not throw a runtime exception |
-| [`381a1757`](https://github.com/CraftCanvasMC/Canvas/commit/381a1757) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AdvancementCommands` `ExecutionCallbacks` variable rename); will be adopted together with `b6d291de`. | Change ac/pc var names to Vanilla varients |
-| [`60523c66`](https://github.com/CraftCanvasMC/Canvas/commit/60523c66) | `DEFERRED` | Temporarily skipped (deferred to end of stream): removes `ensureGlobalTickThread` guard in `BossBarCommands#getBossBar` introduced by `b6d291de` (not present in 26.1.2). | Remove bossbar fetch thread check |
-| [`ba7618ec`](https://github.com/CraftCanvasMC/Canvas/commit/ba7618ec) | `DEFERRED` | Temporarily skipped (deferred to end of stream): structural refactor renaming base patches (`0005`–`0009`) and moving fields to `CanvasRegionizedWorldData`. | Move our regionized data to CanvasRegionizedWorldData type |
-| [`16768923`](https://github.com/CraftCanvasMC/Canvas/commit/16768923) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Fix typo |
-| [`5c11f22b`](https://github.com/CraftCanvasMC/Canvas/commit/5c11f22b) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Improve error handling in ACE API |
-| [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Use BlockPos.containing instead of casting x/z to integers |
-| [`7aed2223`](https://github.com/CraftCanvasMC/Canvas/commit/7aed2223) | `DEFERRED` | Temporarily skipped (deferred to end of stream): direct follow-up to `b6d291de` (`AbstractCommandExecution.java`); will be adopted together with `b6d291de`. | Remove unused import |
-| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `DEFERRED` | Temporarily skipped (deferred to end of stream): large (~4,000-line) Vanilla command-execution rewrite across `0004-Fixup-Region-Threading.patch`; planned to adopt last. | Improve Vanilla command execution with region threading |
+| [`c80c0004`](https://github.com/CraftCanvasMC/Canvas/commit/c80c0004) | `DONE` | Adopted via deferred backport PR #16 (`canvas-26.2/vanilla-command-execution`); covered by `d19762b46`. | Improve command execution in region threading (#264) |
+| [`d64886d6`](https://github.com/CraftCanvasMC/Canvas/commit/d64886d6) | `DONE` | Adopted via deferred backport PR #16 (`982f98497`). | If scheduling failed run callback |
+| [`66e05fb3`](https://github.com/CraftCanvasMC/Canvas/commit/66e05fb3) | `DONE` | Adopted via deferred backport PR #16 (`3fd64212d`). | Make CSEs not throw a runtime exception |
+| [`381a1757`](https://github.com/CraftCanvasMC/Canvas/commit/381a1757) | `DONE` | Adopted via deferred backport PR #16 (`cd4467bd4`). | Change ac/pc var names to Vanilla varients |
+| [`60523c66`](https://github.com/CraftCanvasMC/Canvas/commit/60523c66) | `DONE` | Adopted via deferred backport PR #16 (`8fc52aa78`). | Remove bossbar fetch thread check |
+| [`ba7618ec`](https://github.com/CraftCanvasMC/Canvas/commit/ba7618ec) | `DONE` | Adopted via deferred backport PR #18 (`canvas-26.2/regionized-world-data-refactor`, `74baac70e`). | Move our regionized data to CanvasRegionizedWorldData type |
+| [`16768923`](https://github.com/CraftCanvasMC/Canvas/commit/16768923) | `DONE` | Adopted via deferred backport PR #16 (`966b1f966`). | Fix typo |
+| [`5c11f22b`](https://github.com/CraftCanvasMC/Canvas/commit/5c11f22b) | `DONE` | Adopted via deferred backport PR #16 (`dd9416db2`). | Improve error handling in ACE API |
+| [`3697b18a`](https://github.com/CraftCanvasMC/Canvas/commit/3697b18a) | `DONE` | Adopted via deferred backport PR #16 (`8c2f2d7f9`). | Use BlockPos.containing instead of casting x/z to integers |
+| [`7aed2223`](https://github.com/CraftCanvasMC/Canvas/commit/7aed2223) | `DONE` | Adopted via deferred backport PR #16 (`c88b31075`). | Remove unused import |
+| [`b6d291de`](https://github.com/CraftCanvasMC/Canvas/commit/b6d291de) | `DONE` | Adopted via deferred backport PR #16 (`d19762b46`). | Improve Vanilla command execution with region threading |
 
 ---
 
