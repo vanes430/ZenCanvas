@@ -146,6 +146,19 @@
              // Paper end - Optimize network
          }
      }
+@@ -482,6 +_,12 @@
+         if (this.channel.eventLoop().inEventLoop()) {
+             this.doSendPacket(packet, listener, flush);
+         } else {
++            // Canvas start - optimize packet sending
++            if (!flush && this.channel.eventLoop() instanceof io.netty.util.concurrent.SingleThreadEventExecutor eventLoop) {
++                eventLoop.lazyExecute(() -> this.doSendPacket(packet, listener, false));
++                return;
++            }
++            // Canvas end - optimize packet sending
+             this.channel.eventLoop().execute(() -> this.doSendPacket(packet, listener, flush));
+         }
+     }
 @@ -522,7 +_,7 @@
          if (false && this.isConnected()) { // Folia - region threading - connection fixes
              this.flush();
@@ -229,7 +242,7 @@
  
              } finally {
                  if (!set) {
-@@ -593,6 +_,28 @@
+@@ -593,6 +_,47 @@
          return true;
          // Folia end - region threading - connection fixes
      }
@@ -248,12 +261,31 @@
 +        // on the event loop, sendPacket and flush run immediately, so we
 +        // schedule here, and run them all in order
 +
-+        this.channel.eventLoop().execute(() -> {
++        final Runnable drain = () -> { // Canvas - optimize packet sending
 +            for (final WrappedConsumer wrappedConsumer : batch) {
 +                wrappedConsumer.accept(this);
 +            }
-+        });
++        }; // Canvas - optimize packet sending
++        // Canvas start - optimize packet sending
++        if (this.channel.eventLoop() instanceof io.netty.util.concurrent.SingleThreadEventExecutor eventLoop && Connection.noneFlush(batch)) {
++            eventLoop.lazyExecute(drain);
++            return;
++        }
++        this.channel.eventLoop().execute(drain);
 +    }
++
++    private static boolean noneFlush(final it.unimi.dsi.fastutil.objects.ObjectArrayList<WrappedConsumer> batch) {
++        for (final WrappedConsumer consumer : batch) {
++            if (consumer instanceof FlushAction) {
++                return false;
++            }
++            if (!(consumer instanceof PacketSendAction send) || send.flush) {
++                return false;
++            }
++        }
++        return true;
++    }
++    // Canvas end - optimize packet sending
 +    // Canvas end - batch queued packet writes
      // Paper end - Optimize network
  
@@ -269,7 +301,7 @@
          }
          this.becomeActive = true; // Folia - region threading
      }
-@@ -1032,6 +_,14 @@
+@@ -1032,12 +_,28 @@
          }
      }
  
@@ -283,4 +315,18 @@
 +    // Canvas end - batch queued packet writes
      private static final class PacketSendAction extends WrappedConsumer {
          private final Packet<?> packet;
++        // Canvas start - optimize packet sending
++        private final @Nullable ChannelFutureListener listener;
++        private final boolean flush;
++        // Canvas end - optimize packet sending
  
+         private PacketSendAction(final Packet<?> packet, @Nullable final ChannelFutureListener channelFutureListener, final boolean flush) {
+             super(connection -> connection.sendPacket(packet, channelFutureListener, flush));
+             this.packet = packet;
++            // Canvas start - optimize packet sending
++            this.listener = channelFutureListener;
++            this.flush = flush;
++            // Canvas end - optimize packet sending
+         }
+     }
+     // Paper end - Optimize network
