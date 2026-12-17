@@ -85,7 +85,7 @@
 | M#073 | `b90ae343` | PERFORMANCE (`DONE`) | Skips players with empty hidden-entity sets when an entity is removed (`CraftPlayer`) |
 | M#074 | `47503041` | PERFORMANCE (`DONE`) | Short-circuits unchanged `AbstractContainerMenu` slots when `lastSlots` & `remoteSlots` both match |
 | M#075 | `1edfe0e6` | PERFORMANCE (`SKIP`) | Batches drained `Connection` `PacketSendAction`s into a single Netty event-loop task (`sendPackets`; skipped: already present in 26.1.2 via `batch queued packet writes` / `submitBatch`) |
-| M#076 | `8619a97c` | PERFORMANCE | Overrides `AdventureComponent#tryCollapseToString()` to return plain `TextComponent` without conversion |
+| M#076 | `8619a97c` | PERFORMANCE (`DONE`) | Overrides `AdventureComponent#tryCollapseToString()` to return plain `TextComponent` without conversion |
 | M#077 | `210df9b3` | PERFORMANCE | Caches `AdventureComponent` -> vanilla `Component` conversions in a weak-key Guava cache (max 8192) |
 | M#078 | `fbc733fc` | FIX | Bounds-checks `index >= tickList.size()` in `ServerLevel` random tick loop when list shrinks mid-tick |
 | M#079 | `b7b94032` | FIX | Re-reads `tickingBlockCounts[sectionIndex]` in `ServerLevel` random tick loop so newly added ticking blocks are eligible |
