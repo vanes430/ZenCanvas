@@ -8,3 +8,53 @@
          int power = POWER_MIN;
  
          for (int iDir = 0; iDir < Directions.ALL.length; iDir++) {
+@@ -852,6 +_,12 @@
+                     return;
+                 }
+ 
++                // Canvas start - region threading
++                if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, neighbor.pos, 24)) {
++                    return;
++                }
++                // Canvas end - region threading
++
+                 discover(neighbor);
+                 findPower(neighbor, false);
+ 
+@@ -912,6 +_,12 @@
+             if (node.isWire()) {
+                 WireNode wire = node.asWire();
+ 
++                // Canvas start - region threading
++                if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, wire.pos, 24)) {
++                    continue;
++                }
++                // Canvas end - region threading
++
+                 if (!needsUpdate(wire)) {
+                     continue;
+                 }
+@@ -1007,6 +_,11 @@
+     }
+ 
+     private void updateShape(Node node, Direction dir, BlockPos neighborPos, BlockState neighborState) {
++        // Canvas start - region threading
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, node.pos, 25)) {
++            return;
++        }
++        // Canvas end - region threading
+         neighborUpdater.shapeUpdate(dir, neighborState, node.pos, neighborPos, Block.UPDATE_CLIENTS, 512);
+     }
+ 
+@@ -1059,6 +_,11 @@
+      * Emit a block update to the given node.
+      */
+     private void updateBlock(Node node, BlockPos neighborPos, Block neighborBlock) {
++        // Canvas start - region threading
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, node.pos, 25)) {
++            return;
++        }
++        // Canvas end - region threading
+         // redstone wire is the only block that uses the neighborChanged orientation
+         // so leaving it as null should not be an issue
+         neighborUpdater.neighborChanged(node.pos, neighborBlock, null);
