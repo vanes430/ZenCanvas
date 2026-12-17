@@ -8,12 +8,13 @@
      public Set<UUID> collidableExemptions = new java.util.HashSet<>();
      public boolean bukkitPickUpLoot;
      public org.bukkit.craftbukkit.entity.CraftLivingEntity getBukkitLivingEntity() { return (org.bukkit.craftbukkit.entity.CraftLivingEntity) super.getBukkitEntity(); } // Paper
-@@ -290,6 +_,16 @@
+@@ -290,6 +_,17 @@
      public net.kyori.adventure.util.TriState frictionState = net.kyori.adventure.util.TriState.NOT_SET; // Paper - Friction API
      public int invulnerableDuration = LivingEntity.INVULNERABLE_DURATION; // Paper - configurable invulnerable duration
      // CraftBukkit end
 +    // Canvas start - region threading
 +    public volatile double waypointTransmitRangeCached = Attributes.WAYPOINT_TRANSMIT_RANGE.value().getDefaultValue();
++    public int canvas$witherSkullHitTick = -1; // Canvas - region threading
 +
 +    public void updateWaypointCache() {
 +        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot update waypoint cache async");
@@ -278,6 +279,15 @@
              CriteriaTriggers.PLAYER_HURT_ENTITY.trigger(sourcePlayer, this, source, originalDamage, damage, blocked);
          }
  
+@@ -1915,7 +_,7 @@
+     protected void createWitherRose(final @Nullable LivingEntity killer) {
+         if (this.level() instanceof ServerLevel serverLevel) {
+             boolean var6 = false;
+-            if (this.dead && killer instanceof WitherBoss) { // Paper
++            if (this.dead && (killer instanceof WitherBoss || (killer == null && this.canvas$witherSkullHitTick >= 0 && this.tickCount - this.canvas$witherSkullHitTick <= 100))) { // Canvas - region threading
+                 if (serverLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
+                     BlockPos pos = this.blockPosition();
+                     BlockState state = Blocks.WITHER_ROSE.defaultBlockState();
 @@ -2035,7 +_,7 @@
              .withOptionalParameter(LootContextParams.ATTACKING_ENTITY, source.getEntity())
              .withOptionalParameter(LootContextParams.DIRECT_ATTACKING_ENTITY, source.getDirectEntity());
