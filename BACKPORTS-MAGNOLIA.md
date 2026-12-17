@@ -233,7 +233,7 @@
 | M#221 | `c111f6f3` | SKIP / N/A | Extended View Distance visual chunk packets are not in this tree (same as M#194/M#219) |
 | M#222 | `d609719b` | PERFORMANCE (`DONE`) | Reserves headroom in `PacketEncoder`/`CompressionEncoder` so `Varint21LengthFieldPrepender` writes length in-place |
 | M#223 | `d82fe2ef` | PERFORMANCE (`DONE`) | Removes unused `AtomicBoolean consumed` allocation from `Connection.WrappedConsumer` |
-| M#224 | `24839617` | FIX | Honors `customGenerator.shouldGenerateNoise()` in `NoiseBasedChunkGenerator` |
+| M#224 | `24839617` | SKIP / N/A | `NoiseBasedChunkGenerator` has no `customGenerator` field/`buildTerrain` in this tree — Bukkit generators wrap the vanilla generator via `CustomChunkGenerator`/`InternalChunkGenerator` (delegate pattern), and `fillFromNoise` already honors `shouldGenerateNoise` (`paper-server/.../generator/CustomChunkGenerator.java:262`) |
 
 ## Upstream Canvas `dev/26.4` Base Commits (`bcb266b4..b8fb1e95`, 67 commits)
 
