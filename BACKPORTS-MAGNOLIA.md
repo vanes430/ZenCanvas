@@ -65,7 +65,7 @@
 | M#053 | `1c764caa` | PERFORMANCE (`DONE`) | Indexes `Brain` memory slots (`canvas$memorySlots`) to skip behaviors whose memory checks fail |
 | M#054 | `3e8e2dfc` | FIX (`DONE`) | Keys `Behavior` memory mod-count cache by `Brain` instance (fixes profession-change brain swap mid-loop) |
 | M#055 | `2af30170` | PERFORMANCE (`SKIP`) | Skips no-op `ServerEntity` movement packets once entity is settled (`SETTLED_UPDATES = 60`; skipped: requires 26.2+ `MovementPacket`/`MoveSimulationType` APIs, empty 60-tick heartbeat already filtered in 26.1.2) |
-| M#056 | `8a28265f` | PERFORMANCE | Checks `enchantment.effects().has(TICK)` before `matchingSlot(slot)` in `EnchantmentHelper` |
+| M#056 | `8a28265f` | PERFORMANCE (`DONE`) | Checks `enchantment.effects().has(TICK)` before `matchingSlot(slot)` in `EnchantmentHelper` |
 | M#057 | `6a9b28f0` | FEATURE / CUSTOM | Reuses `ThreadLocal<int[][]>` block ID scratch arrays in Extended View Distance fake chunk shaping |
 | M#058 | `30b6fc99` | PERFORMANCE | Uses indexed `for` loop instead of iterator over `fluidTrackers` in `EntityFluidInteraction` |
 | M#059 | `69c62aa8` | PERFORMANCE | Computes `checkInsideBlocks` pre-check bounding area with scalar coords instead of `AABB` allocations |
