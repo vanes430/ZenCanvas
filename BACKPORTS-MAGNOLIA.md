@@ -187,7 +187,7 @@
 | M#175 | `99a237d1` | FIX (`DONE`) | Copies `EntityRegionTransferState` and fixes post-teleport/portal events for entities copied across regions |
 | M#176 | `c5a2bb6e` | FIX (`DEFERRED`) | Hardens world unload safety for entities moving into or out of an unloading world — ~430 lines across unload marking, second player scan, place-back, shutdown claiming, teleport refusal and respawn event |
 | M#177 | `b801c23d` | FIX (`DONE`) | Sets `invalidPlayerWorld[0] = true` in `PrepareSpawnTask` to spawn players whose saved world is gone at main world spawn |
-| M#178 | `8ac21f2d` | FIX | Tracks `Entity#canvas$placing` to refuse re-entrant teleports triggered while an entity is being placed |
+| M#178 | `2ee48f62` | FIX (`DONE`) | Tracks `Entity#canvas$placing` to refuse re-entrant teleports triggered while an entity is being placed |
 | M#179 | `b7bca6d0` | FIX | Locks and region-checks map cursor ticks across regions (`0004-Region-Threading.patch`) |
 | M#180 | `e84040ae` | FIX | Keys `TicketType.END_CREDITS` ticket per player ID and checks `hasDisconnected()` on credits exit |
 | M#181 | `dc16ba2a` | FIX | Sends nearby block events and sounds to the region's own players (`PlayerList`, `0004-Region-Threading.patch`) |

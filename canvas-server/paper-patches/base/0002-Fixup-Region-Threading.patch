@@ -941,7 +941,14 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
 +        // Canvas end - region threading
 +
          if (org.bukkit.Bukkit.isOwnedByCurrentRegion(this)) {
-+            setPluginTransferState(transferState); // Canvas - region threading
++            // Canvas start - region threading
++            // refused before the state is touched, as it belongs to the teleport still placing the entity
++            if (this.getHandle().canvas$placing) {
++                ret.complete(Boolean.FALSE);
++                return ret;
++            }
++            // Canvas end - region threading
+             setPluginTransferState(transferState); // Canvas - region threading
              run.accept(this.getHandle());
              return ret;
          }

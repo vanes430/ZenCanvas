@@ -1,6 +1,6 @@
 --- a/net/minecraft/world/entity/Entity.java
 +++ b/net/minecraft/world/entity/Entity.java
-@@ -278,6 +_,57 @@
+@@ -278,6 +_,58 @@
      // Canvas start - region threading
      private volatile float canvas$threadSafeYRot;
      private volatile float canvas$threadSafeXRot;
@@ -16,6 +16,7 @@
 +
 +    private io.canvasmc.canvas.threadedregions.entities.@Nullable EntityRegionTransferState regionTransferState;
 +    private final Object transferStateLock = new Object();
++    public boolean canvas$placing;
 +
 +    public void setRegionTransferState(
 +        final io.canvasmc.canvas.threadedregions.entities.@Nullable EntityRegionTransferState newState
@@ -550,10 +551,22 @@
                      if (!destination.removePendingTeleport(pendingTeleport)) {
                          // shutdown logic placed the entity already, and we are shutting down - do nothing to ensure
                          // we do not produce any errors here
-@@ -4284,6 +_,20 @@
+@@ -4273,6 +_,8 @@
+                     );
+                     List<EntityTreeNode> fullTree = passengerTree.getFullTree();
                      for (EntityTreeNode node : fullTree) {
++                        // a teleport set off by placing it would leave the placing half done
++                        node.root.canvas$placing = true;
+                         node.root.placeSingleSync(originWorld, destination, node, teleportFlags, respawning); // Canvas - region threading
+                     }
+ 
+@@ -4285,12 +_,46 @@
                          node.root.postChangeDimension();
                      }
+ 
++                    for (EntityTreeNode node : fullTree) {
++                        node.root.canvas$placing = false;
++                    }
 +                    // Canvas start - region threading debug
 +                    } catch (final Throwable thrown) {
 +
@@ -568,10 +581,10 @@
 +                        throw thrown;
 +                    }
 +                    // Canvas end - region threading debug
- 
++
                      if (teleportComplete != null) {
                          teleportComplete.accept(Entity.this);
-@@ -4291,6 +_,22 @@
+                     }
                  }
              );
          };
@@ -755,7 +768,16 @@
      public static class TeleportValidationException extends IllegalStateException {
          private final String reason;
  
-@@ -4471,6 +_,7 @@
+@@ -4467,10 +_,16 @@
+     public final boolean teleportAsync(ServerLevel destination, Vec3 pos, @Nullable Float yaw, @Nullable Float pitch, @Nullable Vec3 velocity,
+                                        org.bukkit.event.player.PlayerTeleportEvent.TeleportCause cause, long teleportFlags,
+                                        java.util.function.Consumer<Entity> teleportComplete, boolean callEvents) {
++        // refused before any state is touched, as the state belongs to the teleport still placing the entity
++        if (this.canvas$placing) {
++            return false;
++        }
++
+         try {
              // we silence the catch to replicate what it is in Folia
              canvas$ensureCanTeleportAsync(destination, pos, teleportFlags);
          } catch (TeleportValidationException ignored) {
