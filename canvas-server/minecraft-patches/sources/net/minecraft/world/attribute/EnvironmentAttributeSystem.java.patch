@@ -52,7 +52,7 @@
          }
      }
  
--    private static class ValueSampler<Value> {
+-    public static class ValueSampler<Value> {
 +    public static class ValueSampler<Value> { // Folia - region threading - widened for RegionizedWorldData.attributeSamplers (see canvas.at)
          private final EnvironmentAttribute<Value> attribute;
          private final Value baseValue;
