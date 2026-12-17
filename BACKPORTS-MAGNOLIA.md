@@ -18,7 +18,7 @@
 | M#006 | `7f9a6aa7` | PERFORMANCE (`DONE`) | Counts mobs for `NaturalSpawner` from region loaded entities instead of scanning chunk slices |
 | M#007 | `5237f8aa` | PERFORMANCE (`DONE`) | Configures `FlushConsolidationHandler` with `consolidateWhenNoReadInProgress=true` in `ServerConnectionListener` |
 | M#008 | `4696cd4d` | PERFORMANCE (`DONE`) | Replaces `Object2IntOpenHashMap<MobCategory>` with `int[]` indexed by ordinal in `LocalMobCapCalculator` |
-| M#009 | `8e00beb5` | PERFORMANCE | Iterates `EquipmentSlot.VALUES` directly in `EnchantmentHelper#tickEffects`, skipping empty/no-tick items |
+| M#009 | `8e00beb5` | PERFORMANCE (`DONE`) | Iterates `EquipmentSlot.VALUES` directly in `EnchantmentHelper#tickEffects`, skipping empty/no-tick items |
 | M#010 | `59b0fd4d` | PERFORMANCE | Checks `this.effects.has(...)` before building `LootContext` in `Enchantment` effect methods |
 | M#011 | `d26ec87b` | PERFORMANCE | Replaces allocating `BlockPos.betweenClosed` in `BlockGetter#forEachBlockIntersectedBetween` with `MutableBlockPos` |
 | M#012 | `8b413e09` | PERFORMANCE | Pre-sizes `Sensing` `seen`/`unseen` `IntOpenHashSet(2)` to reduce per-mob memory |
