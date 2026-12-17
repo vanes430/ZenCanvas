@@ -142,7 +142,7 @@
 | M#130 | `21d66139` | SKIP / ALREADY-PRESENT | Rebrands Canvas to Filter (`Brand-Name`, `CanvasVersionFetcher`) — Magnolia rebrand only |
 | M#131 | `d9d02585` | FIX (`DONE`) | Searches treasure map structures from nearest ring within `WorldBorder` in `ChunkGenerator` |
 | M#132 | `43a84dcb` | FIX (`DONE`) | Fixes patrol, wandering trader, and cat spawn rates per player across regions (`0004-Region-Threading.patch`) |
-| M#133 | `ff0698ff` | FIX | Verifies `belowState.is(this)` before bonemealing lower half of `SmallDripleafBlock` |
+| M#133 | `73f7f429` | FIX (`DONE`) | Verifies `belowState.is(this)` before bonemealing lower half of `SmallDripleafBlock` |
 | M#134 | `51701060` | SKIP / ALREADY-PRESENT | Bumps Netty BOM to `4.2.21.Final` (superseded by M#213 `696f9519` -> `4.2.22.Final`) |
 | M#135 | `078b4d2c` | FIX | Serializes entity visibility changes per viewer and target across regions (`0004-Region-Threading.patch`, `ChunkMap`) |
 | M#136 | `af0c6b1c` | FIX | Introduces `PostedWrites` to preserve packet ordering when `Connection` drains queued writes on Netty event loop (fix for M#075/M#084) |
