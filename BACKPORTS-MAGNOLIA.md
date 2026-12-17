@@ -95,7 +95,7 @@
 | M#083 | `0963d000` | PERFORMANCE (`DONE`) | Schedules each chunk's random ticks by the pick they land on, reducing RNG calls without bias |
 | M#084 | `e54de8a1` | PERFORMANCE (`DONE`) | Uses Netty `SingleThreadEventExecutor#lazyExecute` for non-flushed packets in `Connection` |
 | M#085 | `506e5951` | PERFORMANCE (`DONE`) | Writes 3- to 5-byte `VarInt` and `VarLong` values in whole words (`writeMedium`/`writeInt`) |
-| M#086 | `bedd3083` | PERFORMANCE | Uses `VarHandle` big-endian view to copy fixed-size `long[]` into heap `FriendlyByteBuf` in one pass |
+| M#086 | `bedd3083` | PERFORMANCE (`DONE`) | Uses `VarHandle` big-endian view to copy fixed-size `long[]` into heap `FriendlyByteBuf` in one pass |
 | M#087 | `22903ae4` | PERFORMANCE | Assigns registry IDs to `Attribute` for O(1) array lookups in `AttributeMap` and `AttributeSupplier` |
 | M#088 | `84ed07f8` | PERFORMANCE | Caches `maxStackSize` on `PatchedDataComponentMap` to avoid repeated component lookups on `ItemStack` |
 | M#089 | `882697bc` | PERFORMANCE | Skips `getBlockSpeedFactor()` when horizontal delta movement is zero in `Entity#move` |
