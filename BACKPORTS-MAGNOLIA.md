@@ -28,7 +28,7 @@
 | M#016 | `cc0cf01c` | PERFORMANCE (`DONE`) | Reuses `level.palettedContainerFactory()` instead of recreating in `LevelChunk` constructor |
 | M#017 | `1c458a54` | PERFORMANCE (`DONE`) | Fast-paths `AdventureComponent#equals` by comparing `.adventure` before `deepConverted()` |
 | M#018 | `faba7a60` | PERFORMANCE (`DONE`) | Replaces `computeIfAbsent` lambda allocation per fluid hole check in `FlowingFluid` |
-| M#019 | `f77eb02a` | PERFORMANCE | Caches `suckInAction` `BooleanSupplier` lambda on `HopperBlockEntity` |
+| M#019 | `f77eb02a` | PERFORMANCE (`DONE`) | Caches `suckInAction` `BooleanSupplier` lambda on `HopperBlockEntity` |
 | M#020 | `3c7344b6` | PERFORMANCE | Skips `NaturalSpawner` entity counting in `ServerChunkCache` when mob spawning is disabled or no local players |
 | M#021 | `411a4e96` | PERFORMANCE | Avoids blocking region threads on Netty futures when switching protocols / closing `Connection` |
 | M#022 | `a86f377d` | FIX | Adds `canvas$ticksAwaitingClient` timeout in `ServerConfigurationPacketListenerImpl` to disconnect stalled clients |
