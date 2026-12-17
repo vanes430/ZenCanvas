@@ -9,6 +9,22 @@
                      invalidPlayerWorld[0] = true;
                  }
              }
+@@ -116,13 +_,14 @@
+                 // Canvas end - region threading
+                     LOGGER.warn("Unknown respawn dimension {}, defaulting to overworld", resourceKey);
+                     spawnLevel = spawnDataLevel;
++                    invalidPlayerWorld[0] = true; // Canvas - reset to main world spawn if no valid world is found
+                 }
+             }
+             spawnLevel.canvas$incrementJoiningPlayers(nameAndId.name()); // Canvas - region threading
+             if (obtainedWorldStageLock) spawnLevel.canvas$releaseWorldStageLock(); // Canvas - region threading
+             // Folia start - region threading
+             CompletableFuture<Vec3> spawnPosition = new java.util.concurrent.CompletableFuture<>();
+-            if (loadedPosition.position().isPresent()) {
++            if (loadedPosition.position().isPresent() && !invalidPlayerWorld[0]) { // Canvas - reset to main world spawn if no valid world is found
+                 spawnPosition.complete(loadedPosition.position().get());
+             } else {
+                 ca.spottedleaf.concurrentutil.completable.CallbackCompletable<org.bukkit.Location> spawnComplete = new ca.spottedleaf.concurrentutil.completable.CallbackCompletable<>();
 @@ -364,7 +_,7 @@
                          org.bukkit.craftbukkit.entity.CraftPlayer craftPlayer = player.getBukkitEntity();
                          // Only update first played if it is older than the one we have
