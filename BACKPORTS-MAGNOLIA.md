@@ -184,7 +184,7 @@
 | M#172 | `46944ede` | FIX (`DONE`) | Combines and hands over save tickets when regions merge or split; `/save-all` holds its count until every region has a ticket |
 | M#173 | `6714c57c` | FIX (`DONE`) | Tracks `successors` on `ScheduledHandleTickState` to preserve region pause/sprint across merges and splits |
 | M#174 | `f725c14c` | SKIP / ALREADY-PRESENT | Reverts M#034 (`83bf395b`) `canvas$worldState` caching on `BlockEntity` (reads from chunk again) |
-| M#175 | `e8e4e86b` | FIX | Copies `EntityRegionTransferState` and fixes post-teleport/portal events for entities copied across regions |
+| M#175 | `99a237d1` | FIX (`DONE`) | Copies `EntityRegionTransferState` and fixes post-teleport/portal events for entities copied across regions |
 | M#176 | `22fce966` | FIX | Hardens world unload safety for entities moving into or out of an unloading world (`0004-Region-Threading.patch`) |
 | M#177 | `b8489bee` | FIX | Sets `invalidPlayerWorld[0] = true` in `PrepareSpawnTask` to spawn players whose saved world is gone at main world spawn |
 | M#178 | `8ac21f2d` | FIX | Tracks `Entity#canvas$placing` to refuse re-entrant teleports triggered while an entity is being placed |
