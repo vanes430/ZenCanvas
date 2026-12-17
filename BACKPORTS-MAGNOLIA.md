@@ -204,7 +204,7 @@
 | M#192 | `9b7ce14b` | PERFORMANCE (`DONE`) | Replaces `PriorityQueue` in `LevelChunkTicks` with `Long2ReferenceAVLTreeMap<OrderedTickQueue>` bucketed by trigger tick/priority |
 | M#193 | `c4c06bd3` | PERFORMANCE (`DONE`) | Adds `ChunkEntitySlices#canvas$getMergeCandidates` filtering by `Item` type during `ItemEntity` merge scans |
 | M#194 | `70c41038` | SKIP / N/A | Relights Extended View Distance visual chunks whose stored light is not usable (`0006-Extended-View-Distance.patch`) |
-| M#195 | `b0b89667` | PERFORMANCE | Introduces `SectionTicketExpiry` in `ChunkHolderManager` to expire chunk tickets on the exact tick they are due |
+| M#195 | `28f8ff0d` | DONE | Introduces `SectionTicketExpiry` in `ChunkHolderManager` to expire chunk tickets on the exact tick they are due |
 | M#196 | `a30a57e7` | FEATURE / CUSTOM | Adds `ThreadDumps` utility to name locks and plugins behind a stuck region in watchdog dumps |
 | M#197 | `9c6bca66` | PERFORMANCE | Adds reusable `InsideBlockScan` on `Entity` to check inside blocks without per-tick allocations |
 | M#198 | `cfb77191` | PERFORMANCE | Reuses `RecordedEffect` slots and `positionsInStep` arrays between steps in `InsideBlockEffectApplier` |
