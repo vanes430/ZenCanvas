@@ -1,5 +1,21 @@
 --- a/net/minecraft/world/level/chunk/ChunkGenerator.java
 +++ b/net/minecraft/world/level/chunk/ChunkGenerator.java
+@@ -76,7 +_,6 @@
+ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+ import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
+ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+-import org.apache.commons.lang3.mutable.MutableBoolean;
+ import org.jspecify.annotations.Nullable;
+ 
+ public abstract class ChunkGenerator {
+@@ -86,6 +_,7 @@
+     protected final BiomeSource biomeSource;
+     private final Supplier<List<FeatureSorter.StepFeatureData>> featuresPerStep;
+     public final Function<Holder<Biome>, BiomeGenerationSettings> generationSettingsGetter;
++    private final boolean getMobsAtOverridden = overridesGetMobsAt(this.getClass()); // Canvas - optimize natural spawning
+ 
+     public ChunkGenerator(final BiomeSource biomeSource) {
+         this(biomeSource, biome -> biome.value().getGenerationSettings());
 @@ -192,7 +_,7 @@
              int chunkOriginX = SectionPos.blockToSectionCoord(pos.getX());
              int chunkOriginZ = SectionPos.blockToSectionCoord(pos.getZ());
@@ -9,16 +25,70 @@
                  boolean foundSomething = false;
  
                  for (Entry<StructurePlacement, Set<Holder<Structure>>> entry : randomSpreadEntries) {
-@@ -503,6 +_,12 @@
+@@ -503,22 +_,56 @@
      ) {
          Map<Structure, LongSet> structures = structureManager.getAllStructuresAt(pos);
  
 +    // Canvas start - optimize natural spawning
-+        return getMobsAt(biome, structureManager, mobCategory, pos, structures);
++        return this.getMobsAt(biome, structureManager, mobCategory, pos, structures, null);
++    }
++
++    public WeightedList<MobSpawnSettings.SpawnerData> getMobsAt(
++        final Holder<Biome> biome, final StructureManager structureManager, final MobCategory mobCategory, final BlockPos pos, final LevelChunk chunk
++    ) {
++        if (this.getMobsAtOverridden || chunk.coordinateKey != ChunkPos.pack(pos) || chunk.getLevel() != structureManager.level) {
++            return this.getMobsAt(biome, structureManager, mobCategory, pos);
++        }
++
++        return this.getMobsAt(biome, structureManager, mobCategory, pos, chunk.getAllReferences(), chunk);
++    }
++
++    private static boolean overridesGetMobsAt(final Class<?> type) {
++        try {
++            return type.getMethod("getMobsAt", Holder.class, StructureManager.class, MobCategory.class, BlockPos.class).getDeclaringClass() != ChunkGenerator.class
++                || type.getMethod("getMobsAt", Holder.class, StructureManager.class, MobCategory.class, BlockPos.class, Map.class).getDeclaringClass() != ChunkGenerator.class;
++        } catch (final NoSuchMethodException | LinkageError e) {
++            return true;
++        }
 +    }
 +
 +    public WeightedList<MobSpawnSettings.SpawnerData> getMobsAt(final Holder<Biome> biome, final StructureManager structureManager, final MobCategory mobCategory, final BlockPos pos, final Map<Structure, LongSet> structures) {
 +    // Canvas end - optimize natural spawning
++        return this.getMobsAt(biome, structureManager, mobCategory, pos, structures, null);
++    }
++
++    private WeightedList<MobSpawnSettings.SpawnerData> getMobsAt(
++        final Holder<Biome> biome, final StructureManager structureManager, final MobCategory mobCategory, final BlockPos pos,
++        final Map<Structure, LongSet> structures, final @Nullable LevelChunk chunk
++    ) {
++        // Canvas start - optimize natural spawning
++        if (!structures.isEmpty())
          for (Entry<Structure, LongSet> entry : structures.entrySet()) {
              Structure structure = entry.getKey();
              StructureSpawnOverride override = structure.spawnOverrides().get(mobCategory);
+             if (override != null) {
+-                MutableBoolean inOverrideBox = new MutableBoolean(false);
+-                Predicate<StructureStart> check = override.boundingBox() == StructureSpawnOverride.BoundingBoxType.PIECE
+-                    ? start -> structureManager.structureHasPieceAt(pos, start)
+-                    : start -> start.getBoundingBox().isInside(pos);
+-                structureManager.fillStartsForStructure(structure, entry.getValue(), start -> {
+-                    if (inOverrideBox.isFalse() && check.test(start)) {
+-                        inOverrideBox.setTrue();
++                // Canvas start - optimize natural spawning
++                for (long key : entry.getValue()) {
++                    ChunkAccess startChunk = chunk != null && key == chunk.coordinateKey ? chunk : structureManager.level.getChunk(ChunkPos.getX(key), ChunkPos.getZ(key), ChunkStatus.STRUCTURE_STARTS);
++                    StructureStart start = structureManager.getStartForStructure(SectionPos.of(ChunkPos.unpack(key), structureManager.level.getMinSectionY()), structure, startChunk);
++                    if (start != null && start.isValid()
++                        && (override.boundingBox() == StructureSpawnOverride.BoundingBoxType.PIECE
++                            ? structureManager.structureHasPieceAt(pos, start)
++                            : start.getBoundingBox().isInside(pos))) {
++                        return override.spawns();
+                     }
+-                });
+-                if (inOverrideBox.isTrue()) {
+-                    return override.spawns();
+                 }
++                // Canvas end - optimize natural spawning
+             }
+         }
+ 
