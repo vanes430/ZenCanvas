@@ -62,7 +62,7 @@
 | M#050 | `6e7a817f` | FEATURE / CUSTOM | Fixes fake chunk caching and light in Extended View Distance feature |
 | M#051 | `498b63d2` | FEATURE / CUSTOM | Fixes fake chunk hollowing and build starvation in Extended View Distance feature |
 | M#052 | `eb79a811` | FEATURE / CUSTOM | Speeds up fake chunk shaping in Extended View Distance feature |
-| M#053 | `1c764caa` | PERFORMANCE | Indexes `Brain` memory slots (`canvas$memorySlots`) to skip behaviors whose memory checks fail |
+| M#053 | `1c764caa` | PERFORMANCE (`DONE`) | Indexes `Brain` memory slots (`canvas$memorySlots`) to skip behaviors whose memory checks fail |
 | M#054 | `3e8e2dfc` | FIX | Keys `Behavior` memory mod-count cache by `Brain` instance (fixes profession-change brain swap mid-loop) |
 | M#055 | `2af30170` | PERFORMANCE | Skips no-op `ServerEntity` movement packets once entity is settled (`SETTLED_UPDATES = 60`) |
 | M#056 | `8a28265f` | PERFORMANCE | Checks `enchantment.effects().has(TICK)` before `matchingSlot(slot)` in `EnchantmentHelper` |
