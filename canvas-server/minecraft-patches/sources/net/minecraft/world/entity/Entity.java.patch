@@ -799,11 +799,11 @@
 +        final float currYRot = this.getYRot();
 +        final float currXRot = this.getXRot();
 +        final ServerLevel originWorld = (ServerLevel) this.level();
-+        final boolean isSameRegion = isIsSameRegion(destination, pos, teleportFlags);
++        boolean isSameRegion = isIsSameRegion(destination, pos, teleportFlags);
          final io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType teleportType =
              isSameRegion ? io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType.SAME_REGION :
                  (destination == this.level() ? io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType.CROSS_REGION :
-@@ -4499,25 +_,67 @@
+@@ -4499,25 +_,113 @@
              io.canvasmc.canvas.event.EntityTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0;
          if (shouldCallEvents) {
              // we have listeners, call
@@ -838,9 +838,55 @@
              yaw = resultLocation.getYaw();
              pitch = resultLocation.getPitch();
  
++            final boolean wasSameRegion = isSameRegion;
++            // recheck same region after events are called, position might be changed
++            isSameRegion = isIsSameRegion(destination, pos, teleportFlags);
++
              // if plugin did something funky, kill
 -            canvas$ensureCanTeleportAsync(destination, pos, teleportFlags);
 +            canvas$recheckCanTeleportAsync(destination, pos, teleportFlags);
++
++            if (wasSameRegion && !isSameRegion) {
++                // sent out of the region, it would swap the world or remove the entity under the caller
++                final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState previousTransferState = getRegionTransferState();
++                if (previousTransferState instanceof io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState) {
++                    clearRegionTransferState();
++                }
++                else if (previousTransferState != null) {
++                    throw new IllegalStateException("Teleport was sent out of the region, but transfer state was present? Currently: " + previousTransferState);
++                }
++
++                final ServerLevel finalDestination = destination;
++                final Vec3 finalPos = pos;
++                final Float finalYaw = yaw;
++                final Float finalPitch = pitch;
++                final boolean scheduled = this.getBukkitEntity().taskScheduler.schedule(
++                    (final Entity newEntity) -> {
++                        try {
++                            final boolean success = newEntity.teleportAsync(
++                                finalDestination, finalPos, finalYaw, finalPitch, velocity,
++                                cause, teleportFlags, teleportComplete
++                            );
++                            if (!success && teleportComplete != null) {
++                                teleportComplete.accept(null);
++                            }
++                        } catch (final IllegalStateException thrown) {
++                            // thrown here it would fail the region tick
++                            LOGGER.error("Failed to teleport an entity sent out of its region", thrown);
++                            if (teleportComplete != null) {
++                                teleportComplete.accept(null);
++                            }
++                        }
++                    },
++                    (final Entity _) -> {
++                        if (teleportComplete != null) {
++                            teleportComplete.accept(null);
++                        }
++                    },
++                    1L
++                );
++                return scheduled;
++            }
 +        }
 +
 +        // verify and set the transfer state

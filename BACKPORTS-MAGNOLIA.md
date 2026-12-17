@@ -199,7 +199,7 @@
 | M#187 | `df9f19e8` | FIX (`DONE`) | Defers cross-region API teleports by a tick in `CraftEntity` so caller's region state isn't mutated mid-tick |
 | M#188 | `4c471993` | FIX (`DONE`) | Adds `canSleep()` check to `BrewingStandBlockEntity` and wakes on `CraftBrewingStand` changes |
 | M#189 | `1e376887` | FIX (`DONE`) | Calls `wakeUpNow()` on sleeping campfire when modified via `CraftCampfire#setItem` |
-| M#190 | `a871a8d8` | FIX | Defers teleports redirected out of the region by an event listener by a tick (`Entity`, `0004-Region-Threading.patch`) |
+| M#190 | `0e5f74df` | FIX (`DONE`) | Defers teleports redirected out of the region by an event listener by a tick (`Entity`, `0004-Region-Threading.patch`) |
 | M#191 | `70c864d1` | FEATURE / CUSTOM | Hides offline-mode startup warning in `DedicatedServer` when running behind an online proxy |
 | M#192 | `d52b7e3b` | PERFORMANCE | Replaces `PriorityQueue` in `LevelChunkTicks` with `Long2ReferenceAVLTreeMap<OrderedTickQueue>` bucketed by trigger tick/priority |
 | M#193 | `d4eebf69` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$getMergeCandidates` filtering by `Item` type during `ItemEntity` merge scans |
