@@ -220,6 +220,15 @@
              } finally {
                  this.ticketLockArea.unlock(ticketLock);
              }
+@@ -1024,7 +_,7 @@
+             scheduledTasks.clear(); // clear for next loop iteration
+         }
+ 
+-        this.processTicketUpdates();
++        this.processTicketUpdates(false); // Canvas - chunk ticket wait fix
+     }
+ 
+     public NewChunkHolder getChunkHolder(final int chunkX, final int chunkZ) {
 @@ -1303,6 +_,7 @@
      // note: never call while inside the chunk system, this will absolutely break everything
      public void processUnloads() {

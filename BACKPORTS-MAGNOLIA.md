@@ -214,7 +214,7 @@
 | M#202 | `04d66db9` | DONE | Tracks `WeakReference<RecipeMap> canvas$cachedRecipes` in `RecipeCache` to clear stale crafter cache when recipes change |
 | M#203 | `f181747d` | DONE | Increases per-region crafter recipe cache capacity in `RegionizedWorldData` |
 | M#204 | `3ba9cdbb` | DONE | Caches `canvas$lastChunkSource` / `canvas$lastChunk` per tick thread runner to avoid repeated full-chunk lookups |
-| M#205 | `0678d86c` | PERFORMANCE | Leaves claimed chunk ticket updates to their owning thread during the tick (`ChunkHolderManager`, `ThreadedTicketLevelPropagator`) |
+| M#205 | `6a609607` | DONE | Leaves claimed chunk ticket updates to their owning thread during the tick (`ChunkHolderManager`, `ThreadedTicketLevelPropagator`) |
 | M#206 | `137ae56e` | PERFORMANCE | Reads `PistonBaseBlock#getNeighborSignal` directly on `ServerLevel` without per-block capture checks |
 | M#207 | `452aaf85` | PERFORMANCE | Removes redundant `entries.isEmpty()` check before map lookup in `ViewerVisibility` |
 | M#208 | `107f988f` | PERFORMANCE | Adds `TickSlices` helper thread pool for pure parallelizable work split from a tick thread |
