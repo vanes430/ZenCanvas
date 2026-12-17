@@ -441,6 +441,14 @@
          }
      }
  
+@@ -3388,6 +_,7 @@
+ 
+             this.passengers = ImmutableList.copyOf(newPassengers);
+         }
++        this.canvas$trackVehicle(); // Canvas - optimize passenger desync check
+     }
+ 
+     // Paper start - Force entity dismount during teleportation
 @@ -3581,8 +_,7 @@
      }
  
@@ -517,6 +525,14 @@
          public void restore() {
              java.util.ArrayDeque<EntityTreeNode> queue = new java.util.ArrayDeque<>();
              queue.add(this);
+@@ -4091,6 +_,7 @@
+                 }
+ 
+                 curr.root.passengers = ImmutableList.copyOf(newPassengers);
++                curr.root.canvas$trackVehicle(); // Canvas - optimize passenger desync check
+             }
+         }
+ 
 @@ -4253,7 +_,7 @@
              ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL,
              teleportHoldId
@@ -1136,7 +1152,7 @@
                              switch (type) {
                                  case END -> org.bukkit.PortalType.ENDER;
                                  case NETHER -> org.bukkit.PortalType.NETHER;
-@@ -5013,12 +_,106 @@
+@@ -5013,12 +_,115 @@
                  }
              );
          });
@@ -1150,6 +1166,15 @@
  
          return true;
      }
++
++    // Canvas start - optimize passenger desync check
++    private void canvas$trackVehicle() {
++        final io.papermc.paper.threadedregions.RegionizedWorldData worldData = this.canvas$worldData;
++        if (worldData != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this)) {
++            worldData.addVehicle(this);
++        }
++    }
++    // Canvas end - optimize passenger desync check
 +
 +    public void fixPassengerDesync() {
 +        if (this.isPassenger() || !this.isVehicle()) {

@@ -74,7 +74,7 @@
                  scheduler.executeTick();
              }
 +            // fix passenger desync
-+            for (final net.minecraft.world.entity.Entity entity : region.world.getCurrentWorldData().getLocalEntitiesCopy()) {
++            for (final net.minecraft.world.entity.Entity entity : region.world.getCurrentWorldData().getVehiclesCopy()) { // Canvas - optimize passenger desync check
 +                entity.fixPassengerDesync();
 +            }
          }
