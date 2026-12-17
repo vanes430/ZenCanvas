@@ -156,7 +156,7 @@
 +
 +    public io.canvasmc.canvas.world.CanvasRegionizedWorldData getCanvasWorldData() {
 +        if (this.canvasWorldData == null) {
-+            this.canvasWorldData = io.canvasmc.canvas.world.CanvasRegionizedWorldData.getCurrentWorldData();
++            this.canvasWorldData = io.canvasmc.canvas.world.CanvasRegionizedWorldData.getWorldData(this.regionData);
 +        }
 +        return canvasWorldData;
 +    }

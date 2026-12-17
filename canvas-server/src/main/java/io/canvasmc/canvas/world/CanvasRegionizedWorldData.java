@@ -49,12 +49,15 @@ public class CanvasRegionizedWorldData {
         if (region == null) {
             return null;
         }
-        return region.getData().getOrCreateFromIRegionizedData(CANVAS_REGION_DATA);
+        return getWorldData(region.getData());
+    }
+
+    public static CanvasRegionizedWorldData getWorldData(final TickRegions.TickRegionData regionData) {
+        return regionData.getOrCreateFromIRegionizedData(CANVAS_REGION_DATA);
     }
 
     private final TickRegions.TickRegionData regionData;
     private final ServerLevel level;
-    private final RegionizedWorldData worldData;
 
     // this is transient, from Leaf optimized flowing fluids
     public LongSet slopeDistanceCacheVisited = new LongOpenHashSet(512);
@@ -79,12 +82,8 @@ public class CanvasRegionizedWorldData {
         this.regionData = regionData;
         this.level = level;
 
-        final RegionizedWorldData worldData = TickRegionScheduler.getCurrentRegionizedWorldData();
-
         this.tpsbar = new RegionizedTpsBar(); // Canvas - tpsbar
         this.rambar = new RegionizedRamBar(); // Canvas - rambar
-
-        this.worldData = worldData;
     }
 
     public ServerLevel getLevel() {
@@ -92,7 +91,7 @@ public class CanvasRegionizedWorldData {
     }
 
     public RegionizedWorldData getFoliaWorldData() {
-        return worldData;
+        return regionData.getRegionizedData(level.worldRegionData);
     }
 
     public TickRegions.TickRegionData getRegionData() {
