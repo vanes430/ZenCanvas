@@ -170,7 +170,7 @@
 | M#158 | `69ae017e` | FIX (`DONE`) | Reads destination entity's rotation on its owning region in `/tp` (`copyRotation` parameter on `TeleportUtils.teleport`) |
 | M#159 | `cb8a38ff` | FIX (`DONE`) | Passes `Locale.ROOT` to `String.format`/`DecimalFormat` in `CpuInfoReport`, `RegionizedRamBar`, `RegionizedTpsBar` (no `truncateToSecondDecimal` in our `Util`) |
 | M#160 | `25f0cc5e` | FIX (`DONE`) | Tracks `canvas$witherSkullHitTick` on `LivingEntity` so wither roses drop even if the wither is on another region |
-| M#161 | `30140082` | FIX | Region-thread-checks the full bounding area of structure, test, and jigsaw block actions in `ServerGamePacketListenerImpl` |
+| M#161 | `347656e1` | FIX (`DONE`) | Region-thread-checks the full bounding area of structure, test, and jigsaw block actions in `ServerGamePacketListenerImpl` |
 | M#162 | `abb7b544` | FIX | Clears `this.finalMovementsThisTick` on entity teleport in `Entity` / `0004-Region-Threading.patch` |
 | M#163 | `7403255c` | FIX | Schedules `acceptConversationInput` onto `player.getBukkitEntity().taskScheduler` instead of throwing `UnsupportedOperationException` |
 | M#164 | `21ec81be` | PERFORMANCE | Replaces world-wide monitor on `PoiManager` village distance reads with `StampedLock` |
