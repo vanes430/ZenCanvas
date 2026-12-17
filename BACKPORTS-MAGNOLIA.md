@@ -103,7 +103,7 @@
 | M#091 | `b89ef49d` | PERFORMANCE (`DONE`) | Caches block entity ticker lookups and indexes `gameEventListenerRegistrySections` in an array on `LevelChunk` |
 | M#092 | `01d84ae6` | PERFORMANCE (`DONE`) | Checks `GenericGameEvent.getHandlerList().getRegisteredListeners().length != 0` before allocating event |
 | M#093 | `967aefb0` | PERFORMANCE (`DONE`) | Adds `StarLightInterface#isRawBrightnessAtLeast` using already-fetched chunk for grass/mycelium spread |
-| M#094 | `4b9218df` | PERFORMANCE | Precomputes `PISTON_BASE_WITH_MOVING_HEAD_SHAPES` array in `PistonMovingBlockEntity` |
+| M#094 | `4b9218df` | PERFORMANCE (`DONE`) | Precomputes `PISTON_BASE_WITH_MOVING_HEAD_SHAPES` array in `PistonMovingBlockEntity` |
 | M#095 | `155234af` | PERFORMANCE | Short-circuits `ServerLevel#canSpreadFireAround` when `FIRE_SPREAD_RADIUS_AROUND_PLAYER == 0` |
 | M#096 | `afbeca8e` | PERFORMANCE | Reads section `PalettedContainer` palette once per collision scan in `CollisionUtil` |
 | M#097 | `c332ff1e` | PERFORMANCE | Combines `Sensing` `seen`/`unseen` sets into a single `Int2IntOpenHashMap` |
