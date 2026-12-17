@@ -317,6 +317,19 @@
              if (player.level() == this && player.getId() != id) {
                  double xd = blockPos.getX() - player.getX();
                  double yd = blockPos.getY() - player.getY();
+@@ -2484,6 +_,12 @@
+         return this.getServer().getRespawnData();
+     }
+ 
++    // Canvas start - per-world compass spawn
++    public LevelData.RespawnData getCompassRespawnData() {
++        return this.getTypeKey() == LevelStem.OVERWORLD ? this.serverLevelData.getRespawnData() : this.getRespawnData();
++    }
++    // Canvas end - per-world compass spawn
++
+     public LongSet getForceLoadedChunks() {
+         return this.chunkSource.getForceLoadedChunks();
+     }
 @@ -2647,6 +_,7 @@
  
          for (TickingBlockEntity ticker : (Iterable<? extends net.minecraft.world.level.block.entity.TickingBlockEntity>)null) { // Folia - region threading

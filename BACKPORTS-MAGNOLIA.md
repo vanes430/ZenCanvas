@@ -227,7 +227,7 @@
 | M#215 | `e8c6e385` | DONE | Guards `Block#popExperience` with `!this.getCurrentWorldData().captureBlockStates` so reverted block changes don't leak XP |
 | M#216 | `09efa497` | SKIP / N/A | `SuggestionBox`/`CommandBox` node-conversion classes don't exist in 26.1.2 (commands packet builds directly from brigadier nodes via `ClientboundCommandsPacket.NodeInspector`); requirements pass through unwrapped so `RestrictedMarker` can't be lost |
 | M#217 | `a21e95af` | DONE | Fixes retrogen chunk load status handling via `ChunkTaskScheduler.isGeneratedTo` (adapted to `BelowZeroRetrogen`), used by `CraftChunk#isGenerated` and `CraftWorld#isChunkGenerated` |
-| M#218 | `5acad4e4` | FEATURE / CUSTOM | Adds per-world compass spawn support (`0004-Region-Threading.patch`, `0008-Per-world-View-and-Simulation-Distance.patch`) |
+| M#218 | `c8f1e17c` | DONE | Adds per-world compass spawn support via `ServerLevel#getCompassRespawnData` (overworlds send their own spawn; nether/end keep the server's) |
 | M#219 | `49b60e13` | FEATURE / CUSTOM | Supports pre-26.4 saved chunks in Extended View Distance (`0006-Extended-View-Distance.patch`) |
 | M#220 | `bf5b99cc` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$getPushableEntities` to stop entity push scan once `maxCramming`/`maxCollisions` is reached |
 | M#221 | `e62f9cd7` | FEATURE / CUSTOM | Optimizes Extended View Distance visual chunk packet byte counting (`0006-Extended-View-Distance.patch`) |

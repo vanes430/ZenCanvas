@@ -506,6 +506,15 @@
  
              // required to set up the pending teleport stuff to the client, and to actually update
              // the player's position clientside
+@@ -2004,7 +_,7 @@
+             this.setShiftKeyDown(false);
+ 
+             this.connection.send(new net.minecraft.network.protocol.game.ClientboundSetDefaultSpawnPositionPacket(
+-                destination.getRespawnData()
++                destination.getCompassRespawnData() // Canvas - per-world compass spawn
+             ));
+             this.connection.send(new ClientboundChangeDifficultyPacket(
+                 worlddata.getDifficulty(), worlddata.isDifficultyLocked()
 @@ -2022,7 +_,7 @@
              destination.addDuringTeleport(this);
  
