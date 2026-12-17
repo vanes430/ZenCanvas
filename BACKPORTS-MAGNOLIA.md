@@ -106,7 +106,7 @@
 | M#094 | `4b9218df` | PERFORMANCE (`DONE`) | Precomputes `PISTON_BASE_WITH_MOVING_HEAD_SHAPES` array in `PistonMovingBlockEntity` |
 | M#095 | `155234af` | PERFORMANCE (`DONE`) | Short-circuits `ServerLevel#canSpreadFireAround` when `FIRE_SPREAD_RADIUS_AROUND_PLAYER == 0` |
 | M#096 | `afbeca8e` | PERFORMANCE (`DONE`) | Reads section `PalettedContainer` palette once per collision scan in `CollisionUtil` |
-| M#097 | `c332ff1e` | PERFORMANCE | Combines `Sensing` `seen`/`unseen` sets into a single `Int2IntOpenHashMap` |
+| M#097 | `c332ff1e` | PERFORMANCE (`DONE`) | Combines `Sensing` `seen`/`unseen` sets into a single `Int2IntOpenHashMap` |
 | M#098 | `d769c0a1` | PERFORMANCE | Passes chunk into `ChunkGenerator#getMobsAt` and stops at first matching structure start |
 | M#099 | `f240cbf8` | PERFORMANCE | Uses section palette predicates to skip block searches (`RemoveBlockGoal`, sensors) through sections that cannot hold target blocks |
 | M#100 | `afdf304e` | FIX | Deduplicates logging/kicking on bursts of out-of-order keepalive responses in `ServerCommonPacketListenerImpl` |
