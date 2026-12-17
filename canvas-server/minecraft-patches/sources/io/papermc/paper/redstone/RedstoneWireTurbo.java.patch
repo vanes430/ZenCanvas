@@ -1,5 +1,19 @@
 --- a/io/papermc/paper/redstone/RedstoneWireTurbo.java
 +++ b/io/papermc/paper/redstone/RedstoneWireTurbo.java
+@@ -286,6 +_,13 @@
+      */
+     private void identifyNode(final Level worldIn, final UpdateNode upd1) {
+         final BlockPos pos = upd1.self;
++        // Folia start - thread check redstone node identification
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(worldIn, pos, 24)) {
++            upd1.type = UpdateNode.Type.OTHER;
++            upd1.currentState = null;
++            return;
++        }
++        // Folia end - thread check redstone node identification
+         final BlockState oldState = worldIn.getBlockState(pos);
+         upd1.currentState = oldState;
+ 
 @@ -622,6 +_,11 @@
              // this is a List, preserving the insertion order of
              // left-to-right based on direction of information flow.
@@ -12,3 +26,39 @@
                  if (upd.type == UpdateNode.Type.REDSTONE) {
                      // If the node is is redstone wire,
                      // schedule updates to neighbors if its value
+@@ -693,6 +_,11 @@
+      * trigger.
+      */
+     private BlockState scheduleReentrantNeighborChanged(final Level worldIn, final BlockPos pos, final BlockState newState, final BlockPos source) {
++        // Folia start - thread check redstone updates
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(worldIn, pos, 24)) {
++            return newState;
++        }
++        // Folia end - thread check redstone updates
+         if (source != null) {
+             // If the cause of the redstone wire update is known, we can use that to help determine
+             // direction of information flow.
+@@ -753,6 +_,11 @@
+      * walk through all redstone dust connected to the initial position triggered.
+      */
+     public BlockState updateSurroundingRedstone(final Level worldIn, final BlockPos pos, final BlockState state, final BlockPos source) {
++        // Folia start - thread check redstone updates
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(worldIn, pos, 24)) {
++            return state;
++        }
++        // Folia end - thread check redstone updates
+         // Check this block's neighbors and see if its power level needs to change
+         // Use the calculateCurrentChanges method in BlockRedstoneWire since we have no
+         // cached block states at this point.
+@@ -930,6 +_,11 @@
+ 
+         for (Direction dir : UPDATE_SHAPE_ORDER) {
+             BlockPos neighborPos = pos.relative(dir);
++            // Folia start - thread check redstone shape updates
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, neighborPos, 25)) {
++                continue;
++            }
++            // Folia end - thread check redstone shape updates
+             BlockState neighborState = level.getBlockState(neighborPos);
+ 
+             BlockState newState = neighborState.updateShape(level, level, neighborPos, dir.getOpposite(), pos, state, level.getRandom());
