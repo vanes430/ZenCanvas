@@ -136,7 +136,7 @@
 | M#124 | `31cd3156` | PERFORMANCE (`DONE`) | Tracks `vehicles` set on `RegionizedWorldData` so passenger desync check only iterates vehicles |
 | M#125 | `dbdef1b2` | SKIP / ALREADY-PRESENT | Bumps Netty BOM to `4.2.20.Final` (superseded by M#213 `696f9519` -> `4.2.22.Final`) |
 | M#126 | `fe70d0f3` | PERFORMANCE (`DONE`) | Adds scalar-coord `CollisionUtil#voxelShapeIntersectNoEmpty` to find supporting block without `AABB` allocations |
-| M#127 | `cc2fb48f` | FIX | Replaces non-thread-safe `IdentityHashMap` `FlowingFluid#shapes` cache with thread-safe map across regions |
+| M#127 | `cc2fb48f` | FIX (`DONE`) | Replaces non-thread-safe `IdentityHashMap` `FlowingFluid#shapes` cache with thread-safe map across regions |
 | M#128 | `4e38cef9` | FIX | Fixes region-threading gaps in advancements, death loot, ender pearls (`CopyOnWriteArrayList`), and `/spreadplayers` |
 | M#129 | `8edc0e8a` | PERFORMANCE | Rests unchanged `Interaction` and `Display` entities in entity tracker (`0009-Rest-Unchanged-Tracked-Entities.patch`) |
 | M#130 | `21d66139` | SKIP / ALREADY-PRESENT | Rebrands Canvas to Filter (`Brand-Name`, `CanvasVersionFetcher`) — Magnolia rebrand only |

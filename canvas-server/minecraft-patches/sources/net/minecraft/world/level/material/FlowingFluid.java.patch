@@ -1,5 +1,14 @@
 --- a/net/minecraft/world/level/material/FlowingFluid.java
 +++ b/net/minecraft/world/level/material/FlowingFluid.java
+@@ -44,7 +_,7 @@
+         map.defaultReturnValue((byte)127);
+         return map;
+     });
+-    private final Map<FluidState, VoxelShape> shapes = Maps.newIdentityHashMap();
++    private final Map<FluidState, VoxelShape> shapes = new java.util.concurrent.ConcurrentHashMap<>(); // Canvas - region threading
+ 
+     // Paper start - fluid method optimisations
+     private FluidState sourceFalling;
 @@ -341,30 +_,141 @@
          final LevelReader level, final BlockPos pos, final int pass, final Direction from, final BlockState state, final FlowingFluid.SpreadContext context
      ) {
@@ -179,7 +188,7 @@
              && canPassThroughWall(direction, level, sourcePos, sourceState, testPos, testState);
      }
  
-@@ -421,48 +_,84 @@
+@@ -421,47 +_,83 @@
          return count;
      }
  
@@ -292,15 +301,14 @@
 +        }
          return result;
      }
- 
++
 +    private int canvas$holeDistance(final ServerLevel level, final BlockPos testPos, final Direction direction, final BlockState testState, final FlowingFluid.SpreadContext context) {
 +        return context.isHole(testPos) ? 0 : this.getSlopeDistance(level, testPos, 1, direction.getOpposite(), testState, context);
 +    }
 +    // Canvas end - optimize fluid
-+
+ 
      public static boolean canHoldAnyFluid(final BlockState state) {
          Block block = state.getBlock();
-         return block instanceof LiquidBlockContainer
 @@ -479,7 +_,7 @@
      }
  
