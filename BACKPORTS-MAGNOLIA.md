@@ -21,7 +21,7 @@
 | M#009 | `8e00beb5` | PERFORMANCE (`DONE`) | Iterates `EquipmentSlot.VALUES` directly in `EnchantmentHelper#tickEffects`, skipping empty/no-tick items |
 | M#010 | `59b0fd4d` | PERFORMANCE (`DONE`) | Checks `this.effects.has(...)` before building `LootContext` in `Enchantment` effect methods |
 | M#011 | `d26ec87b` | PERFORMANCE (`DONE`) | Replaces allocating `BlockPos.betweenClosed` in `BlockGetter#forEachBlockIntersectedBetween` with `MutableBlockPos` |
-| M#012 | `8b413e09` | PERFORMANCE | Pre-sizes `Sensing` `seen`/`unseen` `IntOpenHashSet(2)` to reduce per-mob memory |
+| M#012 | `8b413e09` | PERFORMANCE (`DONE`) | Pre-sizes `Sensing` `seen`/`unseen` `IntOpenHashSet(2)` to reduce per-mob memory |
 | M#013 | `9fe09bc4` | PERFORMANCE | Removes redundant `data.copy()` in `ClientboundLightUpdatePacketData` |
 | M#014 | `3d6e7d5c` | PERFORMANCE | Computes `WaypointTransmitter` azimuth directly with scalar math instead of `Vec3` allocations |
 | M#015 | `0edcc51e` | PERFORMANCE | Caches anti-xray codecs & reads chunk section palettes without codec overhead in `SerializableChunkData` |
