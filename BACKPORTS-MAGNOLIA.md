@@ -196,7 +196,7 @@
 | M#184 | `2f865a7b` | PERFORMANCE (`DONE`) | Caches moving block collision shapes in `PistonMovingBlockEntity` and `VoxelShape` |
 | M#185 | `f8a779af` | PERFORMANCE (`DONE`) | Batches StarLight light changes per region tick (`ChunkHolderManager`, `StarLightInterface`, `RegionizedTaskQueue`) |
 | M#186 | `63fd2693` | FIX (`DONE`) | Wakes sleeping `AbstractFurnaceBlockEntity` on `CraftFurnace` / `ContainerData` changes and only sleeps when idle |
-| M#187 | `49b9bcbc` | FIX | Defers cross-region API teleports by a tick in `CraftEntity` so caller's region state isn't mutated mid-tick |
+| M#187 | `df9f19e8` | FIX (`DONE`) | Defers cross-region API teleports by a tick in `CraftEntity` so caller's region state isn't mutated mid-tick |
 | M#188 | `b9d2ba2e` | FIX | Adds `canSleep()` check to `BrewingStandBlockEntity` and wakes on `CraftBrewingStand` changes |
 | M#189 | `8caa4305` | FIX | Calls `wakeUpNow()` on sleeping campfire when modified via `CraftCampfire#setItem` |
 | M#190 | `a871a8d8` | FIX | Defers teleports redirected out of the region by an event listener by a tick (`Entity`, `0004-Region-Threading.patch`) |

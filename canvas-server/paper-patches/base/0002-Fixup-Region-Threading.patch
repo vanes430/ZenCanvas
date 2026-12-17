@@ -920,11 +920,18 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
              boolean success = nmsEntity.teleportAsync(
                  ((CraftWorld)locationClone.getWorld()).getHandle(),
                  new net.minecraft.world.phys.Vec3(locationClone.getX(), locationClone.getY(), locationClone.getZ()),
-@@ -1147,13 +1147,37 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
+@@ -1147,13 +1147,45 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
                  ret.complete(Boolean.FALSE);
              }
          };
 +        // Canvas start - region threading
++
++        // leaving the region swaps the world or removes the entity at once, while the caller may still be using it
++        final boolean synchronous = org.bukkit.Bukkit.isOwnedByCurrentRegion(this) && this.getHandle().isIsSameRegion(
++            ((CraftWorld) locationClone.getWorld()).getHandle(),
++            new net.minecraft.world.phys.Vec3(locationClone.getX(), locationClone.getY(), locationClone.getZ()),
++            Entity.TELEPORT_FLAG_LOAD_CHUNK
++        );
 +
 +        // we have to create this early so that the call-trace is
 +        // properly created, or else we risk losing the caller
@@ -933,14 +940,15 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
 +            new io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState(
 +                "api-fronted teleport async call" + (
 +                    // include this bit of debug since this can be called async from the entity context
-+                    org.bukkit.Bukkit.isOwnedByCurrentRegion(this) ? " - synchronous" : " - to be scheduled"
++                    synchronous ? " - synchronous" : " - to be scheduled"
 +                ),
 +                io.canvasmc.canvas.util.ServerLocation.fromBukkit(getLocation()),
 +                io.canvasmc.canvas.util.ServerLocation.fromBukkit(locationClone)
 +            );
 +        // Canvas end - region threading
 +
-         if (org.bukkit.Bukkit.isOwnedByCurrentRegion(this)) {
+-        if (org.bukkit.Bukkit.isOwnedByCurrentRegion(this)) {
++        if (synchronous) { // Canvas - region threading
 +            // Canvas start - region threading
 +            // refused before the state is touched, as it belongs to the teleport still placing the entity
 +            if (this.getHandle().canvas$placing) {

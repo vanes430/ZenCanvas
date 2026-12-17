@@ -785,20 +785,24 @@
              return false;
          } // else | we passed first go
          // TODO - all teleport events things actually go HERE
-@@ -4483,8 +_,11 @@
+@@ -4483,11 +_,12 @@
          //     (i.e wrong tick thread, entity removed, or any other check it made before) then
          //     the code needs to throw an exception." - SpottedLeaf
          // fire teleport events
 -        Vec3 currPos = this.position();
 -        ServerLevel originWorld = (ServerLevel) this.level();
+-        final boolean isSameRegion = destination == this.level()
+-            && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(destination, ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkZ(pos), 8)
+-            && (((teleportFlags & TELEPORT_FLAG_LOAD_CHUNK) == 0L) || destination.areChunksLoadedForMove(this.getBoundingBoxAt(pos.x, pos.y, pos.z)));
 +
 +        final Vec3 currPos = this.position();
 +        final float currYRot = this.getYRot();
 +        final float currXRot = this.getXRot();
 +        final ServerLevel originWorld = (ServerLevel) this.level();
-         final boolean isSameRegion = destination == this.level()
-             && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(destination, ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkZ(pos), 8)
-             && (((teleportFlags & TELEPORT_FLAG_LOAD_CHUNK) == 0L) || destination.areChunksLoadedForMove(this.getBoundingBoxAt(pos.x, pos.y, pos.z)));
++        final boolean isSameRegion = isIsSameRegion(destination, pos, teleportFlags);
+         final io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType teleportType =
+             isSameRegion ? io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType.SAME_REGION :
+                 (destination == this.level() ? io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType.CROSS_REGION :
 @@ -4499,25 +_,67 @@
              io.canvasmc.canvas.event.EntityTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0;
          if (shouldCallEvents) {
@@ -975,6 +979,36 @@
                  ).callEvent();
              }
          });
+@@ -4622,6 +_,29 @@
+         this.resetStoredPositions();
+     }
+ 
++    public boolean isIsSameRegion(
++        final net.minecraft.server.level.ServerLevel destination,
++        final net.minecraft.world.phys.Vec3 pos,
++        final long teleportFlags
++    ) {
++        // check level first
++        if (destination != this.level()) {
++            return false;
++        }
++
++        // same level, check and compare regions
++        return ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(
++            destination,
++            ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkX(pos),
++            ca.spottedleaf.moonrise.common.util.CoordinateUtils.getChunkZ(pos),
++            8
++        ) && (((teleportFlags & TELEPORT_FLAG_LOAD_CHUNK) == 0L) || destination.areChunksLoadedForMove(this.getBoundingBoxAt(
++            pos.x,
++            pos.y,
++            pos.z
++        )));
++    }
++
+     protected static enum PortalType {
+         NETHER, END;
+     }
 @@ -4629,7 +_,7 @@
      public boolean endPortalLogicAsync(BlockPos portalPos) {
          ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot portal entity async");
