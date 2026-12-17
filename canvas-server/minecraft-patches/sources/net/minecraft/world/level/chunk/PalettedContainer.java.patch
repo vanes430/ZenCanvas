@@ -1,5 +1,41 @@
 --- a/net/minecraft/world/level/chunk/PalettedContainer.java
 +++ b/net/minecraft/world/level/chunk/PalettedContainer.java
+@@ -81,14 +_,14 @@
+         }
+     }
+ 
+-    private T readPaletteSlow(final PalettedContainer.Data<T> data, final int paletteIdx) {
++    private static <T> T readPaletteSlow(final PalettedContainer.Data<T> data, final int paletteIdx) {
+         return data.palette.valueFor(paletteIdx);
+     }
+ 
+-    private T readPalette(final PalettedContainer.Data<T> data, final int paletteIdx) {
++    public static <T> T readPalette(final PalettedContainer.Data<T> data, final int paletteIdx) { // Canvas - optimize collisions
+         final T[] palette = ((ca.spottedleaf.moonrise.patches.fast_palette.FastPaletteData<T>)(Object)data).moonrise$getPalette();
+         if (palette == null) {
+-            return this.readPaletteSlow(data, paletteIdx);
++            return readPaletteSlow(data, paletteIdx);
+         }
+ 
+         final T ret = palette[paletteIdx];
+@@ -222,7 +_,7 @@
+         final int paletteIdx = this.data.palette.idFor(value, this);
+         final PalettedContainer.Data<T> data = this.data;
+         final int prev = data.storage.getAndSet(index, paletteIdx);
+-        return this.readPalette(data, prev);
++        return readPalette(data, prev);
+         // Paper end - optimise palette reads
+     }
+ 
+@@ -249,7 +_,7 @@
+     public T get(final int index) { // Paper - public
+         // Paper start - optimise palette reads
+         final PalettedContainer.Data<T> data = this.data;
+-        return this.readPalette(data, data.storage.get(index));
++        return readPalette(data, data.storage.get(index));
+         // Paper end - optimise palette reads
+     }
+ 
 @@ -270,6 +_,32 @@
              newData.palette.read(buffer, this.strategy.globalMap());
              buffer.readFixedSizeLongArray(newData.storage.getRaw());
