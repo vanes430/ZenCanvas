@@ -88,12 +88,13 @@
          }
          // Canvas start - rewrite world load and unload
          if (region.world.canvas$unloadTicket.isPresent()) {
-@@ -1686,31 +_,15 @@
+@@ -1686,31 +_,20 @@
          // Folia end - region threading
          //this.tickCount++; // Folia - region threading
          //this.tickRateManager.tick(); // Folia - region threading
 -        // Canvas start - optimize flush calls with region threading
 +        // Canvas start - region threading
++        final io.papermc.paper.threadedregions.RegionizedWorldData regionizedWorldData = region.world.getCurrentWorldData(); // Canvas - batch light changes
          try {
 -            List<ServerPlayer> flushing = new java.util.ArrayList<>(region.world.getCurrentWorldData().getLocalPlayers());
 -            for (final ServerPlayer localPlayer : flushing) {
@@ -101,6 +102,7 @@
 -                // however, if a diff thread sends a packet, it automatically flushes
 -                localPlayer.connection.suspendFlushing();
 -            }
++            regionizedWorldData.batchingLight = true; // Canvas - batch light changes
              this.tickChildren(haveTime, region);
 -            for (final ServerPlayer localPlayer : flushing) {
 -                // if this thread doesn't own the player for some reason, or they were marked to
@@ -117,8 +119,11 @@
              CrashReport crashReport = CrashReport.forThrowable(thrown, "Exception ticking region");
              region.world.fillReportDetails(crashReport);
              throw new ReportedException(crashReport);
++        } finally {
++            regionizedWorldData.batchingLight = false; // Canvas - batch light changes
          }
 -        // Canvas end - optimize flush calls with region threading
++        regionizedWorldData.flushLight(); // Canvas - batch light changes
 +        // Canvas end - region threading
          if (false && nano - this.lastServerStatus >= STATUS_EXPIRE_TIME_NANOS) { // Folia - region threading
              this.lastServerStatus = nano;
