@@ -1,0 +1,15 @@
+--- a/alternate/current/wire/WireNode.java
++++ b/alternate/current/wire/WireNode.java
+@@ -101,6 +_,12 @@
+             return true;
+         }
+ 
++        // Canvas start - region threading
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, pos, 24)) {
++            return false;
++        }
++        // Canvas end - region threading
++
+         state = level.getBlockState(pos);
+ 
+         if (!state.is(Blocks.REDSTONE_WIRE)) {
