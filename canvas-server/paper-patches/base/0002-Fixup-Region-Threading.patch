@@ -830,9 +830,9 @@ index 0eeef1e8ab14f25db5089e4d389ef7e49eed6d0f..38c2b58f77d4b50eda7d7d2e64a3eeb6
 -
 -        this.world.noSave = oldSave;
 +        // Canvas start - region threading
-+        this.world.regioniser.computeForAllRegionsUnsynchronised((region) -> {
++        this.world.regioniser.computeForAllRegions((region) -> {
 +            region.getData().canvas$saveAllTicket.propagate(
-+                new io.canvasmc.canvas.util.ticket.SaveAllTicket(() -> {}, (thrown) -> net.minecraft.server.MinecraftServer.LOGGER.error("Failed to save region", thrown), flush)
++                new io.canvasmc.canvas.util.ticket.SaveAllTicket(() -> {}, (thrown) -> net.minecraft.server.MinecraftServer.LOGGER.error("Failed to save region", thrown), flush), io.canvasmc.canvas.util.ticket.SaveAllTicket::and
 +            );
 +        });
 +        // Canvas end - region threading

@@ -181,7 +181,7 @@
 | M#169 | `791da641` | FIX (`DONE`) | Cleans up sword blocking state whenever item use stops in `LivingEntity` / `SwordItem` |
 | M#170 | `8891cc86` | FIX (`DONE`) | Spawns `NaturalSpawner` group members in the chunk they actually land in (fixes cross-chunk spawn bug) |
 | M#171 | `b2109051` | PERFORMANCE (`DONE`) | Wakes idle tick runners (`idleThreads`) when regions are queued so they don't wait for next tick steal |
-| M#172 | `83e80a20` | FIX | Combines and hands over save tickets when regions merge or split (`0004-Region-Threading.patch`) |
+| M#172 | `46944ede` | FIX (`DONE`) | Combines and hands over save tickets when regions merge or split; `/save-all` holds its count until every region has a ticket |
 | M#173 | `9dce5567` | FIX | Tracks `successors` on `ScheduledHandleTickState` to preserve region pause/sprint across merges and splits |
 | M#174 | `f725c14c` | SKIP / ALREADY-PRESENT | Reverts M#034 (`83bf395b`) `canvas$worldState` caching on `BlockEntity` (reads from chunk again) |
 | M#175 | `e8e4e86b` | FIX | Copies `EntityRegionTransferState` and fixes post-teleport/portal events for entities copied across regions |
