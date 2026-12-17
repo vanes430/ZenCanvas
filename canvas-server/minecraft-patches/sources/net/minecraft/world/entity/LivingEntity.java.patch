@@ -25,6 +25,15 @@
      // Folia start - region threading
      @Override
      public void updateTicks(long fromTickOffset, long fromRedstoneTimeOffset) {
+@@ -311,6 +_,8 @@
+     }
+     // Folia end - region threading
+ 
++    private float canvas$health = 1.0F; // Canvas - cache living entity health
++
+     protected LivingEntity(final EntityType<? extends LivingEntity> type, final Level level) {
+         super(type, level);
+         this.attributes = new AttributeMap(DefaultAttributes.getSupplier(type));
 @@ -393,7 +_,7 @@
          if (this.level() instanceof ServerLevel level && onGround && this.fallDistance > 0.0) {
              this.onChangedBlock(level, pos);
@@ -251,6 +260,15 @@
                  waypointManager.trackWaypoint(this);
              } else {
                  waypointManager.untrackWaypoint(this);
+@@ -1407,7 +_,7 @@
+             return (float) player.getBukkitEntity().getHealth();
+         }
+         // CraftBukkit end
+-        return this.entityData.get(DATA_HEALTH_ID);
++        return this.canvas$health; // Canvas - cache living entity health
+     }
+ 
+     // Paper start - Check for NaN
 @@ -1592,7 +_,7 @@
              }
          }
@@ -405,3 +423,15 @@
          return entity;
      }
  
+@@ -4251,6 +_,11 @@
+     @Override
+     public void onSyncedDataUpdated(final EntityDataAccessor<?> accessor) {
+         super.onSyncedDataUpdated(accessor);
++        // Canvas start - cache living entity health
++        if (DATA_HEALTH_ID.equals(accessor)) {
++            this.canvas$health = this.entityData.get(DATA_HEALTH_ID);
++        }
++        // Canvas end - cache living entity health
+         if (SLEEPING_POS_ID.equals(accessor)) {
+             if (this.level().isClientSide()) {
+                 this.getSleepingPos().ifPresent(this::setPosToBed);
