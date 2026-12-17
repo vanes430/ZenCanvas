@@ -31,7 +31,7 @@
 | M#019 | `f77eb02a` | PERFORMANCE (`DONE`) | Caches `suckInAction` `BooleanSupplier` lambda on `HopperBlockEntity` |
 | M#020 | `3c7344b6` | PERFORMANCE (`DONE`) | Skips `NaturalSpawner` entity counting in `ServerChunkCache` when mob spawning is disabled or no local players |
 | M#021 | `411a4e96` | PERFORMANCE (`DONE`) | Avoids blocking region threads on Netty futures when switching protocols / closing `Connection` |
-| M#022 | `a86f377d` | FIX | Adds `canvas$ticksAwaitingClient` timeout in `ServerConfigurationPacketListenerImpl` to disconnect stalled clients |
+| M#022 | `a86f377d` | FIX (`DONE`) | Adds `canvas$ticksAwaitingClient` timeout in `ServerConfigurationPacketListenerImpl` to disconnect stalled clients |
 | M#023 | `4200d42e` | PERFORMANCE | Caches per-`ServerLevel` predicate of entity types with biome spawn costs to skip `NaturalSpawner` lookups |
 | M#024 | `c8e2ce0b` | PERFORMANCE | Fast-paths `CraftItemStack#hasItemMeta()` without constructing/comparing full `ItemMeta` |
 | M#025 | `d3ae07c6` | PERFORMANCE | Guards `unpackLootTable(null)` with `this.lootTable != null` in `RandomizableContainerBlockEntity#getItem` |
