@@ -594,7 +594,11 @@
  
          if ((teleportFlags & TELEPORT_FLAG_LOAD_CHUNK) != 0L) {
              destination.loadChunksForMoveAsync(
-@@ -4332,6 +_,11 @@
+@@ -4329,9 +_,15 @@
+         this.mainSupportingBlockPos = Optional.empty();
+         // this is copied from teleportSetPosition
+         this.movementThisTick.clear();
++        this.finalMovementsThisTick.clear(); // Canvas - region threading
      }
  
      protected void teleportSyncSameRegion(Vec3 pos, Float yaw, Float pitch, Vec3 velocity) {
