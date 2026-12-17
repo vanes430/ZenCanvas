@@ -38,7 +38,7 @@
 | M#026 | `1f73905c` | FEATURE / CUSTOM | Skips `TicketType.PORTAL` chunk loading for non-player entities without player passengers (changes vanilla chunkloader behavior) |
 | M#027 | `f076e559` | FIX (`SKIP`) | Preserves fallback component in `AdventureCodecs` `OBJECT_CONTENTS_MAP_CODEC` (Adventure 5.2+ only; 26.1.2 uses Adventure 4.26.1 without `ObjectComponent#fallback()`) |
 | M#028 | `a383196c` | FIX (`DONE`) | Fixes vehicles retaining stale passengers after cross-region/dismount transitions (`Entity` & `0004-Region-Threading.patch`) |
-| M#029 | `f08f41b6` | FIX | Lazily creates console `CommandSourceStack` if `input.source.getLevel() == null` in `DedicatedServer` |
+| M#029 | `f08f41b6` | FIX (`DONE`) | Lazily creates console `CommandSourceStack` if `input.source.getLevel() == null` in `DedicatedServer` |
 | M#030 | `f29773ff` | PERFORMANCE | Bitmask-indexes `PoiType` per `PoiChunk`/`PoiSection` (`PoiTypeMasks`) to skip non-matching POI sections |
 | M#031 | `4a3c4fe6` | PERFORMANCE | Replaces class-map lookups in `ChunkEntitySlices`/`EntityLookup` with `EntityClassIndex` array indexing |
 | M#032 | `276e7d94` | PERFORMANCE | Skips mob cap counting on ticks where `NaturalSpawner.canvas$anySpawnDue(...)` is false |
