@@ -69,7 +69,7 @@
 | M#057 | `6a9b28f0` | FEATURE / CUSTOM | Reuses `ThreadLocal<int[][]>` block ID scratch arrays in Extended View Distance fake chunk shaping |
 | M#058 | `30b6fc99` | PERFORMANCE (`SKIP`) | Uses indexed `for` loop instead of iterator over `fluidTrackers` in `EntityFluidInteraction` (skipped: 26.1.2 uses `Reference2ObjectArrayMap#get(fluid)` instead of `fluidTrackers` list) |
 | M#059 | `69c62aa8` | PERFORMANCE (`DONE`) | Computes `checkInsideBlocks` pre-check bounding area with scalar coords instead of `AABB` allocations |
-| M#060 | `b483819b` | PERFORMANCE | Reuses single lazy `CanvasSlotCopy` per `AbstractContainerMenu#broadcastChanges()` |
+| M#060 | `b483819b` | PERFORMANCE (`DONE`) | Reuses single lazy `CanvasSlotCopy` per `AbstractContainerMenu#broadcastChanges()` |
 | M#061 | `e093796b` | PERFORMANCE | Reuses per-region `visited` set and `SlopeDistanceNodeDeque` in `FlowingFluid` slope search |
 | M#062 | `38ae8fee` | PERFORMANCE | Tracks `canvas$neighborDanger` per section to skip pathfinding neighbor danger scans when none exist |
 | M#063 | `e2e8290c` | PERFORMANCE | Tracks `PatchedDataComponentMap` / `EntityEquipment` dirty state to skip unchanged equipment checks |
