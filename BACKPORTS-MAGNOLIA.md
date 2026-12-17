@@ -92,7 +92,7 @@
 | M#080 | `33635e5b` | FIX (`DONE`) | Fixes and speeds up light data copying in `CraftChunkSnapshot` / `FeatureHooks#copyLightDataLayer` |
 | M#081 | `06ce0361` | PERFORMANCE (`DONE`) | Indexes `WorldConfiguration` despawn ranges by `MobCategory` ordinal in `@PostProcess` |
 | M#082 | `e5ca7ac6` | PERFORMANCE (`DONE`) | Checks `canvas$noneTempting()` before searching players/ranges in `TemptGoal` |
-| M#083 | `0963d000` | PERFORMANCE | Schedules each chunk's random ticks by the pick they land on, reducing RNG calls without bias |
+| M#083 | `0963d000` | PERFORMANCE (`DONE`) | Schedules each chunk's random ticks by the pick they land on, reducing RNG calls without bias |
 | M#084 | `e54de8a1` | PERFORMANCE | Uses Netty `SingleThreadEventExecutor#lazyExecute` for non-flushed packets in `Connection` |
 | M#085 | `506e5951` | PERFORMANCE | Writes 3- to 5-byte `VarInt` and `VarLong` values in whole words (`writeMedium`/`writeInt`) |
 | M#086 | `bedd3083` | PERFORMANCE | Uses `VarHandle` big-endian view to copy fixed-size `long[]` into heap `FriendlyByteBuf` in one pass |
