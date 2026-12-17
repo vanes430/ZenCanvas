@@ -211,7 +211,7 @@
 | M#199 | `6e337eec` | DONE | Skips `CraftLocation.toBukkit` allocations in `AbstractBoat` and `AbstractMinecart` when vehicle did not move |
 | M#200 | `75f0050a` | DONE | Reuses cached supporting block in `Level` when the entity remains on the same block |
 | M#201 | `be476e04` | DONE | Indexes crafting recipes by ingredient count in `RecipeMap`/`RecipeManager` for faster lookups |
-| M#202 | `00f8934e` | FIX | Tracks `WeakReference<RecipeMap> canvas$cachedRecipes` in `RecipeCache` to clear stale crafter cache when recipes change |
+| M#202 | `04d66db9` | DONE | Tracks `WeakReference<RecipeMap> canvas$cachedRecipes` in `RecipeCache` to clear stale crafter cache when recipes change |
 | M#203 | `dfd086f2` | PERFORMANCE | Increases per-region crafter recipe cache capacity in `RegionizedWorldData` |
 | M#204 | `f459c143` | PERFORMANCE | Caches `canvas$lastChunkSource` / `canvas$lastChunk` per tick thread runner to avoid repeated full-chunk lookups |
 | M#205 | `0678d86c` | PERFORMANCE | Leaves claimed chunk ticket updates to their owning thread during the tick (`ChunkHolderManager`, `ThreadedTicketLevelPropagator`) |
