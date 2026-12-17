@@ -73,7 +73,7 @@
 | M#061 | `e093796b` | PERFORMANCE (`DONE`) | Reuses per-region `visited` set and `SlopeDistanceNodeDeque` in `FlowingFluid` slope search |
 | M#062 | `38ae8fee` | PERFORMANCE (`DONE`) | Tracks `canvas$neighborDanger` per section to skip pathfinding neighbor danger scans when none exist |
 | M#063 | `e2e8290c` | PERFORMANCE (`DEFERRED`) | Tracks `PatchedDataComponentMap` / `EntityEquipment` dirty state to skip unchanged equipment checks (deferred: 9 files, 380+/4- multi-system `StackHolders` subsystem) |
-| M#064 | `5c62e6c6` | PERFORMANCE | Memoizes failed `HopperBlockEntity` push/pull transfers until source or destination container changes |
+| M#064 | `5c62e6c6` | PERFORMANCE (`DEFERRED`) | Memoizes failed `HopperBlockEntity` push/pull transfers until source or destination container changes (deferred: 6 files, 350+/6-, depends on M#063 `StackHolders`) |
 | M#065 | `7d1cadd7` | PERFORMANCE | Caches resolved target container on `HopperBlockEntity` while the target block state holds |
 | M#066 | `6d4e37ba` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$noneOfClass` to skip hopper container-entity searches on empty chunks |
 | M#067 | `ba145895` | PERFORMANCE | Skips travel/physics for resting entities while supporting/surrounding chunk sections remain unchanged |
