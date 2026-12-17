@@ -1,0 +1,11 @@
+--- a/net/minecraft/world/entity/monster/warden/WardenSpawnTracker.java
++++ b/net/minecraft/world/entity/monster/warden/WardenSpawnTracker.java
+@@ -99,7 +_,7 @@
+ 
+     private static List<ServerPlayer> getNearbyPlayers(final ServerLevel level, final BlockPos pos) {
+         Vec3 origin = Vec3.atCenterOf(pos);
+-        return level.getPlayers(player -> !player.isSpectator() && player.position().closerThan(origin, 16.0) && player.isAlive());
++        return level.getLocalPlayers(player -> !player.isSpectator() && player.position().closerThan(origin, 16.0) && player.isAlive()); // Canvas - region threading
+     }
+ 
+     public void increaseWarningLevel() {
