@@ -25,7 +25,7 @@
 | M#013 | `9fe09bc4` | PERFORMANCE (`DONE`) | Removes redundant `data.copy()` in `ClientboundLightUpdatePacketData` |
 | M#014 | `3d6e7d5c` | PERFORMANCE (`DONE`) | Computes `WaypointTransmitter` azimuth directly with scalar math instead of `Vec3` allocations |
 | M#015 | `0edcc51e` | PERFORMANCE (`DONE`) | Caches anti-xray codecs & reads chunk section palettes without codec overhead in `SerializableChunkData` |
-| M#016 | `cc0cf01c` | PERFORMANCE | Reuses `level.palettedContainerFactory()` instead of recreating in `LevelChunk` constructor |
+| M#016 | `cc0cf01c` | PERFORMANCE (`DONE`) | Reuses `level.palettedContainerFactory()` instead of recreating in `LevelChunk` constructor |
 | M#017 | `1c458a54` | PERFORMANCE | Fast-paths `AdventureComponent#equals` by comparing `.adventure` before `deepConverted()` |
 | M#018 | `faba7a60` | PERFORMANCE | Replaces `computeIfAbsent` lambda allocation per fluid hole check in `FlowingFluid` |
 | M#019 | `f77eb02a` | PERFORMANCE | Caches `suckInAction` `BooleanSupplier` lambda on `HopperBlockEntity` |
