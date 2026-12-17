@@ -34,7 +34,7 @@
 | M#022 | `a86f377d` | FIX (`DONE`) | Adds `canvas$ticksAwaitingClient` timeout in `ServerConfigurationPacketListenerImpl` to disconnect stalled clients |
 | M#023 | `4200d42e` | PERFORMANCE (`DONE`) | Caches per-`ServerLevel` predicate of entity types with biome spawn costs to skip `NaturalSpawner` lookups |
 | M#024 | `c8e2ce0b` | PERFORMANCE (`DONE`) | Fast-paths `CraftItemStack#hasItemMeta()` without constructing/comparing full `ItemMeta` |
-| M#025 | `d3ae07c6` | PERFORMANCE | Guards `unpackLootTable(null)` with `this.lootTable != null` in `RandomizableContainerBlockEntity#getItem` |
+| M#025 | `d3ae07c6` | PERFORMANCE (`DONE`) | Guards `unpackLootTable(null)` with `this.lootTable != null` in `RandomizableContainerBlockEntity#getItem` |
 | M#026 | `1f73905c` | FEATURE / CUSTOM | Skips `TicketType.PORTAL` chunk loading for non-player entities without player passengers (changes vanilla chunkloader behavior) |
 | M#027 | `f076e559` | FIX | Preserves fallback component in `AdventureCodecs` `OBJECT_CONTENTS_MAP_CODEC` |
 | M#028 | `a383196c` | FIX | Fixes vehicles retaining stale passengers after cross-region/dismount transitions (`Entity` & `0004-Region-Threading.patch`) |
