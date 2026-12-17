@@ -225,7 +225,7 @@
 | M#213 | `b17ed849` | DONE | Updates Netty BOM to `4.2.22.Final` for security/bug fixes (`canvas-server/build.gradle.kts.patch`) |
 | M#214 | `60a1c434` | DONE | Passes `true` to `CraftBlock#getState(true)` so captured block states snapshot block entities in `Level` |
 | M#215 | `e8c6e385` | DONE | Guards `Block#popExperience` with `!this.getCurrentWorldData().captureBlockStates` so reverted block changes don't leak XP |
-| M#216 | `def23b08` | FIX | Handles `SuggestionBox.RestrictedMarker` in `CommandBox` to fix Paper Restricted Command API |
+| M#216 | `09efa497` | SKIP / N/A | `SuggestionBox`/`CommandBox` node-conversion classes don't exist in 26.1.2 (commands packet builds directly from brigadier nodes via `ClientboundCommandsPacket.NodeInspector`); requirements pass through unwrapped so `RestrictedMarker` can't be lost |
 | M#217 | `6bf25b5d` | FIX | Fixes retrogen chunk load status handling in `ChunkTaskScheduler` (`0004-Region-Threading.patch`) |
 | M#218 | `5acad4e4` | FEATURE / CUSTOM | Adds per-world compass spawn support (`0004-Region-Threading.patch`, `0008-Per-world-View-and-Simulation-Distance.patch`) |
 | M#219 | `49b60e13` | FEATURE / CUSTOM | Supports pre-26.4 saved chunks in Extended View Distance (`0006-Extended-View-Distance.patch`) |
