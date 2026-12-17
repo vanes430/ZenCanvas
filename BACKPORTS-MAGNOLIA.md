@@ -116,7 +116,7 @@
 | M#104 | `79b782f9` | FIX (`DONE`) | Copy-on-write `RecipeManager#recipes` so region threads never observe concurrent recipe map mutations |
 | M#105 | `85c1cda0` | FEATURE / CUSTOM (`DONE`) | Adds custom `PermissionResolver` API (`0002-Permission-Resolver.patch`) |
 | M#106 | `e33113c1` | FIX (`DONE`) | Checks `TickThread.isTickThreadFor(target)` in `PrepareRamNearestTarget` so goats stop ramming targets that left the region |
-| M#107 | `d2cb4aa4` | PERFORMANCE | Stores `entity.canvas$worldData` directly on `Entity` to answer `RegionizedWorldData` ownership without hash lookup |
+| M#107 | `d2cb4aa4` | PERFORMANCE (`DONE`) | Stores `entity.canvas$worldData` directly on `Entity` to answer `RegionizedWorldData` ownership without hash lookup |
 | M#108 | `453ba577` | FIX | Checks `waypoints.remove(waypoint)` before untracking non-player waypoints in `0004-Region-Threading.patch` |
 | M#109 | `9a0a4fc6` | FEATURE / CUSTOM | Adds custom `ComposterOutput` API (`0007-Composter-Output.patch`) |
 | M#110 | `efabccf2` | FEATURE / CUSTOM | Adds custom `ComposterInput` API (`0008-Composter-Input.patch`) |
