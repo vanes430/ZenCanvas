@@ -192,7 +192,7 @@
 | M#180 | `86b43d3c` | FIX (`DONE`) | Keys `TicketType.END_CREDITS` ticket per player ID and checks `hasDisconnected()` on credits exit |
 | M#181 | `051af017` | PERFORMANCE (`DONE`) | Sends nearby block events and sounds to the region's own players when the range is owned by the ticking region (`PlayerList#broadcast`) |
 | M#182 | `f4d524b5` | FIX (`DONE`) | Moves `CrafterBlock` `RecipeCache` to per-region `RegionizedWorldData#crafterRecipeCache` (thread-safety) |
-| M#183 | `f096505c` | PERFORMANCE | Only cleans up hidden-entity entries for removed entities that a player actually hid (`CraftPlayer`, `ServerLevel`) |
+| M#183 | `9cc69324` | PERFORMANCE (`DONE`) | Only cleans up hidden-entity entries for removed entities that a player actually hid (`CraftPlayer`, `ServerLevel`) |
 | M#184 | `ad53c15c` | PERFORMANCE | Caches moving block collision shapes in `PistonMovingBlockEntity` and `VoxelShape` |
 | M#185 | `e2689cd2` | PERFORMANCE | Batches StarLight light changes per region tick (`ChunkHolderManager`, `StarLightInterface`, `RegionizedTaskQueue`) |
 | M#186 | `34364ad1` | FIX | Wakes sleeping `AbstractFurnaceBlockEntity` on `CraftFurnace` / `ContainerData` changes and only sleeps when idle |
