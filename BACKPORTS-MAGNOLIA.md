@@ -175,7 +175,7 @@
 | M#163 | `734d263a` | FIX (`DONE`) | Schedules `acceptConversationInput` onto `player.getBukkitEntity().taskScheduler` instead of throwing `UnsupportedOperationException` |
 | M#164 | `e91d32b8` | PERFORMANCE (`DONE`) | Replaces world-wide monitor on `PoiManager` village distance reads with `StampedLock` |
 | M#165 | `4181072f` | FIX (`DONE`) | Computes region tick length `1_000_000_000.0D / rate` in double precision and clamps `DEFAULT_TICK_RATE` |
-| M#166 | `bb1a794f` | FIX | Prevents `int` overflow in `ExperienceOrb` fast-orb merging (`orb.getValue() > Integer.MAX_VALUE - this.getValue()`) |
+| M#166 | `981c1553` | FIX (`DONE`) | Prevents `int` overflow in `ExperienceOrb` fast-orb merging (`orb.getValue() > Integer.MAX_VALUE - this.getValue()`) |
 | M#167 | `a8f464b1` | FIX | Checks chained `EndCrystal` invulnerability and notifies `EnderDragonFight#onCrystalDestroyed` in `ServerExplosion` |
 | M#168 | `9310a579` | FIX | Checks `input.ingredientCount() == this.ingredients.size()` and falls back to full matching when `ShapelessRecipe` shortcut fails |
 | M#169 | `f691a151` | FIX | Cleans up sword blocking state whenever item use stops in `LivingEntity` / `SwordItem` |
