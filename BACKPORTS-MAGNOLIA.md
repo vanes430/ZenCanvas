@@ -110,7 +110,7 @@
 | M#098 | `d769c0a1` | PERFORMANCE (`DONE`) | Passes chunk into `ChunkGenerator#getMobsAt` and stops at first matching structure start |
 | M#099 | `f240cbf8` | PERFORMANCE (`DONE`) | Uses section palette predicates to skip block searches (`RemoveBlockGoal`, sensors) through sections that cannot hold target blocks |
 | M#100 | `afdf304e` | FIX (`DONE`) | Deduplicates logging/kicking on bursts of out-of-order keepalive responses in `ServerCommonPacketListenerImpl` |
-| M#101 | `6764f9db` | PERFORMANCE | Skips physics for resting `ItemEntity` and caches `SignBlockEntity` update tag until changed |
+| M#101 | `6764f9db` | PERFORMANCE (`DONE`) | Skips physics for resting `ItemEntity` and caches `SignBlockEntity` update tag until changed |
 | M#102 | `db6fd381` | FIX | Tracks `canvas$changes` on `LevelChunkSection`/`PalettedContainer` to wake resting mobs on direct section writes/swaps (fix for M#067) |
 | M#103 | `5e11676b` | FIX | Reads region `TickRegionScheduler` game time instead of `level().getGameTime()` in `Wolf#canvas$syncAnger` (fix for M#070) |
 | M#104 | `79b782f9` | FIX | Copy-on-write `RecipeManager#recipes` so region threads never observe concurrent recipe map mutations |
