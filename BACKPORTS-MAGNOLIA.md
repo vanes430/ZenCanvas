@@ -208,7 +208,7 @@
 | M#196 | `7d515a91` | DONE | Adds `ThreadDumps` utility to name locks and plugins behind a stuck region in watchdog dumps |
 | M#197 | `18953f3d` | DONE | Adds reusable `InsideBlockScan` on `Entity` to check inside blocks without per-tick allocations |
 | M#198 | `9fd5f2ec` | DONE | Reuses `RecordedEffect` slots and `positionsInStep` arrays between steps in `InsideBlockEffectApplier` |
-| M#199 | `d4a2befd` | PERFORMANCE | Skips `CraftLocation.toBukkit` allocations in `AbstractBoat` and `AbstractMinecart` when vehicle did not move |
+| M#199 | `6e337eec` | DONE | Skips `CraftLocation.toBukkit` allocations in `AbstractBoat` and `AbstractMinecart` when vehicle did not move |
 | M#200 | `edcf5b0b` | PERFORMANCE | Reuses cached supporting block in `Level` when the entity remains on the same block |
 | M#201 | `a19d8fed` | PERFORMANCE | Indexes crafting recipes by ingredient count in `RecipeMap`/`RecipeManager` for faster lookups |
 | M#202 | `00f8934e` | FIX | Tracks `WeakReference<RecipeMap> canvas$cachedRecipes` in `RecipeCache` to clear stale crafter cache when recipes change |
