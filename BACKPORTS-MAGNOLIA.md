@@ -47,7 +47,7 @@
 | M#035 | `776913b3` | PERFORMANCE (`DONE`) | Adds `CraftPlayer#canvas$canSeeChunkMapUpdate` reading `entity.visibleByDefault` directly in `ChunkMap` |
 | M#036 | `5c202d0b` | PERFORMANCE (`DONE`) | Caches `NearbyPlayers.TrackedChunk` on tracked entities in `ChunkMap` with removal flag |
 | M#037 | `fb3537a2` | PERFORMANCE (`DONE`) | Caches `canvas$fullChunk` on `NewChunkHolder` / `LevelChunk` to avoid repeated full-status lookups |
-| M#038 | `fb49096b` | PERFORMANCE | Precomputes `canvas$mobJumpHeight` once in `WalkNodeEvaluator#prepare` per pathfinding search |
+| M#038 | `fb49096b` | PERFORMANCE (`DONE`) | Precomputes `canvas$mobJumpHeight` once in `WalkNodeEvaluator#prepare` per pathfinding search |
 | M#039 | `18ebf207` | PERFORMANCE | Caches configured behavior tick rate table lookup in `Behavior` |
 | M#040 | `990716d8` | PERFORMANCE | Checks replaceable horizontal sides before running `FlowingFluid` slope search |
 | M#041 | `761f9ad7` | PERFORMANCE | Lazily loads `chunk.getSections()` in `ServerLevel#tickChunk` only when a section has ticking blocks |
