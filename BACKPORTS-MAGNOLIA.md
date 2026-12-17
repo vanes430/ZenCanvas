@@ -190,7 +190,7 @@
 | M#178 | `2ee48f62` | FIX (`DONE`) | Tracks `Entity#canvas$placing` to refuse re-entrant teleports triggered while an entity is being placed |
 | M#179 | `5a58cfc6` | SKIP / N/A | Locks and region-checks `MapItemSavedData#tickOnCursor` — our Paper base predates the map holder rework (PaperMC/Paper#14534); `tickOnCursor` does not exist here |
 | M#180 | `86b43d3c` | FIX (`DONE`) | Keys `TicketType.END_CREDITS` ticket per player ID and checks `hasDisconnected()` on credits exit |
-| M#181 | `dc16ba2a` | FIX | Sends nearby block events and sounds to the region's own players (`PlayerList`, `0004-Region-Threading.patch`) |
+| M#181 | `051af017` | PERFORMANCE (`DONE`) | Sends nearby block events and sounds to the region's own players when the range is owned by the ticking region (`PlayerList#broadcast`) |
 | M#182 | `8e3edc1d` | FIX | Moves `CrafterBlock` `RecipeCache` to per-region `RegionizedWorldData#crafterRecipeCache` (thread-safety) |
 | M#183 | `f096505c` | PERFORMANCE | Only cleans up hidden-entity entries for removed entities that a player actually hid (`CraftPlayer`, `ServerLevel`) |
 | M#184 | `ad53c15c` | PERFORMANCE | Caches moving block collision shapes in `PistonMovingBlockEntity` and `VoxelShape` |
