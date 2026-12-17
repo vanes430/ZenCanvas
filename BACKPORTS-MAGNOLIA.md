@@ -36,7 +36,7 @@
 | M#024 | `c8e2ce0b` | PERFORMANCE (`DONE`) | Fast-paths `CraftItemStack#hasItemMeta()` without constructing/comparing full `ItemMeta` |
 | M#025 | `d3ae07c6` | PERFORMANCE (`DONE`) | Guards `unpackLootTable(null)` with `this.lootTable != null` in `RandomizableContainerBlockEntity#getItem` |
 | M#026 | `1f73905c` | FEATURE / CUSTOM | Skips `TicketType.PORTAL` chunk loading for non-player entities without player passengers (changes vanilla chunkloader behavior) |
-| M#027 | `f076e559` | FIX | Preserves fallback component in `AdventureCodecs` `OBJECT_CONTENTS_MAP_CODEC` |
+| M#027 | `f076e559` | FIX (`SKIP`) | Preserves fallback component in `AdventureCodecs` `OBJECT_CONTENTS_MAP_CODEC` (Adventure 5.2+ only; 26.1.2 uses Adventure 4.26.1 without `ObjectComponent#fallback()`) |
 | M#028 | `a383196c` | FIX | Fixes vehicles retaining stale passengers after cross-region/dismount transitions (`Entity` & `0004-Region-Threading.patch`) |
 | M#029 | `f08f41b6` | FIX | Lazily creates console `CommandSourceStack` if `input.source.getLevel() == null` in `DedicatedServer` |
 | M#030 | `f29773ff` | PERFORMANCE | Bitmask-indexes `PoiType` per `PoiChunk`/`PoiSection` (`PoiTypeMasks`) to skip non-matching POI sections |
