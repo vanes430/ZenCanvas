@@ -1,0 +1,35 @@
+--- a/alternate/current/wire/LevelHelper.java
++++ b/alternate/current/wire/LevelHelper.java
+@@ -6,7 +_,6 @@
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.chunk.ChunkAccess;
+ import net.minecraft.world.level.chunk.LevelChunkSection;
+-import net.minecraft.world.level.chunk.status.ChunkStatus;
+ import org.bukkit.craftbukkit.event.CraftEventFactory;
+ 
+ class LevelHelper {
+@@ -28,11 +_,23 @@
+             return false;
+         }
+ 
++        // Canvas start - region threading
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, pos, 24)) {
++            return false;
++        }
++        // Canvas end - region threading
++
+         int x = pos.getX();
+         int z = pos.getZ();
+         int index = level.getSectionIndex(y);
+ 
+-        ChunkAccess chunk = level.getChunk(x >> 4, z >> 4, ChunkStatus.FULL, true);
++        // Canvas start - region threading
++        ChunkAccess chunk = level.getChunkIfLoaded(x >> 4, z >> 4);
++        // Canvas end - region threading
++
++        if (chunk == null) {
++            return false;
++        }
+         LevelChunkSection section = chunk.getSections()[index];
+ 
+         if (section == null) {
