@@ -112,7 +112,7 @@
 | M#100 | `afdf304e` | FIX (`DONE`) | Deduplicates logging/kicking on bursts of out-of-order keepalive responses in `ServerCommonPacketListenerImpl` |
 | M#101 | `6764f9db` | PERFORMANCE (`DONE`) | Skips physics for resting `ItemEntity` and caches `SignBlockEntity` update tag until changed |
 | M#102 | `db6fd381` | FIX (`DEFERRED`) | Tracks `canvas$changes` on `LevelChunkSection`/`PalettedContainer` to wake resting mobs on direct section writes/swaps (fix for M#067; deferred: depends on M#067 `RestFingerprint`, which is deferred) |
-| M#103 | `5e11676b` | FIX | Reads region `TickRegionScheduler` game time instead of `level().getGameTime()` in `Wolf#canvas$syncAnger` (fix for M#070) |
+| M#103 | `5e11676b` | FIX (`DONE`) | Reads region `TickRegionScheduler` game time instead of `level().getGameTime()` in `Wolf#canvas$syncAnger` (fix for M#070) |
 | M#104 | `79b782f9` | FIX | Copy-on-write `RecipeManager#recipes` so region threads never observe concurrent recipe map mutations |
 | M#105 | `85c1cda0` | FEATURE / CUSTOM | Adds custom `PermissionResolver` API (`0002-Permission-Resolver.patch`) |
 | M#106 | `e33113c1` | FIX | Checks `TickThread.isTickThreadFor(target)` in `PrepareRamNearestTarget` so goats stop ramming targets that left the region |
