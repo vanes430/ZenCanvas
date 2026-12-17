@@ -231,7 +231,7 @@
 | M#219 | `0ba8449c` | SKIP / N/A | Extended View Distance is not in this tree (same as M#194) |
 | M#220 | `cd2775d0` | DONE | Stops the entity push scan once it holds the collision cap and enough non-passengers to cram (`canvas$getPushableEntities` through `EntityLookup`/`ChunkEntitySlices`) |
 | M#221 | `c111f6f3` | SKIP / N/A | Extended View Distance visual chunk packets are not in this tree (same as M#194/M#219) |
-| M#222 | `561095df` | PERFORMANCE | Reserves headroom in `PacketEncoder`/`CompressionEncoder` so `Varint21LengthFieldPrepender` writes length in-place |
+| M#222 | `d609719b` | DONE | Reserves headroom in `PacketEncoder`/`CompressionEncoder` so `Varint21LengthFieldPrepender` writes length in-place |
 | M#223 | `f1565daa` | PERFORMANCE | Removes unused `AtomicBoolean consumed` allocation from `Connection.WrappedConsumer` |
 | M#224 | `24839617` | FIX | Honors `customGenerator.shouldGenerateNoise()` in `NoiseBasedChunkGenerator` |
 
