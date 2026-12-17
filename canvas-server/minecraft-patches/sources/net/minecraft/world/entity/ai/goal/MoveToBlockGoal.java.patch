@@ -1,5 +1,16 @@
 --- a/net/minecraft/world/entity/ai/goal/MoveToBlockGoal.java
 +++ b/net/minecraft/world/entity/ai/goal/MoveToBlockGoal.java
+@@ -16,8 +_,8 @@
+     private int maxStayTicks;
+     protected BlockPos blockPos = BlockPos.ZERO;
+     private boolean reachedTarget;
+-    private final int searchRange;
+-    private final int verticalSearchRange;
++    protected final int searchRange;
++    protected final int verticalSearchRange;
+     protected int verticalSearchStart;
+ 
+     public MoveToBlockGoal(final PathfinderMob mob, final double speedModifier, final int searchRange) {
 @@ -119,6 +_,7 @@
                  for (int x = 0; x <= r; x = x > 0 ? -x : 1 - x) {
                      for (int z = x < r && x > -r ? r : 0; z <= r; z = z > 0 ? -z : 1 - z) {

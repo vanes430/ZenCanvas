@@ -7,6 +7,8 @@ private-f net.minecraft.world.clock.ServerClockManager clocks
 private-f net.minecraft.world.clock.ServerClockManager$ClockInstance timeMarkers
 protected ca.spottedleaf.concurrentutil.executor.thread.BalancedPrioritisedThreadPool groupTimeSliceNS
 protected net.minecraft.world.entity.Entity dimensions
+protected net.minecraft.world.entity.ai.goal.MoveToBlockGoal searchRange
+protected net.minecraft.world.entity.ai.goal.MoveToBlockGoal verticalSearchRange
 protected net.minecraft.world.entity.ai.goal.RemoveBlockGoal blockToRemove
 protected net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal getTargetConditions()Lnet/minecraft/world/entity/ai/targeting/TargetingConditions;
 protected-f io.papermc.paper.threadedregions.RegionShutdownThread LOGGER
