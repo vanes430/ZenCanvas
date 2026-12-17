@@ -131,7 +131,7 @@
 | M#119 | `ec5de722` | PERFORMANCE (`DONE`) | Limits bare `Interaction` entity tracking range to `INTERACTION_TRACKING_MARGIN = 16.0` in `ChunkMap` |
 | M#120 | `f690d69b` | FIX (`DONE`) | Routes exact and predicate `ShapelessRecipe` ingredients through Paper's `isBukkit` matching |
 | M#121 | `ce106b11` | PERFORMANCE (`DONE`) | Caches canceled entity tracking in `canvas$refusedBy` on `TrackedEntity` until player leaves view |
-| M#122 | `af1394a1` | PERFORMANCE | Coalesces entity tracker packet sends (`canvas$holdingSends`) into one Netty hand-off per connection per tick |
+| M#122 | `af1394a1` | PERFORMANCE (`DONE`) | Coalesces entity tracker packet sends (`canvas$holdingSends`) into one Netty hand-off per connection per tick |
 | M#123 | `d322fbb1` | PERFORMANCE | Refines `ChunkEntitySlices#canvas$noneOfClass` to check section-by-section AABB bounds for hopper entity searches |
 | M#124 | `31cd3156` | PERFORMANCE | Tracks `vehicles` set on `RegionizedWorldData` so passenger desync check only iterates vehicles |
 | M#125 | `dbdef1b2` | SKIP / ALREADY-PRESENT | Bumps Netty BOM to `4.2.20.Final` (superseded by M#213 `696f9519` -> `4.2.22.Final`) |

@@ -137,11 +137,12 @@
          // Paper start - Optimize network: Handle oversized packets better
          final boolean connected = this.isConnected();
          if (!connected && !this.preparing) {
-@@ -462,7 +_,7 @@
+@@ -462,7 +_,8 @@
                  this.pendingActions.addAll(actions);
              }
  
 -            this.flushQueue();
++            if (!flush && this.canvas$hold()) return; // Canvas - coalesce tracker sends
 +            if (!deferProcessing) this.flushQueue(); // Canvas - batch connection packet writes - defer queue processing while suspended
              // Paper end - Optimize network
          }
@@ -159,7 +160,70 @@
              this.channel.eventLoop().execute(() -> this.doSendPacket(packet, listener, flush));
          }
      }
-@@ -522,7 +_,7 @@
+@@ -518,11 +_,70 @@
+         // Paper end - Optimize network
+     }
+ 
++    // Canvas start - coalesce tracker sends
++    private volatile io.papermc.paper.threadedregions.TickRegionScheduler.@Nullable TickThreadRunner canvas$heldBy;
++
++    public static io.papermc.paper.threadedregions.TickRegionScheduler.@Nullable TickThreadRunner canvas$holdSends() {
++        if (Thread.currentThread() instanceof io.papermc.paper.threadedregions.TickRegionScheduler.TickThreadRunner runner && !runner.canvas$holdingSends) {
++            runner.canvas$holdingSends = true;
++            return runner;
++        }
++
++        return null;
++    }
++
++    public static void canvas$releaseSends(final io.papermc.paper.threadedregions.TickRegionScheduler.@Nullable TickThreadRunner runner) {
++        if (runner == null) {
++            return;
++        }
++
++        runner.canvas$holdingSends = false;
++        final java.util.List<Connection> held = runner.canvas$heldConnections;
++        try {
++            for (int i = 0, len = held.size(); i < len; ++i) {
++                held.get(i).canvas$drainHeld();
++            }
++        } finally {
++            held.clear();
++        }
++    }
++
++    private boolean canvas$hold() {
++        if (!(Thread.currentThread() instanceof io.papermc.paper.threadedregions.TickRegionScheduler.TickThreadRunner runner) || !runner.canvas$holdingSends) {
++            return false;
++        }
++
++        if (this.canvas$heldBy != runner) {
++            this.canvas$heldBy = runner;
++            runner.canvas$heldConnections.add(this);
++        }
++
++        return true;
++    }
++
++    private void canvas$drainHeld() {
++        this.canvas$heldBy = null;
++        final Channel channel = this.channel;
++        if (channel == null) {
++            return;
++        }
++
++        try {
++            if (channel.eventLoop() instanceof io.netty.util.concurrent.SingleThreadEventExecutor eventLoop) {
++                eventLoop.lazyExecute(this::processQueue);
++            } else {
++                channel.eventLoop().execute(this::processQueue);
++            }
++        } catch (final java.util.concurrent.RejectedExecutionException ignored) {
++        }
++    }
++    // Canvas end - coalesce tracker sends
++
+     public void flushChannel() {
          if (false && this.isConnected()) { // Folia - region threading - connection fixes
              this.flush();
          } else {

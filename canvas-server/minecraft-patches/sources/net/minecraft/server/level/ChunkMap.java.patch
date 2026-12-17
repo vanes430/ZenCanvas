@@ -18,7 +18,15 @@
                  this.ticketStorage.getTicketDebugString(posKey, true),
                  this.distanceManager.getChunkLevel(posKey, true),
                  fullChunk.<Integer>map(levelChunk -> levelChunk.getBlockTicks().count()).orElse(0),
-@@ -1041,7 +_,7 @@
+@@ -1035,18 +_,23 @@
+ 
+         final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.world.entity.Entity> trackerEntities = worldData.trackerEntities; // Folia - region threading
+         final Entity[] trackerEntitiesRaw = trackerEntities.getRawDataUnchecked();
++        final io.papermc.paper.threadedregions.TickRegionScheduler.TickThreadRunner heldSends = net.minecraft.network.Connection.canvas$holdSends(); // Canvas - coalesce tracker sends
++        try {
+         for (int i = 0, len = trackerEntities.size(); i < len; ++i) {
+             final Entity entity = trackerEntitiesRaw[i];
+             final ChunkMap.TrackedEntity tracker = ((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerEntity)entity).moonrise$getTrackedEntity();
              if (tracker == null) {
                  continue;
              }
@@ -27,6 +35,14 @@
              if (((ca.spottedleaf.moonrise.patches.entity_tracker.EntityTrackerTrackedEntity)tracker).moonrise$hasPlayers()
                  || ((ca.spottedleaf.moonrise.patches.chunk_system.entity.ChunkSystemEntity)entity).moonrise$getChunkStatus().isOrAfter(FullChunkStatus.ENTITY_TICKING)) {
                  tracker.serverEntity.sendChanges();
+             }
+         }
++        } finally {
++            net.minecraft.network.Connection.canvas$releaseSends(heldSends); // Canvas - coalesce tracker sends
++        }
+     }
+     // Paper end - optimise entity tracker
+ 
 @@ -1168,15 +_,36 @@
      }
  
