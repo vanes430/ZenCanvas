@@ -100,7 +100,7 @@
 | M#088 | `84ed07f8` | PERFORMANCE (`DONE`) | Caches `maxStackSize` on `PatchedDataComponentMap` to avoid repeated component lookups on `ItemStack` |
 | M#089 | `882697bc` | PERFORMANCE (`DONE`) | Skips `getBlockSpeedFactor()` when horizontal delta movement is zero in `Entity#move` |
 | M#090 | `0f76b637` | PERFORMANCE (`DONE`) | Skips `LivingEntity#tickEffects` iteration when `activeEffects.isEmpty()` and skips unchanged frozen ticks |
-| M#091 | `b89ef49d` | PERFORMANCE | Caches block entity ticker lookups and indexes `gameEventListenerRegistrySections` in an array on `LevelChunk` |
+| M#091 | `b89ef49d` | PERFORMANCE (`DONE`) | Caches block entity ticker lookups and indexes `gameEventListenerRegistrySections` in an array on `LevelChunk` |
 | M#092 | `01d84ae6` | PERFORMANCE | Checks `GenericGameEvent.getHandlerList().getRegisteredListeners().length != 0` before allocating event |
 | M#093 | `967aefb0` | PERFORMANCE | Adds `StarLightInterface#isRawBrightnessAtLeast` using already-fetched chunk for grass/mycelium spread |
 | M#094 | `4b9218df` | PERFORMANCE | Precomputes `PISTON_BASE_WITH_MOVING_HEAD_SHAPES` array in `PistonMovingBlockEntity` |
