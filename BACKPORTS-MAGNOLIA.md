@@ -221,7 +221,7 @@
 | M#209 | `888f67f8` | DONE | Parallelizes `NaturalSpawner` mob cap counting using `TickSlices` (`canvas$countInSlices`) |
 | M#210 | `75bfbee4` | DONE | Parallelizes `ChunkMap` entity tracker viewer decisions using `TickSlices` (`TrackerDecisions`) |
 | M#211 | `de8a8b19` | DONE | Resets stored entity positions before placing a teleported entity (Folia#555) |
-| M#212 | `8ed0c750` | PERFORMANCE | Reuses already-fetched `RegionizedWorldData` in `ActivationRange`, `NaturalSpawner`, `FlowingFluid`, and `ClientboundUpdateAttributesPacket` |
+| M#212 | `f8ee5039` | DONE | Reuses already-fetched `RegionizedWorldData` in `ActivationRange`, `NaturalSpawner`, `FlowingFluid`, and `ClientboundUpdateAttributesPacket` |
 | M#213 | `696f9519` | FIX | Updates Netty BOM to `4.2.22.Final` for security/bug fixes (`canvas-server/build.gradle.kts.patch`) |
 | M#214 | `d5cd196d` | FIX | Passes `true` to `CraftBlock#getState(true)` so captured block states snapshot block entities in `Level` |
 | M#215 | `5c96646c` | FIX | Guards `Block#popExperience` with `!this.getCurrentWorldData().captureBlockStates` so reverted block changes don't leak XP |

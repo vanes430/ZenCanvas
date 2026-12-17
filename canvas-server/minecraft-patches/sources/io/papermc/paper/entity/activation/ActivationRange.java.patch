@@ -38,11 +38,13 @@
  
          int maxRange = Math.max(monsterActivationRange, animalActivationRange);
          maxRange = Math.max(maxRange, raiderActivationRange);
-@@ -144,7 +_,8 @@
+@@ -143,8 +_,9 @@
+         maxRange = Math.max(maxRange, villagerActivationRange);
          maxRange = Math.min((world.spigotConfig.simulationDistance << 4) - 8, maxRange);
  
-         for (final Player player : world.getLocalPlayers()) { // Folia - region threading
+-        for (final Player player : world.getLocalPlayers()) { // Folia - region threading
 -            player.activatedTick = io.papermc.paper.threadedregions.RegionizedServer.getCurrentTick(); // Folia - region threading
++        for (final Player player : worldData.getLocalPlayers()) { // Folia & Canvas - region threading
 +            player.activatedTick = currentTick; // Folia & Canvas - region threading
 +            if ((player.getId() + currentTick) % CHECK_INTERVAL != 0) continue; // Canvas - stagger activation checks
              if (world.spigotConfig.ignoreSpectatorActivation && player.isSpectator()) {

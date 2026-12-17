@@ -9,7 +9,7 @@
  
      // Paper start - fluid method optimisations
      private FluidState sourceFalling;
-@@ -341,30 +_,141 @@
+@@ -341,30 +_,142 @@
          final LevelReader level, final BlockPos pos, final int pass, final Direction from, final BlockState state, final FlowingFluid.SpreadContext context
      ) {
          int lowest = 1000;
@@ -32,8 +32,9 @@
 -                        }
 -                    }
 +        // Leaf start - optimize fluid spread
-+        it.unimi.dsi.fastutil.longs.LongSet visited = ((ServerLevel) level).getCurrentWorldData().getCanvasWorldData().slopeDistanceCacheVisited;
-+        SlopeDistanceNodeDeque queue = ((ServerLevel) level).getCurrentWorldData().getCanvasWorldData().slopeDistanceCacheQueue;
++        final io.canvasmc.canvas.world.CanvasRegionizedWorldData canvasWorldData = ((ServerLevel) level).getCurrentWorldData().getCanvasWorldData(); // Canvas - region threading
++        it.unimi.dsi.fastutil.longs.LongSet visited = canvasWorldData.slopeDistanceCacheVisited; // Canvas - region threading
++        SlopeDistanceNodeDeque queue = canvasWorldData.slopeDistanceCacheQueue; // Canvas - region threading
 +        visited.clear();
 +        queue.clear();
 +        final BlockPos.MutableBlockPos testPos = new BlockPos.MutableBlockPos();
