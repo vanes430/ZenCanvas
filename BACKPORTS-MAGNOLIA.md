@@ -23,7 +23,7 @@
 | M#011 | `d26ec87b` | PERFORMANCE (`DONE`) | Replaces allocating `BlockPos.betweenClosed` in `BlockGetter#forEachBlockIntersectedBetween` with `MutableBlockPos` |
 | M#012 | `8b413e09` | PERFORMANCE (`DONE`) | Pre-sizes `Sensing` `seen`/`unseen` `IntOpenHashSet(2)` to reduce per-mob memory |
 | M#013 | `9fe09bc4` | PERFORMANCE (`DONE`) | Removes redundant `data.copy()` in `ClientboundLightUpdatePacketData` |
-| M#014 | `3d6e7d5c` | PERFORMANCE | Computes `WaypointTransmitter` azimuth directly with scalar math instead of `Vec3` allocations |
+| M#014 | `3d6e7d5c` | PERFORMANCE (`DONE`) | Computes `WaypointTransmitter` azimuth directly with scalar math instead of `Vec3` allocations |
 | M#015 | `0edcc51e` | PERFORMANCE | Caches anti-xray codecs & reads chunk section palettes without codec overhead in `SerializableChunkData` |
 | M#016 | `cc0cf01c` | PERFORMANCE | Reuses `level.palettedContainerFactory()` instead of recreating in `LevelChunk` constructor |
 | M#017 | `1c458a54` | PERFORMANCE | Fast-paths `AdventureComponent#equals` by comparing `.adventure` before `deepConverted()` |
