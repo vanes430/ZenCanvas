@@ -32,6 +32,15 @@
      // Folia end - region threading
  
      public void stopServer() { // Folia - region threading - public
+@@ -1094,7 +_,7 @@
+         // CraftBukkit start
+         if (this.server != null) {
+             this.server.spark.disable(); // Paper - spark
+-            this.server.disablePlugins();
++            io.canvasmc.canvas.util.ThreadDumps.watch("Disabling plugins", 15L, LOGGER::error, this.server::disablePlugins); // Canvas - say where a plugin's disable hangs the stop
+             this.server.waitForAsyncTasksShutdown(); // Paper - Wait for Async Tasks during shutdown
+         }
+         // CraftBukkit end
 @@ -1142,6 +_,7 @@
          // Folia end - region threading
          this.savedDataStorage.close();

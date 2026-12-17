@@ -32,6 +32,29 @@
          CURRENT_TICK_RATE = newRate;
          CURRENT_TIME_BETWEEN_TICKS = tickTimeNanosFromRate(newRate);
          io.canvasmc.canvas.tick.ScheduledHandleTickState.sendStateToAllPlayers();
+@@ -295,6 +_,10 @@
+         net.minecraft.CrashReportCategory crashReportCategory = crashReport.addCategory("Region Context");
+         crashReportCategory.setDetail("Executing Tasks", () -> String.valueOf(executingTasks));
+         crashReportCategory.setDetail("RegionScheduleHandle", handle.region == null ? "Not available" : handle.region.region);
++        // Canvas start - name the plugin jars on a failed region's stack
++        final java.util.List<String> pluginJars = io.canvasmc.canvas.util.ThreadDumps.pluginJars(thr);
++        crashReportCategory.setDetail("Suspected Plugin Jars", pluginJars.isEmpty() ? "none on the stack" : String.join(", ", pluginJars));
++        // Canvas end - name the plugin jars on a failed region's stack
+         java.nio.file.Path path = net.minecraft.server.MinecraftServer.getServer().getServerDirectory().resolve("crash-reports").resolve("crash-" + net.minecraft.util.Util.getFilenameFormattedDateTime() + "-server.txt");
+         if (crashReport.saveToFile(path, net.minecraft.ReportType.CRASH)) {
+             LOGGER.error("This crash report has been saved to: {}", path.toAbsolutePath());
+@@ -310,6 +_,11 @@
+         final ServerLevel world = handle.region == null ? null : handle.region.world;
+ 
+         LOGGER.error("Region #" + (handle.region == null ? -1L : handle.region.id) + " centered at chunk " + center + " in world '" + (world == null ? "null" : world.getWorld().getName()) + "' failed to " + (executingTasks ? "execute tasks" : "tick") + ":", thr);
++        // Canvas start - name the plugin jars on a failed region's stack
++        if (!pluginJars.isEmpty()) {
++            LOGGER.error("Suspected plugin jar: {}{}", pluginJars.getFirst(), pluginJars.size() > 1 ? " (also on the stack: " + String.join(", ", pluginJars.subList(1, pluginJars.size())) + ")" : "");
++        }
++        // Canvas end - name the plugin jars on a failed region's stack
+ 
+         MinecraftServer.getServer().stopServer();
+     }
 @@ -321,6 +_,8 @@
          public ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData> currentTickingRegion;
          public RegionizedWorldData currentTickingWorldRegionizedData;
