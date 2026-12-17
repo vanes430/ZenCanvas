@@ -167,7 +167,7 @@
 | M#155 | `3c78188b` | FIX (`DONE`) | Marks block entities opened from item meta as `real = false` (adds Paper `real` field) so `BarrelBlockEntity`/`ChestBlockEntity`/`ShulkerBoxBlockEntity` `startOpen`/`stopOpen` skip world state |
 | M#156 | `51e811b1` | FIX (`DONE`) | Preserves `TeleportFlag.Relative` flags (including velocity) on async teleports in `CraftEntity.teleportAsync` |
 | M#157 | `b3abc142` | FIX (`DONE`) | Samples another world's `EnvironmentAttributeSystem` from a safe copy instead of current region's data |
-| M#158 | `84bfb473` | FIX | Reads destination entity's rotation on its owning region in `/tp` (`copyRotation` parameter) |
+| M#158 | `69ae017e` | FIX (`DONE`) | Reads destination entity's rotation on its owning region in `/tp` (`copyRotation` parameter on `TeleportUtils.teleport`) |
 | M#159 | `329d0d8d` | FIX | Passes `Locale.ROOT` to `String.format` in `CpuInfoReport`, `Util`, `RegionizedRamBar`, `RegionizedTpsBar` |
 | M#160 | `b1aac1b9` | FIX | Tracks `canvas$witherSkullHitTick` on `LivingEntity` so wither roses drop even if the wither is on another region |
 | M#161 | `30140082` | FIX | Region-thread-checks the full bounding area of structure, test, and jigsaw block actions in `ServerGamePacketListenerImpl` |
