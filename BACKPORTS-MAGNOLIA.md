@@ -229,7 +229,7 @@
 | M#217 | `a21e95af` | DONE | Fixes retrogen chunk load status handling via `ChunkTaskScheduler.isGeneratedTo` (adapted to `BelowZeroRetrogen`), used by `CraftChunk#isGenerated` and `CraftWorld#isChunkGenerated` |
 | M#218 | `c8f1e17c` | DONE | Adds per-world compass spawn support via `ServerLevel#getCompassRespawnData` (overworlds send their own spawn; nether/end keep the server's) |
 | M#219 | `0ba8449c` | SKIP / N/A | Extended View Distance is not in this tree (same as M#194) |
-| M#220 | `bf5b99cc` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$getPushableEntities` to stop entity push scan once `maxCramming`/`maxCollisions` is reached |
+| M#220 | `cd2775d0` | DONE | Stops the entity push scan once it holds the collision cap and enough non-passengers to cram (`canvas$getPushableEntities` through `EntityLookup`/`ChunkEntitySlices`) |
 | M#221 | `e62f9cd7` | FEATURE / CUSTOM | Optimizes Extended View Distance visual chunk packet byte counting (`0006-Extended-View-Distance.patch`) |
 | M#222 | `561095df` | PERFORMANCE | Reserves headroom in `PacketEncoder`/`CompressionEncoder` so `Varint21LengthFieldPrepender` writes length in-place |
 | M#223 | `f1565daa` | PERFORMANCE | Removes unused `AtomicBoolean consumed` allocation from `Connection.WrappedConsumer` |
