@@ -594,6 +594,18 @@
  
          if ((teleportFlags & TELEPORT_FLAG_LOAD_CHUNK) != 0L) {
              destination.loadChunksForMoveAsync(
+@@ -4332,6 +_,11 @@
+     }
+ 
+     protected void teleportSyncSameRegion(Vec3 pos, Float yaw, Float pitch, Vec3 velocity) {
++        // skipped updates must land before the sync resets the position base
++        final net.minecraft.server.level.ChunkMap.TrackedEntity tracker = this.moonrise$getTrackedEntity(); // Canvas - rest unchanged tracked entities
++        if (tracker != null) {
++            tracker.canvas$wake(); // Canvas - rest unchanged tracked entities
++        }
+         if (yaw != null) {
+             this.setYRot(yaw.floatValue());
+             this.setYHeadRot(yaw.floatValue());
 @@ -4395,6 +_,76 @@
          return copy;
      }

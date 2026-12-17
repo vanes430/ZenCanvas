@@ -138,7 +138,7 @@
 | M#126 | `fe70d0f3` | PERFORMANCE (`DONE`) | Adds scalar-coord `CollisionUtil#voxelShapeIntersectNoEmpty` to find supporting block without `AABB` allocations |
 | M#127 | `cc2fb48f` | FIX (`DONE`) | Replaces non-thread-safe `IdentityHashMap` `FlowingFluid#shapes` cache with thread-safe map across regions |
 | M#128 | `4e38cef9` | FIX (`DONE`) | Fixes region-threading gaps in advancements, death loot, ender pearls (`CopyOnWriteArrayList`), and `/spreadplayers` |
-| M#129 | `8edc0e8a` | PERFORMANCE | Rests unchanged `Interaction` and `Display` entities in entity tracker (`0009-Rest-Unchanged-Tracked-Entities.patch`) |
+| M#129 | `1fb05ee9` | PERFORMANCE (`DONE`) | Rests unchanged `Interaction` and `Display` entities in entity tracker (`0009-Rest-Unchanged-Tracked-Entities.patch`) |
 | M#130 | `21d66139` | SKIP / ALREADY-PRESENT | Rebrands Canvas to Filter (`Brand-Name`, `CanvasVersionFetcher`) — Magnolia rebrand only |
 | M#131 | `478bbeb3` | FIX | Searches treasure map structures from nearest ring within `WorldBorder` in `ChunkGenerator` |
 | M#132 | `24f2791c` | FIX | Fixes patrol, wandering trader, and cat spawn rates per player across regions (`0004-Region-Threading.patch`) |

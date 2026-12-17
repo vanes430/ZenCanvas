@@ -8,6 +8,69 @@
          TICK_VIEW_DISTANCE,
          VIEW_DISTANCE,
          // Moonrise start - chunk tick iteration
+@@ -72,6 +_,62 @@
+         this.world = world;
+     }
+ 
++    // Canvas start - rest unchanged tracked entities
++    private long canvas$wakes;
++    private long canvas$createdChunks;
++    private boolean canvas$trackingRangeY;
++    private int canvas$displayRangeY = Integer.MIN_VALUE;
++    private int canvas$otherRangeY = Integer.MIN_VALUE;
++    private int canvas$broadcastPercentage = Integer.MIN_VALUE;
++
++    public long canvas$wakes() {
++        return this.canvas$wakes;
++    }
++
++    public long canvas$createdChunks() {
++        return this.canvas$createdChunks;
++    }
++
++    public void canvas$trackingSettings(final boolean trackingRangeY, final int displayRangeY, final int otherRangeY, final int broadcastPercentage) {
++        if (this.canvas$trackingRangeY != trackingRangeY || this.canvas$displayRangeY != displayRangeY
++            || this.canvas$otherRangeY != otherRangeY || this.canvas$broadcastPercentage != broadcastPercentage) {
++            this.canvas$trackingRangeY = trackingRangeY;
++            this.canvas$displayRangeY = displayRangeY;
++            this.canvas$otherRangeY = otherRangeY;
++            this.canvas$broadcastPercentage = broadcastPercentage;
++            ++this.canvas$wakes;
++        }
++    }
++
++    public void canvas$wakeChunk(final int chunkX, final int chunkZ) {
++        final TrackedChunk chunk = this.byChunk.get(CoordinateUtils.getChunkKey(chunkX, chunkZ));
++        if (chunk != null) {
++            ++chunk.canvas$wakes;
++        }
++    }
++
++    public void canvas$wakeViewArea(final ServerPlayer player) {
++        final TrackedPlayer[] trackers = this.players.get(player);
++        if (trackers == null) {
++            return;
++        }
++
++        final TrackedPlayer view = trackers[NearbyMapType.VIEW_DISTANCE.ordinal()];
++        final int distance = view.getLastDistance();
++        if (distance == SingleUserAreaMap.NOT_SET) {
++            return;
++        }
++
++        final int centerX = view.getLastChunkX();
++        final int centerZ = view.getLastChunkZ();
++        for (int chunkX = centerX - distance; chunkX <= centerX + distance; ++chunkX) {
++            for (int chunkZ = centerZ - distance; chunkZ <= centerZ + distance; ++chunkZ) {
++                this.canvas$wakeChunk(chunkX, chunkZ);
++            }
++        }
++    }
++    // Canvas end - rest unchanged tracked entities
++
+     public void addPlayer(final ServerPlayer player) {
+         final TrackedPlayer[] newTrackers = new TrackedPlayer[TOTAL_MAP_TYPES];
+         if (this.players.putIfAbsent(player, newTrackers) != null) {
 @@ -121,6 +_,7 @@
          players[NearbyMapType.GENERAL.ordinal()].update(chunk.x(), chunk.z(), GENERAL_AREA_VIEW_DISTANCE);
          players[NearbyMapType.GENERAL_SMALL.ordinal()].update(chunk.x(), chunk.z(), GENERAL_SMALL_VIEW_DISTANCE);
@@ -16,15 +79,16 @@
          players[NearbyMapType.TICK_VIEW_DISTANCE.ordinal()].update(chunk.x(), chunk.z(), PlatformHooks.get().getTickViewDistance(player));
          players[NearbyMapType.VIEW_DISTANCE.ordinal()].update(chunk.x(), chunk.z(), PlatformHooks.get().getViewDistance(player));
          players[NearbyMapType.SPAWN_RANGE.ordinal()].update(chunk.x(), chunk.z(), ChunkTickConstants.PLAYER_SPAWN_TRACK_RANGE); // Moonrise - chunk tick iteration
-@@ -163,6 +_,7 @@
+@@ -163,6 +_,8 @@
          private final ReferenceList<ServerPlayer>[] players = new ReferenceList[TOTAL_MAP_TYPES];
          private int nonEmptyLists;
          private long updateCount;
 +        private boolean canvas$removed; // Canvas - optimize entity tracker
++        private long canvas$wakes; // Canvas - rest unchanged tracked entities
  
          public TrackedChunk(final long chunkKey, final NearbyPlayers nearbyPlayers) {
              this.chunkKey = chunkKey;
-@@ -177,6 +_,12 @@
+@@ -177,6 +_,18 @@
              return this.updateCount;
          }
  
@@ -34,9 +98,23 @@
 +        }
 +        // Canvas end - optimize entity tracker
 +
++        // Canvas start - rest unchanged tracked entities
++        public long canvas$wakes() {
++            return this.canvas$wakes;
++        }
++        // Canvas end - rest unchanged tracked entities
++
          public ReferenceList<ServerPlayer> getPlayers(final NearbyMapType type) {
              return this.players[type.ordinal()];
          }
+@@ -241,6 +_,7 @@
+             } else {
+                 final TrackedChunk created = new TrackedChunk(chunkKey, NearbyPlayers.this);
+                 NearbyPlayers.this.byChunk.put(chunkKey, created);
++                ++NearbyPlayers.this.canvas$createdChunks; // Canvas - rest unchanged tracked entities
+                 created.addPlayer(parameter, type);
+                 type.addTo(parameter, NearbyPlayers.this.world, chunkX, chunkZ);
+ 
 @@ -263,6 +_,7 @@
  
              if (chunk.isEmpty()) {
