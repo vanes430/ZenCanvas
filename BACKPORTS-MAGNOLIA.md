@@ -91,7 +91,7 @@
 | M#079 | `b7b94032` | FIX (`DONE`) | Re-reads `tickingBlockCounts[sectionIndex]` in `ServerLevel` random tick loop so newly added ticking blocks are eligible |
 | M#080 | `33635e5b` | FIX (`DONE`) | Fixes and speeds up light data copying in `CraftChunkSnapshot` / `FeatureHooks#copyLightDataLayer` |
 | M#081 | `06ce0361` | PERFORMANCE (`DONE`) | Indexes `WorldConfiguration` despawn ranges by `MobCategory` ordinal in `@PostProcess` |
-| M#082 | `e5ca7ac6` | PERFORMANCE | Checks `canvas$noneTempting()` before searching players/ranges in `TemptGoal` |
+| M#082 | `e5ca7ac6` | PERFORMANCE (`DONE`) | Checks `canvas$noneTempting()` before searching players/ranges in `TemptGoal` |
 | M#083 | `0963d000` | PERFORMANCE | Schedules each chunk's random ticks by the pick they land on, reducing RNG calls without bias |
 | M#084 | `e54de8a1` | PERFORMANCE | Uses Netty `SingleThreadEventExecutor#lazyExecute` for non-flushed packets in `Connection` |
 | M#085 | `506e5951` | PERFORMANCE | Writes 3- to 5-byte `VarInt` and `VarLong` values in whole words (`writeMedium`/`writeInt`) |
