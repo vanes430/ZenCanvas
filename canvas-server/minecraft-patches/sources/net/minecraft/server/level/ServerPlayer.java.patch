@@ -326,7 +326,7 @@
                      16, ca.spottedleaf.concurrentutil.util.Priority.HIGHER, finalize
                  );
              } else {
-@@ -1855,24 +_,95 @@
+@@ -1855,24 +_,98 @@
              }
              // Canvas end - region threading
          });
@@ -342,7 +342,7 @@
 +            // this region active and ticking our connection
 +
 +            //noinspection rawtypes
-+            final Ticket ticket = new Ticket(TicketType.END_CREDITS, ChunkMap.FORCED_TICKET_LEVEL);
++            final Ticket ticket = new Ticket(TicketType.END_CREDITS, ChunkMap.FORCED_TICKET_LEVEL, Integer.valueOf(this.getId()));
 +            final int chunkX = chunkPosition().x();
 +            final int chunkZ = chunkPosition().z();
 +            final int radius = 1;
@@ -362,7 +362,6 @@
 +
 +            canvas$exitEndCreditsCallback = () -> {
 +                ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(this, "Cannot complete end credits lifecycle async");
-+                LOGGER.info("Received signal to exit credits, completing respawn for {}", getScoreboardName());
 +
 +                // remove the player from the connections again and remove from end credits list
 +                final io.papermc.paper.threadedregions.RegionizedWorldData worldData = this.level().getCurrentWorldData();
@@ -375,6 +374,10 @@
 +                        origin.getChunkSource().ticketStorage.removeTicket(ticket, new ChunkPos(x, z));
 +                    }
 +                }
++
++                if (this.hasDisconnected()) return;
++
++                LOGGER.info("Received signal to exit credits, completing respawn for {}", getScoreboardName());
 +
 +                // complete respawn part 2
 +                respawnPart2(respawnWorld, respawnArgs, spawnPosComplete, alive, respawnConfig);
