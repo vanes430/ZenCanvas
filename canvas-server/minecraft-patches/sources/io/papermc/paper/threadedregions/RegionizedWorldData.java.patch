@@ -301,7 +301,7 @@
 +    public Reference2ObjectOpenHashMap<EnvironmentAttribute<?>, EnvironmentAttributeSystem.ValueSampler<?>> attributeSamplers;
 +    // Canvas start - region threading
 +    public final net.minecraft.world.entity.ai.sensing.Sensor.Targeting sensorTargeting = new net.minecraft.world.entity.ai.sensing.Sensor.Targeting();
-+    public final net.minecraft.world.item.crafting.RecipeCache crafterRecipeCache = new net.minecraft.world.item.crafting.RecipeCache(10);
++    public final net.minecraft.world.item.crafting.RecipeCache crafterRecipeCache = new net.minecraft.world.item.crafting.RecipeCache(64); // Canvas - optimize recipe lookup
 +    // Canvas end - region threading
  
      public final TickRegions.TickRegionData regionData;
