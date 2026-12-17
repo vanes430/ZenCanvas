@@ -55,7 +55,7 @@
 | M#043 | `f2859f70` | PERFORMANCE (`DONE`) | Replaces `EnumMap` with `WrappedGoal[]` array and skips no-op bookkeeping in `GoalSelector` |
 | M#044 | `0dc62241` | PERFORMANCE (`DONE`) | Uses `ClassValue<Boolean>` to skip `checkInsideBlocks` when no block in swept area overrides `entityInside` |
 | M#045 | `862fa97e` | PERFORMANCE (`DONE`) | Checks `this.getRemainingFireTicks() > 0` before `this.isInRain()` in `Entity` |
-| M#046 | `3737a0ba` | PERFORMANCE | Direct slot reads for `PLAIN_CONTAINERS` (Chest/Barrel/Dispenser/Dropper) in `HopperBlockEntity` |
+| M#046 | `3737a0ba` | PERFORMANCE (`DONE`) | Direct slot reads for `PLAIN_CONTAINERS` (Chest/Barrel/Dispenser/Dropper) in `HopperBlockEntity` |
 | M#047 | `cde2a8aa` | FIX | Moves `Sensor` `TargetingConditions` to per-region `RegionizedWorldData#sensorTargeting` (fixes cross-region mutation) |
 | M#048 | `57e88891` | FIX | Builds `ArmadilloAi` and `WardenAi` `OneShot` behaviors per brain instead of shared static instances (thread-safety) |
 | M#049 | `1ccdff76` | FEATURE / CUSTOM | Adds Extended View Distance (visual view distance fake chunks) feature (`0006-Extended-View-Distance.patch`) |
