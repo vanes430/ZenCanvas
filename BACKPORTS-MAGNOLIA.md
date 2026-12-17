@@ -77,7 +77,7 @@
 | M#065 | `7d1cadd7` | PERFORMANCE (`DONE`) | Caches resolved target container on `HopperBlockEntity` while the target block state holds |
 | M#066 | `6d4e37ba` | PERFORMANCE (`DONE`) | Adds `ChunkEntitySlices#canvas$noneOfClass` to skip hopper container-entity searches on empty chunks |
 | M#067 | `ba145895` | PERFORMANCE (`DEFERRED`) | Skips travel/physics for resting entities while supporting/surrounding chunk sections remain unchanged (deferred: 6 files, 272+/3- multi-system `RestFingerprint` subsystem) |
-| M#068 | `8e061844` | PERFORMANCE | Defers entity collision push sync to the next tracker update in `Entity#push` |
+| M#068 | `8e061844` | PERFORMANCE (`DONE`) | Defers entity collision push sync to the next tracker update in `Entity#push` |
 | M#069 | `9efdfe57` | PERFORMANCE | Avoids syncing `DATA_AIR_SUPPLY_ID` over network for non-`ServerPlayer` entities |
 | M#070 | `eee81340` | PERFORMANCE | Syncs `Wolf` persistent anger extension only when client copy is about to expire |
 | M#071 | `69024d60` | FEATURE / CUSTOM | Keeps disarmed `TripWireBlock` static (skips shape updates when `DISARMED` is true) |
