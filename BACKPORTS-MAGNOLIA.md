@@ -202,7 +202,7 @@
 | M#190 | `0e5f74df` | FIX (`DONE`) | Defers teleports redirected out of the region by an event listener by a tick (`Entity`, `0004-Region-Threading.patch`) |
 | M#191 | `13514af1` | FEATURE / CUSTOM (`DONE`) | Hides offline-mode startup warning in `DedicatedServer` when running behind an online proxy |
 | M#192 | `9b7ce14b` | PERFORMANCE (`DONE`) | Replaces `PriorityQueue` in `LevelChunkTicks` with `Long2ReferenceAVLTreeMap<OrderedTickQueue>` bucketed by trigger tick/priority |
-| M#193 | `d4eebf69` | PERFORMANCE | Adds `ChunkEntitySlices#canvas$getMergeCandidates` filtering by `Item` type during `ItemEntity` merge scans |
+| M#193 | `c4c06bd3` | PERFORMANCE (`DONE`) | Adds `ChunkEntitySlices#canvas$getMergeCandidates` filtering by `Item` type during `ItemEntity` merge scans |
 | M#194 | `dc155c45` | FEATURE / CUSTOM | Relights Extended View Distance visual chunks whose stored light is not usable (`0006-Extended-View-Distance.patch`) |
 | M#195 | `b0b89667` | PERFORMANCE | Introduces `SectionTicketExpiry` in `ChunkHolderManager` to expire chunk tickets on the exact tick they are due |
 | M#196 | `a30a57e7` | FEATURE / CUSTOM | Adds `ThreadDumps` utility to name locks and plugins behind a stuck region in watchdog dumps |
