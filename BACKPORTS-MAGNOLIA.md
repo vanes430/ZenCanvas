@@ -223,7 +223,7 @@
 | M#211 | `de8a8b19` | DONE | Resets stored entity positions before placing a teleported entity (Folia#555) |
 | M#212 | `f8ee5039` | DONE | Reuses already-fetched `RegionizedWorldData` in `ActivationRange`, `NaturalSpawner`, `FlowingFluid`, and `ClientboundUpdateAttributesPacket` |
 | M#213 | `b17ed849` | DONE | Updates Netty BOM to `4.2.22.Final` for security/bug fixes (`canvas-server/build.gradle.kts.patch`) |
-| M#214 | `d5cd196d` | FIX | Passes `true` to `CraftBlock#getState(true)` so captured block states snapshot block entities in `Level` |
+| M#214 | `60a1c434` | DONE | Passes `true` to `CraftBlock#getState(true)` so captured block states snapshot block entities in `Level` |
 | M#215 | `5c96646c` | FIX | Guards `Block#popExperience` with `!this.getCurrentWorldData().captureBlockStates` so reverted block changes don't leak XP |
 | M#216 | `def23b08` | FIX | Handles `SuggestionBox.RestrictedMarker` in `CommandBox` to fix Paper Restricted Command API |
 | M#217 | `6bf25b5d` | FIX | Fixes retrogen chunk load status handling in `ChunkTaskScheduler` (`0004-Region-Threading.patch`) |
