@@ -1,5 +1,30 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
+@@ -717,20 +_,22 @@
+ 
+     @Override
+     public void setVisibleByDefault(boolean visible) {
++        org.spigotmc.AsyncCatcher.catchOp("set visible by default"); // Canvas - fix folia visibility api
+         if (this.getHandle().visibleByDefault != visible) {
++            this.getHandle().visibleByDefault = visible; // Canvas - fix folia visibility api
+             if (visible) {
+                 // Making visible by default, reset and show to all players
+                 for (Player player : this.server.getOnlinePlayers()) {
++                    if (this.getHandle().visibleByDefault != visible) break; // Canvas - fix folia visibility api
+                     ((CraftPlayer) player).resetAndShowEntity(this);
+                 }
+             } else {
+                 // Hiding by default, reset and hide from all players
+                 for (Player player : this.server.getOnlinePlayers()) {
++                    if (this.getHandle().visibleByDefault != visible) break; // Canvas - fix folia visibility api
+                     ((CraftPlayer) player).resetAndHideEntity(this);
+                 }
+             }
+-
+-            this.getHandle().visibleByDefault = visible;
+         }
+     }
+ 
 @@ -1132,16 +_,23 @@
  
          // Folia start - region threading
