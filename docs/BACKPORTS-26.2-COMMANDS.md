@@ -2,7 +2,7 @@
 
 Tracks the backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (`AbstractCommandExecution` / ACE API) and its follow-up fixes onto ZenCanvas 26.1.2.
 
-- **Parent backport log:** [`BACKPORTS-26.2.md`](./BACKPORTS-26.2.md#deferred-11) (originally deferred during #11 / PR #12 due to ~4,000-line scope)
+- **Parent backport log:** [`BACKPORTS-26.2.md`](./BACKPORTS-26.2.md#adopted-via-follow-up-prs-11) (deferred from the 26.2 stream for ~4,000-line scope)
 - **Upstream source:** `CraftCanvasMC/Canvas` `ver/26.2` (PR [#264](https://github.com/CraftCanvasMC/Canvas/pull/264) + follow-ups)
 - **Branch:** `canvas-26.2/vanilla-command-execution`
 
