@@ -28,3 +28,30 @@
              );
              if (!success) {
                  ret.complete(Boolean.FALSE);
+@@ -1159,7 +_,7 @@
+         // we have to create this early so that the call-trace is
+         // properly created, or else we risk losing the caller
+ 
+-        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState transferState =
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState transferState =
+             new io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState(
+                 "api-fronted teleport async call" + (
+                     // include this bit of debug since this can be called async from the entity context
+@@ -1188,8 +_,15 @@
+             // Canvas start - region threading
+             (newEntity) -> {
+                 // set the transfer state first, then teleport
+-                setPluginTransferState(transferState);
+-                run.accept(newEntity);
++                try {
++                    setPluginTransferState(new io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState(
++                        transferState, new io.canvasmc.canvas.util.ServerLocation((net.minecraft.server.level.ServerLevel) newEntity.level(), newEntity.position(), newEntity.getYRot(), newEntity.getXRot())
++                    ));
++                    run.accept(newEntity);
++                } catch (final IllegalStateException thrown) {
++                    // thrown here it would fail the region tick
++                    ret.completeExceptionally(thrown);
++                }
+             },
+             // Canvas end - region threading
+             // retired
