@@ -39,7 +39,7 @@
 | M#027 | `f076e559` | FIX (`SKIP`) | Preserves fallback component in `AdventureCodecs` `OBJECT_CONTENTS_MAP_CODEC` (Adventure 5.2+ only; 26.1.2 uses Adventure 4.26.1 without `ObjectComponent#fallback()`) |
 | M#028 | `a383196c` | FIX (`DONE`) | Fixes vehicles retaining stale passengers after cross-region/dismount transitions (`Entity` & `0004-Region-Threading.patch`) |
 | M#029 | `f08f41b6` | FIX (`DONE`) | Lazily creates console `CommandSourceStack` if `input.source.getLevel() == null` in `DedicatedServer` |
-| M#030 | `f29773ff` | PERFORMANCE (`DEFERRED`, issue #36) | Bitmask-indexes `PoiType` per `PoiChunk`/`PoiSection` (`PoiTypeMasks`) to skip non-matching POI sections (deferred: 6 files, 695+/39- multi-system POI refactor) |
+| M#030 | `f29773ff` | PERFORMANCE (`IN REVIEW`, PR #44, issue #36) | Bitmask-indexes `PoiType` per `PoiChunk`/`PoiSection` (`PoiTypeMasks`) to skip non-matching POI sections (deferred: 6 files, 695+/39- multi-system POI refactor) |
 | M#031 | `4a3c4fe6` | PERFORMANCE (`DONE`) | Replaces class-map lookups in `ChunkEntitySlices`/`EntityLookup` with `EntityClassIndex` array indexing |
 | M#032 | `276e7d94` | PERFORMANCE (`DONE`) | Skips mob cap counting on ticks where `NaturalSpawner.canvas$anySpawnDue(...)` is false |
 | M#033 | `dfaf1b37` | PERFORMANCE (`DONE`) | Tracks per-chunk `short[]` ticking block counts to skip empty sections during random ticks |
@@ -72,8 +72,8 @@
 | M#060 | `b483819b` | PERFORMANCE (`DONE`) | Reuses single lazy `CanvasSlotCopy` per `AbstractContainerMenu#broadcastChanges()` |
 | M#061 | `e093796b` | PERFORMANCE (`DONE`) | Reuses per-region `visited` set and `SlopeDistanceNodeDeque` in `FlowingFluid` slope search |
 | M#062 | `38ae8fee` | PERFORMANCE (`DONE`) | Tracks `canvas$neighborDanger` per section to skip pathfinding neighbor danger scans when none exist |
-| M#063 | `e2e8290c` | PERFORMANCE (`DEFERRED`, issue #37) | Tracks `PatchedDataComponentMap` / `EntityEquipment` dirty state to skip unchanged equipment checks (deferred: 9 files, 380+/4- multi-system `StackHolders` subsystem) |
-| M#064 | `5c62e6c6` | PERFORMANCE (`DEFERRED`, issue #37) | Memoizes failed `HopperBlockEntity` push/pull transfers until source or destination container changes (deferred: 6 files, 350+/6-, depends on M#063 `StackHolders`) |
+| M#063 | `e2e8290c` | PERFORMANCE (`IN REVIEW`, PR #45, issue #37) | Tracks `PatchedDataComponentMap` / `EntityEquipment` dirty state to skip unchanged equipment checks (deferred: 9 files, 380+/4- multi-system `StackHolders` subsystem) |
+| M#064 | `5c62e6c6` | PERFORMANCE (`IN REVIEW`, PR #45, issue #37) | Memoizes failed `HopperBlockEntity` push/pull transfers until source or destination container changes (deferred: 6 files, 350+/6-, depends on M#063 `StackHolders`) |
 | M#065 | `7d1cadd7` | PERFORMANCE (`DONE`) | Caches resolved target container on `HopperBlockEntity` while the target block state holds |
 | M#066 | `6d4e37ba` | PERFORMANCE (`DONE`) | Adds `ChunkEntitySlices#canvas$noneOfClass` to skip hopper container-entity searches on empty chunks |
 | M#067 | `ba145895` | PERFORMANCE (`IN REVIEW`, PR #40, issue #35) | Skips travel/physics for resting entities while supporting/surrounding chunk sections remain unchanged (ported with M#102 `db6fd381`; adapted for 26.1.2 — no `FRICTION_MODIFIER`/`AIR_DRAG_MODIFIER`, tracks `shouldDiscardFriction()`/`getEffectiveGravity()`) |
@@ -144,7 +144,7 @@
 | M#132 | `43a84dcb` | FIX (`DONE`) | Fixes patrol, wandering trader, and cat spawn rates per player across regions (`0004-Region-Threading.patch`) |
 | M#133 | `73f7f429` | FIX (`DONE`) | Verifies `belowState.is(this)` before bonemealing lower half of `SmallDripleafBlock` |
 | M#134 | `51701060` | SKIP / ALREADY-PRESENT | Bumps Netty BOM to `4.2.21.Final` (superseded by M#213 `696f9519` -> `4.2.22.Final`) |
-| M#135 | `c21bfa6d` | FIX (`DEFERRED`, issue #39) | Serializes entity visibility changes per viewer and target across regions (`0004-Region-Threading.patch`, `ChunkMap`) (deferred: ~700 lines across base patches, `ViewerVisibility`, `ChunkMap`, `CraftPlayer` — multi-subsystem visibility/tab-list rework) |
+| M#135 | `c21bfa6d` | FIX (`IN REVIEW`, PR #47, issue #39) | Serializes entity visibility changes per viewer and target across regions (`0004-Region-Threading.patch`, `ChunkMap`) (deferred: ~700 lines across base patches, `ViewerVisibility`, `ChunkMap`, `CraftPlayer` — multi-subsystem visibility/tab-list rework) |
 | M#136 | `8dd4ab0e` | FIX (`DONE`) | Introduces `PostedWrites` to preserve packet ordering when `Connection` drains queued writes on Netty event loop (fix for M#075/M#084) |
 | M#137 | `83b9738d` | FIX (`DONE`) | Consumes `RespawnAnchorBlock` charge on the anchor's owning region instead of player's destination region |
 | M#138 | `c329b6a4` | FIX (`DONE`) | Preserves entity rotation when teleported via `/tp` without explicit rotation (`TeleportCommand`) |
@@ -156,7 +156,7 @@
 | M#144 | `29363a70` | FIX (`DONE`) | Adds `TickGuard.guard` to `CraftInventoryPlayer` mutation methods to prevent cross-region inventory writes |
 | M#145 | `5742ae36` | PERFORMANCE (`DONE`) | Staggers `ActivationRange` entity activation checks (`CHECK_INTERVAL = 4`) |
 | M#146 | `3954b08a` | PERFORMANCE (`DONE`) | Offloads `PlayerDataStorage` disk writes off region threads with `awaitPendingSaves()` on shutdown/save-all |
-| M#147 | `ecc7fd50` | PERFORMANCE (`DEFERRED`, issue #38) | Replaces world-wide regionizer lock with per-region `ReentrantKeyLock` and `ConcurrentChainedLong2ReferenceHashTable` (deferred: ~550 lines, core regionizer locking rework) |
+| M#147 | `ecc7fd50` | PERFORMANCE (`IN REVIEW`, PR #46, issue #38) | Replaces world-wide regionizer lock with per-region `ReentrantKeyLock` and `ConcurrentChainedLong2ReferenceHashTable` (deferred: ~550 lines, core regionizer locking rework) |
 | M#148 | `67f218d0` | FIX (`DONE`) | Looks up profiled region's split successor by section key (`sectionChunkShift`) in `SchedulerUtil.onRegionSplit` |
 | M#149 | `c790c353` | FIX (`DONE`) | Resolves Canvas `RegionizedWorldData` from `regionData` instead of `TickRegionScheduler.getCurrentRegionizedWorldData()` in `CanvasRegionizedWorldData` |
 | M#150 | `66d5d63d` | FIX (`DONE`) | Caches `RegionizedWorldData`'s Canvas data from its own `regionData` via `CanvasRegionizedWorldData.getWorldData` |
