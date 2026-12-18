@@ -26,6 +26,14 @@
      private @Nullable Runnable canvas$exitEndCreditsCallback = null;
  
      public void sendRespawnClientbound(final boolean refresh) {
+@@ -301,6 +_,7 @@
+     }
+     // Canvas end - region threading
+     private final Set<ThrownEnderpearl> enderPearls = java.util.concurrent.ConcurrentHashMap.newKeySet(); // Canvas - region threading
++    public volatile @Nullable ServerLevel canvas$respawningInto; // Canvas - region threading
+     private long timeEntitySatOnShoulder;
+     private CompoundTag shoulderEntityLeft = new CompoundTag();
+     private CompoundTag shoulderEntityRight = new CompoundTag();
 @@ -463,6 +_,9 @@
      public boolean sentListPacket = false;
      public boolean suppressTrackerForLogin = false; // Paper - Fire PlayerJoinEvent when Player is actually ready
@@ -256,12 +264,13 @@
              // Canvas end - region threading
              ServerPlayer.this.setDeltaMovement(Vec3.ZERO);
              // placeInAsync will update the world
-@@ -1806,9 +_,10 @@
+@@ -1806,9 +_,11 @@
                  ((org.bukkit.craftbukkit.CraftWorld)spawnLocAtomic.get().getWorld()).getHandle(), // Canvas - region threading
                  TELEPORT_FLAG_LOAD_CHUNK | TELEPORT_FLAGS_PLAYER_RESPAWN,
                  passengerTree, // note: we expect this to just be the player, no passengers
 -                (entity) -> {
 +                (_) -> {
++                    ServerPlayer.this.canvas$respawningInto = null; // Canvas - region threading
 +
                      // now the player is in the world, and can receive sound
 -                    if (usedRespawnAnchor[0]) {
@@ -279,7 +288,7 @@
                      ServerPlayer.this.connection.restartClientLoadTimerAfterRespawn();
                      // now the respawn logic is complete
  
-@@ -1826,27 +_,35 @@
+@@ -1826,53 +_,145 @@
                          respawnComplete.accept(ServerPlayer.this);
                      }
                      // Canvas start - region threading
@@ -287,10 +296,11 @@
 +
 +                    new io.canvasmc.canvas.event.PlayerPostRespawnAsyncEvent(
                          ServerPlayer.this.getBukkitEntity(),
-                         spawnLoc,
+-                        spawnLoc,
 -                        isBedSpawn[0],
 -                        usedRespawnAnchor[0],
 -                        missingRespawnBlock[0],
++                        org.bukkit.craftbukkit.util.CraftLocation.toBukkit(ServerPlayer.this.position(), ServerPlayer.this.level(), ServerPlayer.this.getYRot(), ServerPlayer.this.getXRot()), // Canvas - region threading
 +                        respawnArgs.isBedSpawn,
 +                        respawnArgs.usedRespawnAnchor,
 +                        respawnArgs.missingRespawnBlock,
@@ -319,14 +329,24 @@
 -                ServerLevel respawnAt = ((org.bukkit.craftbukkit.CraftWorld) respawnEvent.getRespawnLocation().getWorld()).getHandle();
 +                final ServerLevel respawnAt = ((org.bukkit.craftbukkit.CraftWorld) eventRespawnLocation.getWorld()).getHandle();
 +
++                ServerPlayer.this.canvas$respawningInto = respawnAt; // Canvas - region threading
++                if (respawnAt.canvas$unloading) { // Canvas - region threading
++                    // an unloading world never loads the chunks, so respawn at the overworld spawn
++                    final ServerLevel overworld = ServerPlayer.this.server.overworld();
++                    final net.minecraft.world.level.storage.LevelData.RespawnData respawnData = overworld.getLevelData().getRespawnData();
++                    spawnLocAtomic.set(org.bukkit.craftbukkit.util.CraftLocation.toBukkit(Vec3.atBottomCenterOf(respawnData.pos()), overworld, respawnData.yaw(), respawnData.pitch()));
++                    finalize.run();
++                } else {
 +                // load chunks, give 1 chunk of radius to avoid syncloading stuff
                  respawnAt.canvas$loadOrRunAtChunksAsync(
 -                    new BlockPos(respawnEvent.getRespawnLocation().getBlockX(), respawnEvent.getRespawnLocation().getBlockY(), respawnEvent.getRespawnLocation().getBlockZ()),
 +                    new BlockPos(eventRespawnLocation.getBlockX(), eventRespawnLocation.getBlockY(), eventRespawnLocation.getBlockZ()),
                      16, ca.spottedleaf.concurrentutil.util.Priority.HIGHER, finalize
                  );
++                }
              } else {
-@@ -1855,24 +_,98 @@
+                 // event didn't modify location, run finalizer
+                 finalize.run();
              }
              // Canvas end - region threading
          });
@@ -408,9 +428,10 @@
 +    ) {
 +        final ServerLevel overworld = this.server.getLevel(io.canvasmc.canvas.GlobalConfiguration.fetchRespawnDimensionKey()); // Canvas - default respawn dimension config
 +    // Canvas end - region threading
++        this.canvas$respawningInto = respawnWorld; // Canvas - region threading - before reading its unload flag, which an unload reads
          // find and modify respawn block state
 -        if (respawnWorld == null || respawnConfig == null) {
-+        if (respawnWorld == null || respawnConfig == null || respawnWorld.canvas$unloadTicket.isPresent()) { // Canvas - region threading
++        if (respawnWorld == null || respawnConfig == null || respawnWorld.canvas$unloading) { // Canvas - region threading
              // default to regular spawn
 -            fudgeSpawnLocation(this.server.getLevel(Level.OVERWORLD), spawnPosComplete);
 +            fudgeSpawnLocation(overworld, spawnPosComplete);; // Canvas - region threading

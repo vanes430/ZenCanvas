@@ -133,6 +133,13 @@ public interface EntityRegionTransferState {
             this.target = target;
         }
 
+        public PluginTeleportAsyncState(final PluginTeleportAsyncState callerState, final ServerLocation origin) {
+            super(callerState.getReason(), callerState.getCallTrace(), callerState.firstPluginCaller);
+
+            this.origin = origin;
+            this.target = callerState.target;
+        }
+
         @Override
         public String getStateSpecificData() {
             return "origin=" + origin + ",target=" + target;

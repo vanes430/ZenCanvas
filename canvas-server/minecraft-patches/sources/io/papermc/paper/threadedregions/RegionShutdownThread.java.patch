@@ -79,17 +79,24 @@
                  } catch (final Throwable thr) {
                      LOGGER.error("Failed to close player inventory for player: " + player, thr);
                  }
-@@ -152,10 +_,10 @@
+@@ -152,10 +_,16 @@
      }
      // Canvas start - region threading
  
 -    private static volatile boolean IS_IN_SHUTDOWN = false;
-+    private static volatile boolean IS_SHUTTING_DOWN = false;
- 
+-
 -    public static boolean canvas$isShutdown() {
 -        return IS_IN_SHUTDOWN;
++    private static volatile boolean IS_SHUTTING_DOWN = false;
++
 +    public static boolean isShuttingDown() {
 +        return IS_SHUTTING_DOWN;
++    }
++
++    private static volatile boolean REGIONS_HALTED = false;
++
++    public static boolean haveRegionsHalted() {
++        return REGIONS_HALTED;
      }
  
      private void savePlayers() {
@@ -134,7 +141,7 @@
                      savedPearlCount.increment();
                  }
              } catch (Throwable thrown) {
-@@ -245,15 +_,13 @@
+@@ -245,23 +_,59 @@
              }
          }
  
@@ -151,6 +158,83 @@
          // await scheduler termination
          LOGGER.info("Awaiting scheduler termination for 60s...");
          if (TickRegions.getScheduler().halt(true, TimeUnit.SECONDS.toNanos(60L))) {
+             LOGGER.info("Scheduler halted");
++            REGIONS_HALTED = true; // Canvas - region threading
+         } else {
+             LOGGER.warn("Scheduler did not terminate within 60s, proceeding with shutdown anyways");
+             TickRegions.getScheduler().dumpAliveThreadTraces("Did not shut down in time");
+         }
++        // Canvas start - region threading
++        // a world unload that has begun its work saves its world itself, and one that has not is taken over here
++        final java.util.Set<ServerLevel> unloadedWorlds = new java.util.HashSet<>();
++        for (final ServerLevel world : MinecraftServer.getServer().getAllLevels()) {
++            final io.canvasmc.canvas.world.WorldShutdownThread unloadThread = world.canvas$unloadThread;
++            if (unloadThread == null || unloadThread.claim()) {
++                continue;
++            }
++
++            // a region that never stopped may hold what the unload needs
++            if (!REGIONS_HALTED) {
++                try {
++                    unloadThread.join(TimeUnit.SECONDS.toMillis(60L));
++                } catch (final InterruptedException _) {
++                    Thread.currentThread().interrupt();
++                }
++            } else {
++                boolean interrupted = false;
++                while (unloadThread.isAlive()) {
++                    try {
++                        unloadThread.join();
++                    } catch (final InterruptedException _) {
++                        interrupted = true;
++                    }
++                }
++
++                if (interrupted) {
++                    Thread.currentThread().interrupt();
++                }
++            }
++
++            // finished, or still at it past a hung stop's wait: the world is the unload's either way
++            if (unloadThread.hasFinished() || unloadThread.isAlive()) {
++                unloadedWorlds.add(world);
++            }
++        }
++        // Canvas end - region threading
+ 
+         MinecraftServer.getServer().stopServer(); // stop part 1: most logic, kicking players, plugins, etc
+         // Canvas start - region threading
+@@ -272,6 +_,7 @@
+         // halt all chunk systems first so that any in-progress chunk generation stops
+         LOGGER.info("Halting chunk systems...");
+         for (final ServerLevel world : MinecraftServer.getServer().getAllLevels()) {
++            if (unloadedWorlds.contains(world)) continue; // Canvas - region threading
+             try {
+                 world.moonrise$getChunkTaskScheduler().halt(false, 0L);
+             } catch (final Throwable throwable) {
+@@ -279,12 +_,14 @@
+             }
+         }
+         for (final ServerLevel world : MinecraftServer.getServer().getAllLevels()) {
++            if (unloadedWorlds.contains(world)) continue; // Canvas - region threading
+             this.haltChunkSystem(world);
+         }
+         LOGGER.info("Halted chunk systems");
+ 
+         LOGGER.info("Finishing pending teleports...");
+         for (final ServerLevel world : MinecraftServer.getServer().getAllLevels()) {
++            if (unloadedWorlds.contains(world)) continue; // Canvas - region threading
+             final List<ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>>
+                 regions = new ArrayList<>();
+             world.regioniser.computeForAllRegionsUnsynchronised(regions::add);
+@@ -297,6 +_,7 @@
+ 
+         LOGGER.info("Saving all worlds");
+         for (final ServerLevel world : MinecraftServer.getServer().getAllLevels()) {
++            if (unloadedWorlds.contains(world)) continue; // Canvas - region threading
+             LOGGER.info("Saving world data for world '" + WorldUtil.getWorldName(world) + "'");
+ 
+             final List<ThreadedRegionizer.ThreadedRegion<TickRegions.TickRegionData, TickRegions.TickRegionSectionData>>
 @@ -313,6 +_,11 @@
              for (int i = 0, len = regions.size(); i < len; ++i) {
                  this.saveRegionChunks(regions.get(i), (i + 1) == len);

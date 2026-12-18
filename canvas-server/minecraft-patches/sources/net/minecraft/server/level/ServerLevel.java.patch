@@ -22,7 +22,7 @@
      }
  
      // Folia start - region threading
-@@ -715,6 +_,7 @@
+@@ -715,11 +_,15 @@
      }
      public final io.papermc.paper.threadedregions.RegionizedTaskQueue.WorldRegionTaskData taskQueueRegionData = new io.papermc.paper.threadedregions.RegionizedTaskQueue.WorldRegionTaskData(this);
      // Canvas start - region threading
@@ -30,6 +30,14 @@
      public final io.canvasmc.canvas.util.ticket.TicketHolder<io.canvasmc.canvas.util.ticket.UnloadTicket>
          canvas$unloadTicket = new io.canvasmc.canvas.util.ticket.TicketHolder<>();
      // this lock should be used whenever we need to check or modify the unload state of the world
+     private final java.util.concurrent.locks.ReentrantLock canvas$worldStageLock = new java.util.concurrent.locks.ReentrantLock(true);
+     public final java.util.concurrent.CopyOnWriteArrayList<String> canvas$joiningPlayers = new java.util.concurrent.CopyOnWriteArrayList<>();
++    // set before an unload looks for players and cleared if it fails, so every way into the world sees it or is seen
++    public volatile boolean canvas$unloading;
++    public volatile io.canvasmc.canvas.world.@Nullable WorldShutdownThread canvas$unloadThread;
+ 
+     public void canvas$executeUnderWorldStageLock(Runnable runnable) {
+         canvas$obtainWorldStageLock();
 @@ -747,7 +_,7 @@
      }
      // Canvas end - region threading
@@ -39,6 +47,44 @@
      private final it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<PendingTeleport> pendingTeleports = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
  
      public long lastMapAutoSave = System.nanoTime();
+@@ -779,6 +_,37 @@
+ 
+         return ret;
+     }
++
++    // Canvas start - region threading
++    public boolean canvas$holdsTeleportOf(final Entity.EntityTreeNode rootVehicle) {
++        synchronized (this.pendingTeleports) {
++            for (final PendingTeleport pendingTeleport : this.pendingTeleports) {
++                if (pendingTeleport.rootVehicle() == rootVehicle) {
++                    return true;
++                }
++            }
++        }
++
++        return false;
++    }
++
++    public List<PendingTeleport> canvas$removeTeleportsInto(final ServerLevel destination) {
++        final List<PendingTeleport> ret = new ArrayList<>();
++
++        synchronized (this.pendingTeleports) {
++            for (final java.util.Iterator<PendingTeleport> iterator = this.pendingTeleports.iterator(); iterator.hasNext(); ) {
++                final PendingTeleport pendingTeleport = iterator.next();
++                final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState transferState = pendingTeleport.rootVehicle().root.getRegionTransferState();
++                if (transferState != null && transferState.getDestinationDimension() == destination) {
++                    ret.add(pendingTeleport);
++                    iterator.remove();
++                }
++            }
++        }
++
++        return ret;
++    }
++    // Canvas end - region threading
+     // Folia end - region threading
+     // Folia start - region threading
+     public void updateTickData() {
 @@ -819,6 +_,19 @@
          return this.environmentAttributes;
      }

@@ -9,7 +9,54 @@
      }
  
      @Override
-@@ -1436,7 +_,12 @@
+@@ -1394,20 +_,14 @@
+             // are actively joining into this world, since they can be stuck
+             // in limbo on login if they are joining an unloading world
+ 
+-            if (!handle.canvas$joiningPlayers.isEmpty()) {
+-                callback.accept(io.canvasmc.canvas.WorldUnloadResult.FAIL_PLAYERS_JOINING);
+-                return;
+-            }
+-
+             // we check every single player here, since if a player is cross-region teleporting
+             // but in the same world, they get removed from ServerLevel#players, but we don't
+             // change the level in ServerPlayer, so ServerPlayer is a safe place to check this
+ 
+-            for (final net.minecraft.server.level.ServerPlayer player : console.getPlayerList().players) {
+-                if (player.level() == handle) {
+-                    callback.accept(io.canvasmc.canvas.WorldUnloadResult.FAIL_PLAYERS_PRESENT);
+-                    return;
+-                }
++            io.canvasmc.canvas.WorldUnloadResult refusal = canvas$playersRefusal(handle);
++            if (refusal != null) {
++                callback.accept(refusal);
++                return;
+             }
+ 
+             // call unload async event
+@@ -1417,6 +_,21 @@
+                 return;
+             }
+ 
++            // a listener may have unloaded it already
++            if (handle.canvas$unloadTicket.isPresent()) {
++                callback.accept(io.canvasmc.canvas.WorldUnloadResult.FAIL_ALREADY_UNLOADING);
++                return;
++            }
++
++            // every way into the world reads this after marking the player it moves, so a second look finds who slipped past the first
++            handle.canvas$unloading = true;
++            final io.canvasmc.canvas.WorldUnloadResult lateRefusal = canvas$playersRefusal(handle);
++            if (lateRefusal != null) {
++                handle.canvas$unloading = false;
++                callback.accept(lateRefusal);
++                return;
++            }
++
+             // propagate the unload ticket for regions to start descheduling
+             handle.canvas$unloadTicket.propagate(new io.canvasmc.canvas.util.ticket.UnloadTicket(callback, save));
+ 
+@@ -1436,13 +_,19 @@
  
                          checker:
                          for (final io.papermc.paper.threadedregions.ThreadedRegionizer.ThreadedRegion<io.papermc.paper.threadedregions.TickRegions.TickRegionData, io.papermc.paper.threadedregions.TickRegions.TickRegionSectionData> region : regions) {
@@ -23,6 +70,57 @@
                                  hasAliveRegion = true;
                                  break checker;
                              }
+                         }
+ 
+-                        if (!hasAliveRegion) {
++                        // a stop halts every region, and a region that never ticked again is never marked
++                        if (!hasAliveRegion || io.papermc.paper.threadedregions.RegionShutdownThread.isShuttingDown()) {
+                             break waiter;
+                         }
+                     }
+@@ -1452,8 +_,10 @@
+             );
+ 
+             // start shutdown thread
++            handle.canvas$unloadThread = worldShutdownThread;
+             worldShutdownThread.start();
+         } catch (Throwable thrown) {
++            handle.canvas$unloading = handle.canvas$unloadTicket.isPresent();
+             MinecraftServer.LOGGER.error("Failed to prepare unload for world", thrown);
+             callback.accept(io.canvasmc.canvas.WorldUnloadResult.FAIL_UNKNOWN);
+         } finally {
+@@ -1461,6 +_,31 @@
+         }
+     }
+ 
++    @Nullable
++    private io.canvasmc.canvas.WorldUnloadResult canvas$playersRefusal(final ServerLevel handle) {
++        if (!handle.canvas$joiningPlayers.isEmpty()) {
++            return io.canvasmc.canvas.WorldUnloadResult.FAIL_PLAYERS_JOINING;
++        }
++
++        // read in the order a respawn, a teleport and a portal write them, so one in between is not missed
++        for (final net.minecraft.server.level.ServerPlayer player : this.console.getPlayerList().players) {
++            if (player.canvas$respawningInto == handle || player.level() == handle) {
++                return io.canvasmc.canvas.WorldUnloadResult.FAIL_PLAYERS_PRESENT;
++            }
++
++            // a player on the way here, or portaling out and still waiting in this world for its exit
++            final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState transferState = player.getRegionTransferState();
++            if (
++                transferState != null && (transferState.getDestinationDimension() == handle
++                    || (transferState instanceof io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PortalStartTransferState && transferState.getOrigin().level() == handle))
++            ) {
++                return io.canvasmc.canvas.WorldUnloadResult.FAIL_PLAYERS_PRESENT;
++            }
++        }
++
++        return null;
++    }
++
+     // Canvas end - region threading
+ 
+     @Override
 @@ -3218,6 +_,67 @@
          }
      }
