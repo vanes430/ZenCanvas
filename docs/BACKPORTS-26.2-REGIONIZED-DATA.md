@@ -2,7 +2,7 @@
 
 Tracks the optional structural refactor from Canvas `ver/26.2` moving Canvas regionized fields into a dedicated `CanvasRegionizedWorldData` type and renaming base patches `0005`–`0009`.
 
-- **Parent backport log:** [`BACKPORTS-26.2.md`](./BACKPORTS-26.2.md#deferred-11) (originally deferred during #11 / PR #12 as a structural refactor)
+- **Parent backport log:** [`BACKPORTS-26.2.md`](./BACKPORTS-26.2.md#adopted-via-follow-up-prs-11) (deferred from the 26.2 stream as a structural refactor)
 - **Upstream source:** `CraftCanvasMC/Canvas` `ver/26.2`
 - **Branch:** `canvas-26.2/regionized-world-data-refactor`
 
