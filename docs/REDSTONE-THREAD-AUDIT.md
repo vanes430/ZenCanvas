@@ -1,5 +1,9 @@
 # ZenCanvas 26.1.2 — Folia/Canvas Region-Threading Deep Scan (`TickThread` checks)
 
+[Docs home](README.md) · [Backports](BACKPORTS.md) · [Quick feature](QUICK_FEATURE.md) · [Leaf](BACKPORTS-LEAF.md) · [DivineMC](BACKPORTS-DIVINEMC.md) · [Lophine](BACKPORTS-LOPHINE.md) · [26.2](BACKPORTS-26.2.md) · [26.2 commands](BACKPORTS-26.2-COMMANDS.md) · [26.2 regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md) · [26.3](BACKPORTS-26.3.md) · [26.4](BACKPORTS-26.4.md) · [Magnolia](BACKPORTS-MAGNOLIA.md) · [Redstone audit](REDSTONE-THREAD-AUDIT.md)
+
+> **Historical snapshot / resolved in:** This audit predates the fixes. Findings AC-1…AC-7, T-1/T-2, R-1/R-2, F-3, and K-1/K-2 were fixed by later commits (`7db95cb14`, `482885442`, `c4fb984f1`, `847a2511b`, `1cac4804a`, `0c38b35a5`).
+
 **Task:** READ-ONLY audit. No repo source files were edited, no git commit/push/reset, no Gradle run.
 **Scope scanned:**
 
