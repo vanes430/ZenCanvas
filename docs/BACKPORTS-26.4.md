@@ -1,7 +1,10 @@
 # Backports from CraftCanvasMC/Canvas `dev/26.4` → ZenCanvas `26.1.2`
 
+[Docs home](README.md) · [Backports](BACKPORTS.md) · [Quick feature](QUICK_FEATURE.md) · [Leaf](BACKPORTS-LEAF.md) · [DivineMC](BACKPORTS-DIVINEMC.md) · [Lophine](BACKPORTS-LOPHINE.md) · [26.2](BACKPORTS-26.2.md) · [26.2 commands](BACKPORTS-26.2-COMMANDS.md) · [26.2 regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md) · [26.3](BACKPORTS-26.3.md) · [26.4](BACKPORTS-26.4.md) · [Magnolia](BACKPORTS-MAGNOLIA.md) · [Redstone audit](REDSTONE-THREAD-AUDIT.md)
+
 > **Source:** `CraftCanvasMC/Canvas` (`upstream/ver/26.3..upstream/dev/26.4`, 67 commits, diff-verified)  
-> **Target:** ZenCanvas `26.1.2` (branch `canvas-26.4/backport-stream`, PR #24, Closes #23)
+> **Target:** ZenCanvas `26.1.2` (branch `canvas-26.4/backport-stream`, PR #24, Closes #23)  
+> **Note:** Planning/PR references (branch `canvas-26.4/backport-stream`, PR #24, Closes #23) are merged/historical.
 
 ## Summary
 

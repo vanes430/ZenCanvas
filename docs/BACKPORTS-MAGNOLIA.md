@@ -1,5 +1,7 @@
 # MagnoliaLLC/Canvas (`upstream/ver/26.3..magnolia/main`) Read-Only Audit for ZenCanvas 26.1.2
 
+[Docs home](README.md) · [Backports](BACKPORTS.md) · [Quick feature](QUICK_FEATURE.md) · [Leaf](BACKPORTS-LEAF.md) · [DivineMC](BACKPORTS-DIVINEMC.md) · [Lophine](BACKPORTS-LOPHINE.md) · [26.2](BACKPORTS-26.2.md) · [26.2 commands](BACKPORTS-26.2-COMMANDS.md) · [26.2 regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md) · [26.3](BACKPORTS-26.3.md) · [26.4](BACKPORTS-26.4.md) · [Magnolia](BACKPORTS-MAGNOLIA.md) · [Redstone audit](REDSTONE-THREAD-AUDIT.md)
+
 > **Scope**: `git log --reverse --oneline upstream/ver/26.3..magnolia/main` contains **291 total commits**:
 > - **67 upstream Canvas `dev/26.4` base port commits** (`bcb266b4..b8fb1e95`, authors Dueris & Toffikk) — MC 26.4-rc-1 port, Paper upstream bumps, AT fixups, and 4 small upstream Canvas commits (`6022b64a`, `31f55e0b`, `43e2e9a5`, `b8fb1e95`).
 > - **224 custom MagnoliaLLC commits** (`5d727285..24839617`, M#001–M#224, authored by RootBeer + `1ccdff76` Extended View Distance).
@@ -35,7 +37,7 @@
 | M#023 | `4200d42e` | PERFORMANCE (`DONE`) | Caches per-`ServerLevel` predicate of entity types with biome spawn costs to skip `NaturalSpawner` lookups |
 | M#024 | `c8e2ce0b` | PERFORMANCE (`DONE`) | Fast-paths `CraftItemStack#hasItemMeta()` without constructing/comparing full `ItemMeta` |
 | M#025 | `d3ae07c6` | PERFORMANCE (`DONE`) | Guards `unpackLootTable(null)` with `this.lootTable != null` in `RandomizableContainerBlockEntity#getItem` |
-| M#026 | `1f73905c` | FEATURE / CUSTOM | Skips `TicketType.PORTAL` chunk loading for non-player entities without player passengers (changes vanilla chunkloader behavior) |
+| M#026 | `1f73905c` | FEATURE / CUSTOM (`SKIP`) | Skips `TicketType.PORTAL` chunk loading for non-player entities without player passengers (changes vanilla chunkloader behavior) — not in this tree (vanilla portal-ticket behavior retained) |
 | M#027 | `f076e559` | FIX (`SKIP`) | Preserves fallback component in `AdventureCodecs` `OBJECT_CONTENTS_MAP_CODEC` (Adventure 5.2+ only; 26.1.2 uses Adventure 4.26.1 without `ObjectComponent#fallback()`) |
 | M#028 | `a383196c` | FIX (`DONE`) | Fixes vehicles retaining stale passengers after cross-region/dismount transitions (`Entity` & `0004-Region-Threading.patch`) |
 | M#029 | `f08f41b6` | FIX (`DONE`) | Lazily creates console `CommandSourceStack` if `input.source.getLevel() == null` in `DedicatedServer` |
@@ -58,15 +60,15 @@
 | M#046 | `3737a0ba` | PERFORMANCE (`DONE`) | Direct slot reads for `PLAIN_CONTAINERS` (Chest/Barrel/Dispenser/Dropper) in `HopperBlockEntity` |
 | M#047 | `cde2a8aa` | FIX (`DONE`) | Moves `Sensor` `TargetingConditions` to per-region `RegionizedWorldData#sensorTargeting` (fixes cross-region mutation) |
 | M#048 | `57e88891` | FIX (`DONE`) | Builds `ArmadilloAi` and `WardenAi` `OneShot` behaviors per brain instead of shared static instances (thread-safety) |
-| M#049 | `1ccdff76` | FEATURE / CUSTOM | Adds Extended View Distance (visual view distance fake chunks) feature (`0006-Extended-View-Distance.patch`) |
-| M#050 | `6e7a817f` | FEATURE / CUSTOM | Fixes fake chunk caching and light in Extended View Distance feature |
-| M#051 | `498b63d2` | FEATURE / CUSTOM | Fixes fake chunk hollowing and build starvation in Extended View Distance feature |
-| M#052 | `eb79a811` | FEATURE / CUSTOM | Speeds up fake chunk shaping in Extended View Distance feature |
+| M#049 | `1ccdff76` | SKIP / N/A | Adds Extended View Distance (visual view distance fake chunks) feature (`0006-Extended-View-Distance.patch`) — not in this tree |
+| M#050 | `6e7a817f` | SKIP / N/A | Fixes fake chunk caching and light in Extended View Distance feature — Extended View Distance is not in this tree |
+| M#051 | `498b63d2` | SKIP / N/A | Fixes fake chunk hollowing and build starvation in Extended View Distance feature — Extended View Distance is not in this tree |
+| M#052 | `eb79a811` | SKIP / N/A | Speeds up fake chunk shaping in Extended View Distance feature — Extended View Distance is not in this tree |
 | M#053 | `1c764caa` | PERFORMANCE (`DONE`) | Indexes `Brain` memory slots (`canvas$memorySlots`) to skip behaviors whose memory checks fail |
 | M#054 | `3e8e2dfc` | FIX (`DONE`) | Keys `Behavior` memory mod-count cache by `Brain` instance (fixes profession-change brain swap mid-loop) |
 | M#055 | `2af30170` | PERFORMANCE (`SKIP`) | Skips no-op `ServerEntity` movement packets once entity is settled (`SETTLED_UPDATES = 60`; skipped: requires 26.2+ `MovementPacket`/`MoveSimulationType` APIs, empty 60-tick heartbeat already filtered in 26.1.2) |
 | M#056 | `8a28265f` | PERFORMANCE (`DONE`) | Checks `enchantment.effects().has(TICK)` before `matchingSlot(slot)` in `EnchantmentHelper` |
-| M#057 | `6a9b28f0` | FEATURE / CUSTOM | Reuses `ThreadLocal<int[][]>` block ID scratch arrays in Extended View Distance fake chunk shaping |
+| M#057 | `6a9b28f0` | SKIP / N/A | Reuses `ThreadLocal<int[][]>` block ID scratch arrays in Extended View Distance fake chunk shaping — Extended View Distance is not in this tree |
 | M#058 | `30b6fc99` | PERFORMANCE (`SKIP`) | Uses indexed `for` loop instead of iterator over `fluidTrackers` in `EntityFluidInteraction` (skipped: 26.1.2 uses `Reference2ObjectArrayMap#get(fluid)` instead of `fluidTrackers` list) |
 | M#059 | `69c62aa8` | PERFORMANCE (`DONE`) | Computes `checkInsideBlocks` pre-check bounding area with scalar coords instead of `AABB` allocations |
 | M#060 | `b483819b` | PERFORMANCE (`DONE`) | Reuses single lazy `CanvasSlotCopy` per `AbstractContainerMenu#broadcastChanges()` |
@@ -80,7 +82,7 @@
 | M#068 | `8e061844` | PERFORMANCE (`DONE`) | Defers entity collision push sync to the next tracker update in `Entity#push` |
 | M#069 | `9efdfe57` | PERFORMANCE (`DONE`) | Avoids syncing `DATA_AIR_SUPPLY_ID` over network for non-`ServerPlayer` entities |
 | M#070 | `eee81340` | PERFORMANCE (`DONE`) | Syncs `Wolf` persistent anger extension only when client copy is about to expire |
-| M#071 | `69024d60` | FEATURE / CUSTOM | Keeps disarmed `TripWireBlock` static (skips shape updates when `DISARMED` is true) |
+| M#071 | `69024d60` | FEATURE / CUSTOM (`SKIP`) | Keeps disarmed `TripWireBlock` static (skips shape updates when `DISARMED` is true) — not in this tree |
 | M#072 | `0b09e6e2` | PERFORMANCE (`DONE`) | Introduces `ReusableLZ4BlockOutputStream` to reuse LZ4 compression buffers across chunk saves |
 | M#073 | `b90ae343` | PERFORMANCE (`DONE`) | Skips players with empty hidden-entity sets when an entity is removed (`CraftPlayer`) |
 | M#074 | `47503041` | PERFORMANCE (`DONE`) | Short-circuits unchanged `AbstractContainerMenu` slots when `lastSlots` & `remoteSlots` both match |
@@ -139,7 +141,7 @@
 | M#127 | `cc2fb48f` | FIX (`DONE`) | Replaces non-thread-safe `IdentityHashMap` `FlowingFluid#shapes` cache with thread-safe map across regions |
 | M#128 | `4e38cef9` | FIX (`DONE`) | Fixes region-threading gaps in advancements, death loot, ender pearls (`CopyOnWriteArrayList`), and `/spreadplayers` |
 | M#129 | `1fb05ee9` | PERFORMANCE (`DONE`) | Rests unchanged `Interaction` and `Display` entities in entity tracker (`0009-Rest-Unchanged-Tracked-Entities.patch`) |
-| M#130 | `21d66139` | SKIP / ALREADY-PRESENT | Rebrands Canvas to Filter (`Brand-Name`, `CanvasVersionFetcher`) — Magnolia rebrand only |
+| M#130 | `21d66139` | SKIP / N/A | Rebrands Canvas to Filter (`Brand-Name`, `CanvasVersionFetcher`) — Magnolia rebrand only |
 | M#131 | `d9d02585` | FIX (`DONE`) | Searches treasure map structures from nearest ring within `WorldBorder` in `ChunkGenerator` |
 | M#132 | `43a84dcb` | FIX (`DONE`) | Fixes patrol, wandering trader, and cat spawn rates per player across regions (`0004-Region-Threading.patch`) |
 | M#133 | `73f7f429` | FIX (`DONE`) | Verifies `belowState.is(this)` before bonemealing lower half of `SmallDripleafBlock` |
@@ -152,7 +154,7 @@
 | M#140 | `8e750c2c` | FIX (`DONE`) | Adds `TickGuard.guard` to `CraftChunk#getHandle(ChunkStatus)` to prevent unsafe cross-region chunk access |
 | M#141 | `ff60f664` | FIX (`DONE`) | Replaces `AsyncCatcher` with `TickGuard.guard` on `CraftPlayer#getSentChunkKeys()` / sent chunk API |
 | M#142 | `42bd4fe3` | FIX (`DONE`) | Returns `CraftOfflinePlayer` respawn location without unsafe cross-region validation |
-| M#143 | `425f5b1a` | SKIP / ALREADY-PRESENT | Uses `world.canvas$loadOrRunAtChunksAsync(blockPos, 2, ...)` to load full stand-up area before async respawn validation — no `getRespawnLocationAsync` API in ZenCanvas 26.1.2 |
+| M#143 | `425f5b1a` | SKIP / N/A | Uses `world.canvas$loadOrRunAtChunksAsync(blockPos, 2, ...)` to load full stand-up area before async respawn validation — no `getRespawnLocationAsync` API in ZenCanvas 26.1.2 |
 | M#144 | `29363a70` | FIX (`DONE`) | Adds `TickGuard.guard` to `CraftInventoryPlayer` mutation methods to prevent cross-region inventory writes |
 | M#145 | `5742ae36` | PERFORMANCE (`DONE`) | Staggers `ActivationRange` entity activation checks (`CHECK_INTERVAL = 4`) |
 | M#146 | `3954b08a` | PERFORMANCE (`DONE`) | Offloads `PlayerDataStorage` disk writes off region threads with `awaitPendingSaves()` on shutdown/save-all |
