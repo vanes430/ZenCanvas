@@ -423,7 +423,7 @@
              entity.valid = false;
              // Folia - region threading - TODO THIS SHIT
 -            if (!(entity instanceof ServerPlayer)) {
-+            if (!(entity instanceof ServerPlayer) && io.canvasmc.canvas.util.ViewerVisibility.release(entity.getUUID())) { // Canvas - optimize visibility api
++            if (!(entity instanceof ServerPlayer) && io.canvasmc.canvas.util.HeldVisibility.release(entity.getUUID())) { // Canvas - optimize visibility api
                  for (ServerPlayer player : ServerLevel.this.server.getPlayerList().players) { // Paper - call onEntityRemove for all online players
                      player.getBukkitEntity().onEntityRemove(entity);
                  }
