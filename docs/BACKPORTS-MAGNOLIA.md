@@ -39,7 +39,7 @@
 | M#027 | `f076e559` | FIX (`SKIP`) | Preserves fallback component in `AdventureCodecs` `OBJECT_CONTENTS_MAP_CODEC` (Adventure 5.2+ only; 26.1.2 uses Adventure 4.26.1 without `ObjectComponent#fallback()`) |
 | M#028 | `a383196c` | FIX (`DONE`) | Fixes vehicles retaining stale passengers after cross-region/dismount transitions (`Entity` & `0004-Region-Threading.patch`) |
 | M#029 | `f08f41b6` | FIX (`DONE`) | Lazily creates console `CommandSourceStack` if `input.source.getLevel() == null` in `DedicatedServer` |
-| M#030 | `f29773ff` | PERFORMANCE (`IN REVIEW`, PR #44, issue #36) | Bitmask-indexes `PoiType` per `PoiChunk`/`PoiSection` (`PoiTypeMasks`) to skip non-matching POI sections (deferred: 6 files, 695+/39- multi-system POI refactor) |
+| M#030 | `f29773ff` | PERFORMANCE (`DONE`, PR #44, issue #36) | Bitmask-indexes `PoiType` per `PoiChunk`/`PoiSection` (`PoiTypeMasks`) to skip non-matching POI sections |
 | M#031 | `4a3c4fe6` | PERFORMANCE (`DONE`) | Replaces class-map lookups in `ChunkEntitySlices`/`EntityLookup` with `EntityClassIndex` array indexing |
 | M#032 | `276e7d94` | PERFORMANCE (`DONE`) | Skips mob cap counting on ticks where `NaturalSpawner.canvas$anySpawnDue(...)` is false |
 | M#033 | `dfaf1b37` | PERFORMANCE (`DONE`) | Tracks per-chunk `short[]` ticking block counts to skip empty sections during random ticks |
@@ -72,11 +72,11 @@
 | M#060 | `b483819b` | PERFORMANCE (`DONE`) | Reuses single lazy `CanvasSlotCopy` per `AbstractContainerMenu#broadcastChanges()` |
 | M#061 | `e093796b` | PERFORMANCE (`DONE`) | Reuses per-region `visited` set and `SlopeDistanceNodeDeque` in `FlowingFluid` slope search |
 | M#062 | `38ae8fee` | PERFORMANCE (`DONE`) | Tracks `canvas$neighborDanger` per section to skip pathfinding neighbor danger scans when none exist |
-| M#063 | `e2e8290c` | PERFORMANCE (`IN REVIEW`, PR #45, issue #37) | Tracks `PatchedDataComponentMap` / `EntityEquipment` dirty state to skip unchanged equipment checks (deferred: 9 files, 380+/4- multi-system `StackHolders` subsystem) |
-| M#064 | `5c62e6c6` | PERFORMANCE (`IN REVIEW`, PR #45, issue #37) | Memoizes failed `HopperBlockEntity` push/pull transfers until source or destination container changes (deferred: 6 files, 350+/6-, depends on M#063 `StackHolders`) |
+| M#063 | `e2e8290c` | PERFORMANCE (`DONE`, PR #45, issue #37) | Tracks `PatchedDataComponentMap` / `EntityEquipment` dirty state to skip unchanged equipment checks |
+| M#064 | `5c62e6c6` | PERFORMANCE (`DONE`, PR #45, issue #37) | Memoizes failed `HopperBlockEntity` push/pull transfers until source or destination container changes |
 | M#065 | `7d1cadd7` | PERFORMANCE (`DONE`) | Caches resolved target container on `HopperBlockEntity` while the target block state holds |
 | M#066 | `6d4e37ba` | PERFORMANCE (`DONE`) | Adds `ChunkEntitySlices#canvas$noneOfClass` to skip hopper container-entity searches on empty chunks |
-| M#067 | `ba145895` | PERFORMANCE (`IN REVIEW`, PR #40, issue #35) | Skips travel/physics for resting entities while supporting/surrounding chunk sections remain unchanged (ported with M#102 `db6fd381`; adapted for 26.1.2 — no `FRICTION_MODIFIER`/`AIR_DRAG_MODIFIER`, tracks `shouldDiscardFriction()`/`getEffectiveGravity()`) |
+| M#067 | `ba145895` | PERFORMANCE (`DONE (adapted)`, PR #40, issue #35) | Skips travel/physics for resting entities while supporting/surrounding chunk sections remain unchanged (ported with M#102 `db6fd381`; adapted for 26.1.2 — no `FRICTION_MODIFIER`/`AIR_DRAG_MODIFIER`, tracks `shouldDiscardFriction()`/`getEffectiveGravity()`) |
 | M#068 | `8e061844` | PERFORMANCE (`DONE`) | Defers entity collision push sync to the next tracker update in `Entity#push` |
 | M#069 | `9efdfe57` | PERFORMANCE (`DONE`) | Avoids syncing `DATA_AIR_SUPPLY_ID` over network for non-`ServerPlayer` entities |
 | M#070 | `eee81340` | PERFORMANCE (`DONE`) | Syncs `Wolf` persistent anger extension only when client copy is about to expire |
@@ -111,7 +111,7 @@
 | M#099 | `f240cbf8` | PERFORMANCE (`DONE`) | Uses section palette predicates to skip block searches (`RemoveBlockGoal`, sensors) through sections that cannot hold target blocks |
 | M#100 | `afdf304e` | FIX (`DONE`) | Deduplicates logging/kicking on bursts of out-of-order keepalive responses in `ServerCommonPacketListenerImpl` |
 | M#101 | `6764f9db` | PERFORMANCE (`DONE`) | Skips physics for resting `ItemEntity` and caches `SignBlockEntity` update tag until changed |
-| M#102 | `db6fd381` | FIX (`IN REVIEW`, PR #40, issue #35) | Tracks `canvas$changes` on `LevelChunkSection`/`PalettedContainer` to wake resting mobs on direct section writes/swaps (ported together with M#067) |
+| M#102 | `db6fd381` | FIX (`DONE`, PR #40, issue #35) | Tracks `canvas$changes` on `LevelChunkSection`/`PalettedContainer` to wake resting mobs on direct section writes/swaps (ported together with M#067) |
 | M#103 | `5e11676b` | FIX (`DONE`) | Reads region `TickRegionScheduler` game time instead of `level().getGameTime()` in `Wolf#canvas$syncAnger` (fix for M#070) |
 | M#104 | `79b782f9` | FIX (`DONE`) | Copy-on-write `RecipeManager#recipes` so region threads never observe concurrent recipe map mutations |
 | M#105 | `85c1cda0` | FEATURE / CUSTOM (`DONE`) | Adds custom `PermissionResolver` API (`0002-Permission-Resolver.patch`) |
@@ -144,7 +144,7 @@
 | M#132 | `43a84dcb` | FIX (`DONE`) | Fixes patrol, wandering trader, and cat spawn rates per player across regions (`0004-Region-Threading.patch`) |
 | M#133 | `73f7f429` | FIX (`DONE`) | Verifies `belowState.is(this)` before bonemealing lower half of `SmallDripleafBlock` |
 | M#134 | `51701060` | SKIP / ALREADY-PRESENT | Bumps Netty BOM to `4.2.21.Final` (superseded by M#213 `696f9519` -> `4.2.22.Final`) |
-| M#135 | `c21bfa6d` | FIX (`IN REVIEW`, PR #47, issue #39) | Serializes entity visibility changes per viewer and target across regions (`0004-Region-Threading.patch`, `ChunkMap`) (deferred: ~700 lines across base patches, `ViewerVisibility`, `ChunkMap`, `CraftPlayer` — multi-subsystem visibility/tab-list rework) |
+| M#135 | `c21bfa6d` | FIX (`DONE`, PR #47, issue #39) | Serializes entity visibility changes per viewer and target across regions (`0004-Region-Threading.patch`, `ChunkMap`) |
 | M#136 | `8dd4ab0e` | FIX (`DONE`) | Introduces `PostedWrites` to preserve packet ordering when `Connection` drains queued writes on Netty event loop (fix for M#075/M#084) |
 | M#137 | `83b9738d` | FIX (`DONE`) | Consumes `RespawnAnchorBlock` charge on the anchor's owning region instead of player's destination region |
 | M#138 | `c329b6a4` | FIX (`DONE`) | Preserves entity rotation when teleported via `/tp` without explicit rotation (`TeleportCommand`) |
@@ -156,7 +156,7 @@
 | M#144 | `29363a70` | FIX (`DONE`) | Adds `TickGuard.guard` to `CraftInventoryPlayer` mutation methods to prevent cross-region inventory writes |
 | M#145 | `5742ae36` | PERFORMANCE (`DONE`) | Staggers `ActivationRange` entity activation checks (`CHECK_INTERVAL = 4`) |
 | M#146 | `3954b08a` | PERFORMANCE (`DONE`) | Offloads `PlayerDataStorage` disk writes off region threads with `awaitPendingSaves()` on shutdown/save-all |
-| M#147 | `ecc7fd50` | PERFORMANCE (`IN REVIEW`, PR #46, issue #38) | Replaces world-wide regionizer lock with per-region `ReentrantKeyLock` and `ConcurrentChainedLong2ReferenceHashTable` (deferred: ~550 lines, core regionizer locking rework) |
+| M#147 | `ecc7fd50` | PERFORMANCE (`DONE`, PR #46, issue #38) | Replaces world-wide regionizer lock with per-region `ReentrantKeyLock` and `ConcurrentChainedLong2ReferenceHashTable` |
 | M#148 | `67f218d0` | FIX (`DONE`) | Looks up profiled region's split successor by section key (`sectionChunkShift`) in `SchedulerUtil.onRegionSplit` |
 | M#149 | `c790c353` | FIX (`DONE`) | Resolves Canvas `RegionizedWorldData` from `regionData` instead of `TickRegionScheduler.getCurrentRegionizedWorldData()` in `CanvasRegionizedWorldData` |
 | M#150 | `66d5d63d` | FIX (`DONE`) | Caches `RegionizedWorldData`'s Canvas data from its own `regionData` via `CanvasRegionizedWorldData.getWorldData` |
@@ -185,7 +185,7 @@
 | M#173 | `6714c57c` | FIX (`DONE`) | Tracks `successors` on `ScheduledHandleTickState` to preserve region pause/sprint across merges and splits |
 | M#174 | `f725c14c` | SKIP / ALREADY-PRESENT | Reverts M#034 (`83bf395b`) `canvas$worldState` caching on `BlockEntity` (reads from chunk again) |
 | M#175 | `99a237d1` | FIX (`DONE`) | Copies `EntityRegionTransferState` and fixes post-teleport/portal events for entities copied across regions |
-| M#176 | `c5a2bb6e` | FIX (`IN REVIEW`, PR #41, issue #34) | Hardens world unload safety for entities moving into or out of an unloading world — unload marking (`canvas$unloading`), second player scan, place-back, shutdown claiming, teleport refusal and respawn fallback |
+| M#176 | `c5a2bb6e` | FIX (`DONE`, PR #41, issue #34) | Hardens world unload safety for entities moving into or out of an unloading world — unload marking (`canvas$unloading`), second player scan, place-back, shutdown claiming, teleport refusal and respawn fallback |
 | M#177 | `b801c23d` | FIX (`DONE`) | Sets `invalidPlayerWorld[0] = true` in `PrepareSpawnTask` to spawn players whose saved world is gone at main world spawn |
 | M#178 | `2ee48f62` | FIX (`DONE`) | Tracks `Entity#canvas$placing` to refuse re-entrant teleports triggered while an entity is being placed |
 | M#179 | `5a58cfc6` | SKIP / N/A | Locks and region-checks `MapItemSavedData#tickOnCursor` — our Paper base predates the map holder rework (PaperMC/Paper#14534); `tickOnCursor` does not exist here |
