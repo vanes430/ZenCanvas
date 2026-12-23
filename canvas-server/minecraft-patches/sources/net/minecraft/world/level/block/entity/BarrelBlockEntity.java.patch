@@ -1,5 +1,31 @@
 --- a/net/minecraft/world/level/block/entity/BarrelBlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BarrelBlockEntity.java
+@@ -60,14 +_,14 @@
+     // CraftBukkit end
+     private static final Component DEFAULT_NAME = Component.translatable("container.barrel");
+     // Purpur start - Barrels and enderchests 6 rows
+-    private NonNullList<ItemStack> items = NonNullList.withSize(switch (io.canvasmc.canvas.GlobalConfiguration.getInstance().purpurContainers.barrelRows) {
++    private NonNullList<ItemStack> items = io.canvasmc.canvas.world.inventory.TrackedStackList.withSize(switch (io.canvasmc.canvas.GlobalConfiguration.getInstance().purpurContainers.barrelRows) {
+         case 6 -> 54;
+         case 5 -> 45;
+         case 4 -> 36;
+         case 2 -> 18;
+         case 1 -> 9;
+         default -> 27;
+-    }, ItemStack.EMPTY);
++    }); // Canvas - optimize hoppers
+     // Purpur end - Barrels and enderchests 6 rows
+     public final ContainerOpenersCounter openersCounter = new ContainerOpenersCounter() {
+         // Paper start - delay open/close callbacks
+@@ -119,7 +_,7 @@
+     @Override
+     protected void loadAdditional(final ValueInput input) {
+         super.loadAdditional(input);
+-        this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
++        this.items = io.canvasmc.canvas.world.inventory.TrackedStackList.withSize(this.getContainerSize()); // Canvas - optimize hoppers
+         if (!this.tryLoadLootTable(input)) {
+             ContainerHelper.loadAllItems(input, this.items);
+         }
 @@ -170,6 +_,7 @@
  
      @Override
