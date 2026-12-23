@@ -782,8 +782,17 @@
                      if (!destination.removePendingTeleport(pendingTeleport)) {
                          // shutdown logic placed the entity already, and we are shutting down - do nothing to ensure
                          // we do not produce any errors here
-@@ -4273,6 +_,9 @@
+@@ -4271,8 +_,18 @@
+                         ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL,
+                         teleportHoldId
                      );
++
++                    // the destination started unloading since, or is deciding to right now, and its last tick runs this
++                    if (destination.canvas$unloading && canvas$canPlaceBack(passengerTree)) {
++                        pendingTeleport.placeBack().run();
++                        return;
++                    }
++
                      List<EntityTreeNode> fullTree = passengerTree.getFullTree();
                      for (EntityTreeNode node : fullTree) {
 +                        // a teleport set off by placing it would leave the placing half done
@@ -792,7 +801,7 @@
                          node.root.placeSingleSync(originWorld, destination, node, teleportFlags, respawning); // Canvas - region threading
                      }
  
-@@ -4285,12 +_,46 @@
+@@ -4285,16 +_,51 @@
                          node.root.postChangeDimension();
                      }
  
@@ -830,7 +839,7 @@
 +        if (destination.canvas$unloadTicket.isPresent()) {
 +
 +            // destination world is unloading, we need to abort this,
-+            // the shutdown thread will clean up anything but players for us
++            // the shutdown thread saves what cannot go back
 +
 +            this.abortPlaceInAsync(destination, posChunk, teleportHoldId, pendingTeleport, passengerTree);
 +            return;
@@ -838,7 +847,27 @@
 +        // Canvas end - region threading
  
          if ((teleportFlags & TELEPORT_FLAG_LOAD_CHUNK) != 0L) {
-             destination.loadChunksForMoveAsync(
+-            destination.loadChunksForMoveAsync(
+-                this.getBoundingBox(), ca.spottedleaf.concurrentutil.util.Priority.HIGHER,
++            final AABB boundingBox = this.getBoundingBox(); // Canvas - region threading
++            final Runnable loadChunks = () -> destination.loadChunksForMoveAsync( // Canvas - region threading
++                boundingBox, ca.spottedleaf.concurrentutil.util.Priority.HIGHER, // Canvas - region threading
+                 (chunkList) -> {
+                     for (net.minecraft.world.level.chunk.ChunkAccess chunk : chunkList) {
+                         destination.moonrise$getChunkTaskScheduler().chunkHolderManager.addTicketAtLevel(
+@@ -4306,6 +_,12 @@
+                     scheduleEntityJoin.run();
+                 }
+             );
++            // a world shutdown passes every ownership check, so it leaves a live world's chunk loads to the global tick
++            if (ca.spottedleaf.moonrise.common.util.TickThread.isShutdownThread()) {
++                io.papermc.paper.threadedregions.RegionizedServer.getInstance().addTask(loadChunks);
++            } else {
++                loadChunks.run();
++            }
+         } else {
+             scheduleEntityJoin.run();
+         }
 @@ -4329,9 +_,15 @@
          this.mainSupportingBlockPos = Optional.empty();
          // this is copied from teleportSetPosition
@@ -863,7 +892,7 @@
          copy.restoreFrom(this);
          copy.transform(pos, yaw, pitch, velocity);
          // vanilla code used to call remove _after_ copying, and some stuff is required to be after copy - so add hook here
-@@ -4395,6 +_,76 @@
+@@ -4395,6 +_,91 @@
          return copy;
      }
  
@@ -880,9 +909,24 @@
 +            teleportHoldId
 +        );
 +
-+        if (passengerTree.hasPlayer() && destination.removePendingTeleport(pendingTeleport)) {
++        if (canvas$canPlaceBack(passengerTree) && destination.removePendingTeleport(pendingTeleport)) {
 +            pendingTeleport.placeBack().run();
 +        }
++    }
++
++    // nothing goes back during a stop, which completes every pending teleport where it was going, and a tree
++    // without players only goes back to a world that is not unloading
++    public static boolean canvas$canPlaceBack(final EntityTreeNode passengerTree) {
++        if (io.papermc.paper.threadedregions.RegionShutdownThread.haveRegionsHalted()) {
++            return false;
++        }
++
++        if (passengerTree.hasPlayer()) {
++            return true;
++        }
++
++        final io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState transferState = passengerTree.root.getRegionTransferState();
++        return transferState != null && !transferState.getOrigin().level().canvas$unloadTicket.isPresent();
 +    }
 +
 +    public final void placeBackAsync(
@@ -972,6 +1016,15 @@
          if (!ServerLevel.isInSpawnableBounds(new BlockPos(ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockX(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockY(pos), ca.spottedleaf.moonrise.common.util.CoordinateUtils.getBlockZ(pos)))) {
              throw new TeleportValidationException("Destination pos not in spawnable bounds");
          }
+@@ -4418,7 +_,7 @@
+         }
+         this.getBukkitEntity(); // force bukkit entity to be created before TPing
+ 
+-        if (destination.canvas$unloadTicket.isPresent()) {
++        if (destination.canvas$unloading) {
+             // destination world unload propagated, do not teleport
+             throw new TeleportValidationException("Destination world is marked for unload");
+         }
 @@ -4431,7 +_,8 @@
                  entity.getBukkitEntity(); // force bukkit entity to be created before TPing
              }
@@ -1000,7 +1053,7 @@
      public static class TeleportValidationException extends IllegalStateException {
          private final String reason;
  
-@@ -4467,10 +_,16 @@
+@@ -4467,11 +_,23 @@
      public final boolean teleportAsync(ServerLevel destination, Vec3 pos, @Nullable Float yaw, @Nullable Float pitch, @Nullable Vec3 velocity,
                                         org.bukkit.event.player.PlayerTeleportEvent.TeleportCause cause, long teleportFlags,
                                         java.util.function.Consumer<Entity> teleportComplete, boolean callEvents) {
@@ -1015,8 +1068,15 @@
          } catch (TeleportValidationException ignored) {
 +            clearRegionTransferState();
              return false;
++        } catch (final IllegalStateException thrown) {
++            // a refusal thrown on the entity's own thread ends the plugin teleport that set the state
++            if (ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this) && getRegionTransferState() instanceof io.canvasmc.canvas.threadedregions.entities.EntityRegionTransferState.PluginTeleportAsyncState) {
++                clearRegionTransferState();
++            }
++            throw thrown;
          } // else | we passed first go
          // TODO - all teleport events things actually go HERE
+         // when we call events, they need to allow destination modification but also need to account
 @@ -4483,11 +_,12 @@
          //     (i.e wrong tick thread, entity removed, or any other check it made before) then
          //     the code needs to throw an exception." - SpottedLeaf
@@ -1035,7 +1095,7 @@
          final io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType teleportType =
              isSameRegion ? io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType.SAME_REGION :
                  (destination == this.level() ? io.canvasmc.canvas.event.EntityTeleportAsyncEvent.TeleportType.CROSS_REGION :
-@@ -4499,25 +_,113 @@
+@@ -4499,25 +_,119 @@
              io.canvasmc.canvas.event.EntityTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0;
          if (shouldCallEvents) {
              // we have listeners, call
@@ -1073,6 +1133,12 @@
 +            final boolean wasSameRegion = isSameRegion;
 +            // recheck same region after events are called, position might be changed
 +            isSameRegion = isIsSameRegion(destination, pos, teleportFlags);
++
++            // an unload that started during the event is not the listener's doing
++            if (destination.canvas$unloading) {
++                clearRegionTransferState();
++                return false;
++            }
 +
              // if plugin did something funky, kill
 -            canvas$ensureCanTeleportAsync(destination, pos, teleportFlags);
@@ -1197,7 +1263,7 @@
  
          for (EntityTreeNode node : fullPassengerTree) {
              node.root.preChangeDimension();
-@@ -4582,8 +_,8 @@
+@@ -4582,28 +_,46 @@
          for (EntityTreeNode node : fullPassengerTree) {
              node.root = node.root.transformForAsyncTeleport(destination, pos, yaw, pitch, velocity);
              // Canvas start - region threading
@@ -1208,10 +1274,10 @@
                  displayedScreen.setTrue();
              }
              // Canvas end - region threading
-@@ -4591,19 +_,37 @@
+         }
  
          // Canvas start - region threading
-         final ServerLevel finalLevelDest = destination;
+-        final ServerLevel finalLevelDest = destination;
 -        final Vec3 finalPos = pos;
 -        final Float finalYaw = yaw;
 -        final Float finalPitch = pitch;
@@ -1223,13 +1289,14 @@
 -            if (callEvents && io.canvasmc.canvas.event.EntityPostTeleportAsyncEvent.getHandlerList().getRegisteredListeners().length > 0) {
 -                org.bukkit.Location bukkitFrom = new org.bukkit.Location(originWorld.getWorld(), currPos.x, currPos.y, currPos.z, this.getYRot(), this.getXRot());
 -                org.bukkit.Location bukkitTo = new org.bukkit.Location(finalLevelDest.getWorld(), finalPos.x, finalPos.y, finalPos.z, finalYaw == null ? 0 : finalYaw, finalPitch == null ? 0 : finalPitch);
++            // a place-back clears the state before it places the entity
++            final boolean placedBack = entity.getRegionTransferState() == null;
++
 +            // reset the teleporting fields, we finished the teleport
 +            entity.clearRegionTransferState();
 +
 +            // the entity is sent back instead if the destination unloads, and the completion may move it again
 +            final org.bukkit.Location bukkitTo = new org.bukkit.Location(entity.level().getWorld(), entity.getX(), entity.getY(), entity.getZ(), entity.getYRot(), entity.getXRot());
-+
-+            final boolean placedBack = entity.level() != finalLevelDest;
 +
 +            // we need to check if the entity displayed the loading screen, the place-back refreshed a sent-back player
 +            if (!placedBack && entity instanceof ServerPlayer serverPlayer && displayedScreen.isTrue()) {
@@ -1335,16 +1402,19 @@
                      ca.spottedleaf.concurrentutil.util.Priority.HIGH,
                      (chunks) -> {
                          BlockUtil.FoundRectangle portal =
-@@ -4875,6 +_,9 @@
-         if (to != null && to.canvas$unloadTicket.isPresent()) {
-             throw new TeleportValidationException("Destination world is marked for unload");
+@@ -4872,8 +_,11 @@
+                 entity.canvas$ensureCanPortalAsync(to, true, true);
+             }
          }
+-        if (to != null && to.canvas$unloadTicket.isPresent()) {
++        if (to != null && to.canvas$unloading) {
+             throw new TeleportValidationException("Destination world is marked for unload");
++        }
 +        if (to != null && !((ServerLevel) this.level).isAllowedToEnterPortal(to)) {
 +            throw new TeleportValidationException("Not allowed to enter portal(gamerule?)");
-+        }
+         }
      }
      // Canvas end - region threading
- 
 @@ -4882,6 +_,17 @@
  
      }
@@ -1381,7 +1451,16 @@
                  this.getBukkitEntity(), originWorld.getWorld(), destination.getWorld(),
                  switch (type) {
                      case END -> org.bukkit.PortalType.ENDER;
-@@ -4918,6 +_,10 @@
+@@ -4914,10 +_,19 @@
+ 
+             destination = ((org.bukkit.craftbukkit.CraftWorld) portalAsyncEvent.getTo()).getHandle();
+ 
++            // an unload that started during the event is not the listener's doing
++            if (destination.canvas$unloading) {
++                return false;
++            }
++
+             // if a plugin did a stupid, kill
              canvas$ensureCanPortalAsync(destination, takePassengers);
          }
          final ServerLevel finalDestination = destination;
@@ -1423,6 +1502,16 @@
          // Canvas end - region threading
  
          // first, remove entity/passengers from world
+@@ -4938,6 +_,9 @@
+         for (EntityTreeNode node : fullPassengerTree) {
+             node.root.preChangeDimension();
+             node.root.prePortalLogic(originWorld, destination, type);
++            if (node.root != this && node.root instanceof ServerPlayer) {
++                node.root.setRegionTransferState(getRegionTransferState());
++            }
+         }
+ 
+         for (EntityTreeNode node : fullPassengerTree) {
 @@ -4946,12 +_,22 @@
              // set portal cooldown
              node.root.setPortalCooldown();
@@ -1448,16 +1537,31 @@
          // ensure the region is always ticking in case of a shutdown
          // otherwise, the shutdown will not be able to complete the shutdown as it requires a ticking region
          Long teleportHoldId = Long.valueOf(TELEPORT_HOLD_TICKET_GEN.getAndIncrement());
-@@ -4961,7 +_,7 @@
+@@ -4961,9 +_,22 @@
              teleportHoldId
          );
  
 -        ServerLevel.PendingTeleport beforeFindDestination = new ServerLevel.PendingTeleport(passengerTree, initialPosition);
-+        final ServerLevel.PendingTeleport beforeFindDestination = new ServerLevel.PendingTeleport(passengerTree, initialPosition, () -> passengerTree.root.placeBackAsync(passengerTree, Entity.TELEPORT_FLAG_LOAD_CHUNK, false, null));
++        final ServerLevel.PendingTeleport beforeFindDestination = new ServerLevel.PendingTeleport(passengerTree, initialPosition, () -> { // Canvas - region threading
++            originWorld.moonrise$getChunkTaskScheduler().chunkHolderManager.removeTicketAtLevel(
++                TicketType.TELEPORT_HOLD_TICKET, initialPositionChunk,
++                ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL,
++                teleportHoldId
++            );
++            passengerTree.root.placeBackAsync(passengerTree, Entity.TELEPORT_FLAG_LOAD_CHUNK, false, null);
++        });
          originWorld.pushPendingTeleport(beforeFindDestination);
  
++        // an unload of the destination that began since the checks above may not have seen this trip
++        if (finalDestination.canvas$unloading && originWorld.removePendingTeleport(beforeFindDestination)) {
++            beforeFindDestination.placeBack().run();
++            return true;
++        }
++
          ca.spottedleaf.concurrentutil.completable.CallbackCompletable<TeleportTransition> portalInfoCompletable
-@@ -4978,6 +_,24 @@
+             = new ca.spottedleaf.concurrentutil.completable.CallbackCompletable<>();
+ 
+@@ -4978,6 +_,29 @@
                  ca.spottedleaf.moonrise.patches.chunk_system.scheduling.ChunkHolderManager.MAX_TICKET_LEVEL,
                  teleportHoldId
              );
@@ -1477,18 +1581,23 @@
 +                info.yRot(),
 +                info.xRot()
 +            ));
++            for (final EntityTreeNode node : fullPassengerTree) {
++                if (node.root != passengerTree.root && node.root instanceof ServerPlayer) {
++                    node.root.setRegionTransferState(passengerTree.root.getRegionTransferState());
++                }
++            }
 +
 +            // Canvas end - region threading
              // adjust passenger tree to final pos/rot/speed
              for (EntityTreeNode node : fullPassengerTree) {
                  node.root.transform(info);
-@@ -4988,21 +_,28 @@
+@@ -4988,21 +_,31 @@
                  originWorld, finalDestination, Entity.TELEPORT_FLAG_LOAD_CHUNK | (takePassengers ? Entity.TELEPORT_FLAG_TELEPORT_PASSENGERS : 0L), // Canvas - region threading
                  passengerTree,
                  (Entity teleported) -> {
 -                    if (info.postTeleportTransition() != null) {
-+                    // sent back if the destination unloaded, so it never went through
-+                    final boolean placedBack = teleported.level() != finalDestination;
++                    // a place-back clears the state before it places the entity, so it never went through
++                    final boolean placedBack = teleported.getRegionTransferState() == null;
 +                    if (!placedBack && info.postTeleportTransition() != null) {
                          info.postTeleportTransition().onTransition(teleported);
                      }
@@ -1497,7 +1606,9 @@
 -                    this.canvas$teleportingToDimension = null;
 -                    this.canvas$lastTeleportOrigin = null;
 -                    // Canvas end - region threading
-+                    teleported.clearRegionTransferState(); // Canvas - region threading
++                    for (final EntityTreeNode node : fullPassengerTree) {
++                        node.root.clearRegionTransferState();
++                    }
                      if (teleportComplete != null) {
 -                        teleportComplete.accept(teleported);
 +                        teleportComplete.accept(placedBack ? null : teleported);
@@ -1509,6 +1620,7 @@
 +                    // can remove the entity for any reason(e.g. teleport out of region)
 +
 +                    if (
++                        !placedBack &&
 +                        !teleported.isRemoved() &&
 +                        ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(teleported) &&
 +                        io.canvasmc.canvas.event.EntityPostPortalAsyncEvent.getHandlerList().getRegisteredListeners().length > 0
