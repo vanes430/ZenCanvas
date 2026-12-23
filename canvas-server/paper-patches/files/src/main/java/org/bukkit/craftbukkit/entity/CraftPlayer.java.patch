@@ -1,17 +1,156 @@
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-@@ -237,8 +_,8 @@
+@@ -236,9 +_,9 @@
+     private long lastPlayed = 0;
      private boolean hasPlayedBefore = false;
      private final ConversationTracker conversationTracker = new ConversationTracker();
-     private final Map<UUID, it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<WeakReference<Plugin>>> invertedVisibilityEntities = new java.util.concurrent.ConcurrentHashMap<>(); // Canvas - fix folia visibility api
+-    private final Map<UUID, it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<WeakReference<Plugin>>> invertedVisibilityEntities = new java.util.concurrent.ConcurrentHashMap<>(); // Canvas - fix folia visibility api
 -    private final Set<UUID> unlistedEntities = new HashSet<>(); // Paper - Add Listing API for Player
 -    private static final WeakHashMap<Plugin, WeakReference<Plugin>> pluginWeakReferences = new WeakHashMap<>();
++    private final io.canvasmc.canvas.util.ViewerVisibility invertedVisibilityEntities = new io.canvasmc.canvas.util.ViewerVisibility(); // Canvas - fix folia visibility api
 +    private final Set<UUID> unlistedEntities = java.util.concurrent.ConcurrentHashMap.newKeySet(); // Paper - Add Listing API for Player // Canvas - fix folia visibility api
 +    private static final Map<Plugin, WeakReference<Plugin>> pluginWeakReferences = java.util.Collections.synchronizedMap(new WeakHashMap<>()); // Canvas - fix folia visibility api
      private int hash = 0;
      private double health = 20;
      private boolean scaledHealth = false;
-@@ -1931,7 +_,7 @@
+@@ -1878,50 +_,98 @@
+         if (this.getHandle().connection == null) return;
+         if (this.equals(entity)) return;
+ 
+-        boolean shouldHide;
+-        if (entity.isVisibleByDefault()) {
+-            shouldHide = this.addInvertedVisibility(plugin, entity);
+-        } else {
+-            shouldHide = this.removeInvertedVisibility(plugin, entity);
+-        }
++        boolean shouldHide = this.changeVisibility(plugin, entity, false); // Canvas - fix folia visibility api
+ 
+         if (shouldHide) {
+             this.untrackAndHideEntity(entity);
+         }
+     }
+ 
+-    private boolean addInvertedVisibility(@Nullable Plugin plugin, org.bukkit.entity.Entity entity) {
+-        // Canvas start - fix folia visibility api
+-        final UUID uuid = entity.getUniqueId();
+-
+-        it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<WeakReference<Plugin>> set =
+-            invertedVisibilityEntities.get(uuid);
+-
+-        if (set != null) {
+-            set.add(CraftPlayer.getPluginWeakReference(plugin));
+-            return false;
+-        }
+-
+-        it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<WeakReference<Plugin>> newSet =
+-            new it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<>();
+-
+-        newSet.add(CraftPlayer.getPluginWeakReference(plugin));
+-
+-        it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<WeakReference<Plugin>> existing =
+-            invertedVisibilityEntities.putIfAbsent(uuid, newSet);
+-
+-        if (existing != null) {
+-            existing.add(CraftPlayer.getPluginWeakReference(plugin));
+-            return false;
+-        }
+-
+-        if (!(entity instanceof Player)) { // Canvas - optimize visibility api
+-            io.canvasmc.canvas.util.ViewerVisibility.held(uuid);
+-        }
+-        // Canvas end - fix folia visibility api
+-
+-        return true;
+-    }
++    // Canvas start - fix folia visibility api
++    private boolean changeVisibility(@Nullable Plugin plugin, org.bukkit.entity.Entity entity, boolean visible) {
++        final boolean changed = this.invertedVisibilityEntities.change(entity.getUniqueId(), visible, entity::isVisibleByDefault, () -> CraftPlayer.getPluginWeakReference(plugin), shown -> this.sendInfo(entity, shown));
++        if (changed && !(entity instanceof Player)) { // Canvas - optimize visibility api
++            io.canvasmc.canvas.util.HeldVisibility.held(entity.getUniqueId());
++        }
++        return changed;
++    }
++
++    private boolean resetVisibility(org.bukkit.entity.Entity entity, boolean visible) {
++        return this.invertedVisibilityEntities.reset(entity.getUniqueId(), visible, shown -> this.sendInfo(entity, shown));
++    }
++
++    private void sendInfo(org.bukkit.entity.Entity entity, boolean visible) {
++        if (!(entity instanceof CraftPlayer player)) {
++            return;
++        }
++
++        final ServerPlayer other = player.getHandle();
++        if (visible) {
++            if (!other.hasDisconnected()) {
++                this.getHandle().connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(other), this.getHandle()));
++            }
++        } else {
++            this.getHandle().connection.send(new ClientboundPlayerInfoRemovePacket(List.of(other.getUUID())));
++        }
++    }
++
++    public void sendJoiningInfo(ServerPlayer joining, ClientboundPlayerInfoUpdatePacket packet) {
++        this.invertedVisibilityEntities.apply(joining.getUUID(), () -> joining.visibleByDefault, visible -> {
++            if (this.getHandle() == joining || visible) {
++                this.getHandle().connection.send(this.isListed(joining.getBukkitEntity()) ? packet : ClientboundPlayerInfoUpdatePacket.createSinglePlayerInitializing(joining, false));
++            }
++
++            return true;
++        });
++    }
++
++    public void recheckJoinInfo(ServerPlayer other, com.mojang.authlib.GameProfile profile) {
++        this.invertedVisibilityEntities.apply(other.getUUID(), () -> other.visibleByDefault, visible -> {
++            if (other.hasDisconnected() || !visible) {
++                this.getHandle().connection.send(new ClientboundPlayerInfoRemovePacket(List.of(other.getUUID())));
++            } else if (other.getGameProfile() != profile) {
++                this.sendProfile(other);
++            }
++
++            return true;
++        });
++    }
++
++    private boolean sendProfileInfo(ServerPlayer other, boolean add) {
++        final boolean self = this.getHandle() == other;
++        final boolean visible = this.invertedVisibilityEntities.apply(other.getUUID(), () -> other.visibleByDefault, shown -> {
++            if (self || shown) {
++                if (add) {
++                    this.sendProfile(other);
++                } else {
++                    this.getHandle().connection.send(new ClientboundPlayerInfoRemovePacket(List.of(other.getUUID())));
++                }
++            }
++
++            return true;
++        });
++
++        return self || visible;
++    }
++
++    private void sendProfile(ServerPlayer other) {
++        final ClientboundPlayerInfoUpdatePacket packet = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(other), this.getHandle());
++        final ClientboundPlayerInfoUpdatePacket.Entry entry = packet.entries().getFirst();
++        final ClientboundPlayerInfoUpdatePacket profile = new ClientboundPlayerInfoUpdatePacket(packet.actions(), new ClientboundPlayerInfoUpdatePacket.Entry(entry.profile().id(), entry.profile(), entry.listed(), entry.latency(), entry.gameMode(), entry.displayName(), entry.showHat(), entry.listOrder(), entry.chatSession()));
++        this.getHandle().connection.send(new ClientboundPlayerInfoRemovePacket(List.of(other.getUUID())));
++        this.getHandle().connection.send(profile);
++    }
++
++    public void sendQuittingInfo(ServerPlayer quitting, ClientboundPlayerInfoRemovePacket packet) {
++        this.invertedVisibilityEntities.apply(quitting.getUUID(), () -> quitting.visibleByDefault, visible -> {
++            if (visible) {
++                this.getHandle().connection.send(packet);
++            }
++
++            return visible;
++        });
++    }
++    // Canvas end - fix folia visibility api
+ 
+     private void untrackAndHideEntity(org.bukkit.entity.Entity entity) {
+         // Remove this entity from the hidden player's EntityTrackerEntry
+@@ -1935,17 +_,9 @@
          // Paper end
          ChunkMap tracker = ((ServerLevel) this.getHandle().level()).getChunkSource().chunkMap;
          ChunkMap.TrackedEntity entry = other.moonrise$getTrackedEntity(); // Folia - region threading
@@ -19,17 +158,123 @@
 +        if (entry != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(other)) { // Canvas - fix folia visibility api
              entry.removePlayer(this.getHandle());
          }
+-
+-        // Remove the hidden entity from this player user list, if they're on it
+-        if (other instanceof ServerPlayer) {
+-            ServerPlayer otherPlayer = (ServerPlayer) other;
+-            if (this.getHandle().sentListPacket && otherPlayer.sentListPacket) {
+-                this.getHandle().connection.send(new ClientboundPlayerInfoRemovePacket(List.of(otherPlayer.getUUID())));
+-            }
+-        }
+     }
  
-@@ -2028,7 +_,7 @@
+     void resetAndHideEntity(org.bukkit.entity.Entity entity) {
+@@ -1954,7 +_,7 @@
+             return;
          }
  
+-        if (this.invertedVisibilityEntities.remove(entity.getUniqueId()) == null) {
++        if (this.resetVisibility(entity, false)) { // Canvas - fix folia visibility api
+             this.untrackAndHideEntity(entity);
+         }
+     }
+@@ -1978,61 +_,19 @@
+         if (this.getHandle().connection == null) return;
+         if (this.equals(entity)) return;
+ 
+-        boolean shouldShow;
+-        if (entity.isVisibleByDefault()) {
+-            shouldShow = this.removeInvertedVisibility(plugin, entity);
+-        } else {
+-            shouldShow = this.addInvertedVisibility(plugin, entity);
+-        }
++        boolean shouldShow = this.changeVisibility(plugin, entity, true); // Canvas - fix folia visibility api
+ 
+         if (shouldShow) {
+             this.trackAndShowEntity(entity);
+         }
+     }
+ 
+-    private boolean removeInvertedVisibility(@Nullable Plugin plugin, org.bukkit.entity.Entity entity) {
+-        // Canvas start - fix folia visibility api
+-        final UUID uuid = entity.getUniqueId();
+-
+-        it.unimi.dsi.fastutil.objects.ObjectOpenHashSet<WeakReference<Plugin>> set =
+-            invertedVisibilityEntities.get(uuid);
+-
+-        if (set == null) {
+-            return false;
+-        }
+-
+-        set.remove(CraftPlayer.getPluginWeakReference(plugin));
+-
+-        if (!set.isEmpty()) {
+-            return false;
+-        }
+-
+-        invertedVisibilityEntities.remove(uuid, set);
+-        // Canvas end - fix folia visibility api
+-        return true;
+-    }
+-
+     private void trackAndShowEntity(org.bukkit.entity.Entity entity) {
+-        this.trackAndShowEntity(entity, null);
+-    }
+-
+-    private void trackAndShowEntity(org.bukkit.entity.Entity entity, final @Nullable UUID uuidOverride) {
+         ChunkMap tracker = this.getHandle().level().getChunkSource().chunkMap;
+         Entity other = ((CraftEntity) entity).getHandle();
+ 
+-        if (other instanceof ServerPlayer) {
+-            ServerPlayer otherPlayer = (ServerPlayer) other;
+-            UUID original = null;
+-            if (uuidOverride != null) {
+-                original = otherPlayer.getUUID();
+-                otherPlayer.setUUID(uuidOverride);
+-            }
+-            this.getHandle().connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(otherPlayer), this.getHandle())); // Paper - Add Listing API for Player
+-            if (original != null) otherPlayer.setUUID(original); // Paper - uuid override
+-        }
+-
          ChunkMap.TrackedEntity entry = other.moonrise$getTrackedEntity(); // Folia - region threading
 -        if (entry != null && !entry.seenBy.contains(this.getHandle().connection)) {
 +        if (entry != null && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(other) && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(this.getHandle()) && !entry.seenBy.contains(this.getHandle().connection)) { // Canvas - fix folia visibility api
              entry.updatePlayer(this.getHandle());
          }
  
-@@ -2108,9 +_,17 @@
+@@ -2051,7 +_,7 @@
+         // First unregister the player for all players with the OLD game profile
+         for (ServerPlayer player : players) {
+             CraftPlayer bukkitPlayer = player.getBukkitEntity();
+-            if (bukkitPlayer.canSee(this)) {
++            if (bukkitPlayer.sendProfileInfo(self, false)) { // Canvas - fix folia visibility api
+                 bukkitPlayer.unregisterEntity(self);
+             }
+         }
+@@ -2062,9 +_,11 @@
+         // Re-register the game profile for all players
+         for (ServerPlayer player : players) {
+             CraftPlayer bukkitPlayer = player.getBukkitEntity();
+-            if (bukkitPlayer.canSee(this)) {
+-                bukkitPlayer.trackAndShowEntity(self.getBukkitEntity(), gameProfile.id());
++            // Canvas start - fix folia visibility api
++            if (bukkitPlayer.sendProfileInfo(self, true)) {
++                bukkitPlayer.trackAndShowEntity(self.getBukkitEntity());
+             }
++            // Canvas end - fix folia visibility api
+         }
+ 
+         // Refresh misc player things AFTER sending game profile
+@@ -2078,7 +_,7 @@
+             return;
+         }
+ 
+-        if (this.invertedVisibilityEntities.remove(entity.getUniqueId()) == null) {
++        if (this.resetVisibility(entity, true)) { // Canvas - fix folia visibility api
+             this.trackAndShowEntity(entity);
+         }
+     }
+@@ -2112,9 +_,16 @@
      // Paper end
  
      public void onEntityRemove(Entity entity) {
@@ -39,38 +284,83 @@
  
 +    // Canvas start - region threading
 +    public boolean canSeeNMS(final Entity entity) {
-+        return entity.visibleByDefault ^ (!invertedVisibilityEntities.isEmpty() &&
-+            this.invertedVisibilityEntities.containsKey(entity.getUUID()));
++        return this.invertedVisibilityEntities.canSee(entity.getUUID(), entity.visibleByDefault);
 +    }
 +
 +    // Canvas end - region threading
      @Override
      public boolean canSee(Player player) {
          return this.canSee((org.bukkit.entity.Entity) player);
-@@ -2118,8 +_,20 @@
+@@ -2122,8 +_,16 @@
  
      @Override
      public boolean canSee(org.bukkit.entity.Entity entity) {
 -        return this.equals(entity) || entity.isVisibleByDefault() ^ this.invertedVisibilityEntities.containsKey(entity.getUniqueId()); // SPIGOT-7312: Can always see self
 -    }
-+        return this.equals(entity) || entity.isVisibleByDefault() ^ (!invertedVisibilityEntities.isEmpty() && this.invertedVisibilityEntities.containsKey(entity.getUniqueId())); // SPIGOT-7312: Can always see self // Leaf - optimize canSee checks
++        return this.equals(entity) || this.invertedVisibilityEntities.canSee(entity.getUniqueId(), entity.isVisibleByDefault()); // SPIGOT-7312: Can always see self // Leaf - optimize canSee checks // Canvas - fix folia visibility api
 +    }
 +    // Leaf start - optimize canSee checks
 +
 +    // Canvas start - optimize entity tracker
-+    public boolean canvas$canSeeChunkMapUpdate(final net.minecraft.world.entity.Entity entity) {
-+        return entity.visibleByDefault ^ (!this.invertedVisibilityEntities.isEmpty() && this.invertedVisibilityEntities.containsKey(entity.getUUID()));
++    public boolean canSeeChunkMapUpdatePlayer(net.minecraft.world.entity.Entity entity) { // Canvas - fix folia visibility api
++        return this.invertedVisibilityEntities.canSee(entity.getUUID(), entity.visibleByDefault); // SPIGOT-7312: Can always see self // SparklyPaper - optimize canSee checks // Canvas - optimize entity tracker // Canvas - fix folia visibility api
 +    }
 +    // Canvas end - optimize entity tracker
-+
-+    public boolean canSeeChunkMapUpdatePlayer(org.bukkit.entity.Entity entity) {
-+        return entity.isVisibleByDefault() ^ (!invertedVisibilityEntities.isEmpty() && this.invertedVisibilityEntities.containsKey(entity.getUniqueId())); // SPIGOT-7312: Can always see self // SparklyPaper - optimize canSee checks
-+    }
 +    // Leaf end - optimize canSee checks
  
      public boolean canSeePlayer(UUID uuid) {
          org.bukkit.entity.Entity entity = this.getServer().getPlayer(uuid);
-@@ -2478,6 +_,12 @@
+@@ -2143,12 +_,18 @@
+         if (this.getHandle().connection == null) return false;
+         if (!this.canSee(other)) return false;
+ 
+-        if (unlistedEntities.add(other.getUniqueId())) {
+-            this.getHandle().connection.send(ClientboundPlayerInfoUpdatePacket.updateListed(other.getUniqueId(), false));
+-            return true;
+-        } else {
+-            return false;
+-        }
++        // Canvas start - fix folia visibility api
++        final UUID uuid = other.getUniqueId();
++        final boolean[] unlisted = new boolean[1];
++        this.invertedVisibilityEntities.run(uuid, () -> {
++            if (this.unlistedEntities.add(uuid)) {
++                this.getHandle().connection.send(ClientboundPlayerInfoUpdatePacket.updateListed(uuid, false));
++                unlisted[0] = true;
++            }
++        });
++
++        return unlisted[0];
++        // Canvas end - fix folia visibility api
+     }
+ 
+     @Override
+@@ -2157,12 +_,18 @@
+         if (this.getHandle().connection == null) return false;
+         if (!this.canSee(other)) throw new IllegalStateException("Player cannot see other player");
+ 
+-        if (this.unlistedEntities.remove(other.getUniqueId())) {
+-            this.getHandle().connection.send(ClientboundPlayerInfoUpdatePacket.updateListed(other.getUniqueId(), true));
+-            return true;
+-        } else {
+-            return false;
+-        }
++        // Canvas start - fix folia visibility api
++        final UUID uuid = other.getUniqueId();
++        final boolean[] listed = new boolean[1];
++        this.invertedVisibilityEntities.run(uuid, () -> {
++            if (this.unlistedEntities.remove(uuid)) {
++                this.getHandle().connection.send(ClientboundPlayerInfoUpdatePacket.updateListed(uuid, true));
++                listed[0] = true;
++            }
++        });
++
++        return listed[0];
++        // Canvas end - fix folia visibility api
+     }
+     // Paper end - Add Listing API for Player
+ 
+@@ -2482,6 +_,12 @@
      public void disconnect() {
          this.conversationTracker.abandonAllConversations();
          this.perm.clearPermissions();
@@ -83,7 +373,7 @@
      }
  
      @Override
-@@ -3221,19 +_,19 @@
+@@ -3225,19 +_,19 @@
      // Paper start - Add chunk view API
      @Override
      public Set<java.lang.Long> getSentChunkKeys() {

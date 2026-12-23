@@ -113,7 +113,32 @@
          this.playersByName.put(player.getScoreboardName().toLowerCase(java.util.Locale.ROOT), player); // Spigot
          this.playersByUUID.put(player.getUUID(), player);
          // this.broadcastAll(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player))); // CraftBukkit - replaced with loop below
-@@ -349,7 +_,11 @@
+@@ -327,32 +_,33 @@
+         ClientboundPlayerInfoUpdatePacket packet = ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(player)); // Paper - Add Listing API for Player
+ 
+         final List<ServerPlayer> onlinePlayers = Lists.newArrayListWithExpectedSize(this.players.size() - 1); // Paper - Use single player info update packet on join
++        final List<com.mojang.authlib.GameProfile> onlineProfiles = Lists.newArrayListWithExpectedSize(this.players.size() - 1); // Canvas - fix folia visibility api
+         for (ServerPlayer entityplayer1 : this.players) { // Folia - region threading
+ 
+-            if (entityplayer1.getBukkitEntity().canSee(bukkitPlayer)) {
+-                // Paper start - Add Listing API for Player
+-                if (entityplayer1.getBukkitEntity().isListed(bukkitPlayer)) {
+-                    // Paper end - Add Listing API for Player
+-                    entityplayer1.connection.send(packet);
+-                    // Paper start - Add Listing API for Player
+-                } else {
+-                    entityplayer1.connection.send(ClientboundPlayerInfoUpdatePacket.createSinglePlayerInitializing(player, false));
+-                }
+-                // Paper end - Add Listing API for Player
+-            }
++            entityplayer1.getBukkitEntity().sendJoiningInfo(player, packet); // Canvas - fix folia visibility api
+ 
+             if (entityplayer1 == player || !bukkitPlayer.canSee(entityplayer1.getBukkitEntity())) { // Paper - Use single player info update packet on join; Don't include joining player
+                 continue;
+             }
+ 
+             onlinePlayers.add(entityplayer1); // Paper - Use single player info update packet on join
++            onlineProfiles.add(entityplayer1.getGameProfile()); // Canvas - fix folia visibility api
          }
          // Paper start - Use single player info update packet on join
          if (!onlinePlayers.isEmpty()) {
@@ -126,6 +151,14 @@
          }
          // Paper end - Use single player info update packet on join
          player.sentListPacket = true;
++        // Canvas start - fix folia visibility api
++        for (int i = 0, len = onlinePlayers.size(); i < len; ++i) {
++            bukkitPlayer.recheckJoinInfo(onlinePlayers.get(i), onlineProfiles.get(i));
++        }
++        // Canvas end - fix folia visibility api
+         player.suppressTrackerForLogin = false; // Paper - Fire PlayerJoinEvent when Player is actually ready
+         ((ServerLevel)player.level()).getChunkSource().chunkMap.addEntity(player); // Paper - Fire PlayerJoinEvent when Player is actually ready; track entity now
+         // CraftBukkit end
 @@ -493,6 +_,7 @@
          if (advancements != null) {
              advancements.save();
@@ -142,7 +175,17 @@
          this.playersByName.remove(player.getScoreboardName().toLowerCase(java.util.Locale.ROOT)); // Spigot
          this.server.getCustomBossEvents().onPlayerDisconnect(player);
          UUID uuid = player.getUUID();
-@@ -588,6 +_,7 @@
+@@ -579,15 +_,12 @@
+         ClientboundPlayerInfoRemovePacket packet = new ClientboundPlayerInfoRemovePacket(List.of(player.getUUID()));
+         for (ServerPlayer otherPlayer : this.players) { // Folia - region threading
+ 
+-            if (otherPlayer.getBukkitEntity().canSee(player.getBukkitEntity())) {
+-                otherPlayer.connection.send(packet);
+-            } else {
+-                otherPlayer.getBukkitEntity().onEntityRemove(player);
+-            }
++            otherPlayer.getBukkitEntity().sendQuittingInfo(player, packet); // Canvas - fix folia visibility api
+         }
          // This removes the scoreboard (and player reference) for the specific player in the manager
          this.cserver.getScoreboardManager().removePlayer(player.getBukkitEntity());
          // CraftBukkit end

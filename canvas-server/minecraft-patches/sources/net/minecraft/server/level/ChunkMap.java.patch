@@ -573,7 +573,7 @@
 +        private void canvas$updatePlayer(final ServerPlayer player, final boolean inSight) {
 +            boolean visibleToPlayer = inSight;
 +            // CraftBukkit start - respect vanish API
-+            if (visibleToPlayer && (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(player) || !player.getBukkitEntity().canvas$canSeeChunkMapUpdate(this.entity))) { // Paper - only consider hits // Folia - region threading // Leaf - optimize canSee checks // Canvas - optimize entity tracker
++            if (visibleToPlayer && (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(player) || !player.getBukkitEntity().canSeeChunkMapUpdatePlayer(this.entity))) { // Paper - only consider hits // Folia - region threading // Leaf - optimize canSee checks // Canvas - optimize entity tracker // Canvas - fix folia visibility api
 +                visibleToPlayer = false;
 +            }
 +            // CraftBukkit end
