@@ -1,7 +1,10 @@
 # Backport Triage Report: Canvas 26.3 (`upstream/ver/26.2..upstream/ver/26.3`)
 
-> **Target:** ZenCanvas `26.1.2` (`BACKPORTS-26.3.md` planning)  
-> **Range:** `upstream/ver/26.2..upstream/ver/26.3` (103 commits, diff-verified)
+[Docs home](README.md) · [Backports](BACKPORTS.md) · [Quick feature](QUICK_FEATURE.md) · [Leaf](BACKPORTS-LEAF.md) · [DivineMC](BACKPORTS-DIVINEMC.md) · [Lophine](BACKPORTS-LOPHINE.md) · [26.2](BACKPORTS-26.2.md) · [26.2 commands](BACKPORTS-26.2-COMMANDS.md) · [26.2 regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md) · [26.3](BACKPORTS-26.3.md) · [26.4](BACKPORTS-26.4.md) · [Magnolia](BACKPORTS-MAGNOLIA.md) · [Redstone audit](REDSTONE-THREAD-AUDIT.md)
+
+> **Target:** ZenCanvas `26.1.2` (historical planning document)  
+> **Range:** `upstream/ver/26.2..upstream/ver/26.3` (103 commits, diff-verified)  
+> **Note:** Planning/PR references below (PR #12, PR #20 / Issue #19) are merged/historical.
 
 - **Previous stream:** [`BACKPORTS-26.2.md`](./BACKPORTS-26.2.md) (merged in PR #12)
 - **Branch:** `canvas-26.3/backport-stream` (PR #20 / Issue #19)
@@ -10,15 +13,15 @@
 
 | Category | Count |
 |---|---:|
-| Fixes | 60 |
-| Performance | 13 |
+| Ported fixes (49 DONE + 5 adapted) | 54 |
+| Ported performance | 13 |
 | Deferred | 3 |
-| Skipped | 27 |
+| Skipped (27 listed below + 6 in Fixes table) | 33 |
 | **Total** | **103** |
 
 ---
 
-## Fixes (60)
+## Fixes (60 rows: 54 ported, 6 SKIP)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -115,7 +118,7 @@
 
 ---
 
-## Skipped (27)
+## Skipped (27 listed here; 33 total)
 
 | Upstream | Reason |
 |---|---|

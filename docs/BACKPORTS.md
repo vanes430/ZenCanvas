@@ -1,5 +1,7 @@
 # Backports to ZenCanvas 26.1.2
 
+[Docs home](README.md) · [Backports](BACKPORTS.md) · [Quick feature](QUICK_FEATURE.md) · [Leaf](BACKPORTS-LEAF.md) · [DivineMC](BACKPORTS-DIVINEMC.md) · [Lophine](BACKPORTS-LOPHINE.md) · [26.2](BACKPORTS-26.2.md) · [26.2 commands](BACKPORTS-26.2-COMMANDS.md) · [26.2 regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md) · [26.3](BACKPORTS-26.3.md) · [26.4](BACKPORTS-26.4.md) · [Magnolia](BACKPORTS-MAGNOLIA.md) · [Redstone audit](REDSTONE-THREAD-AUDIT.md)
+
 This branch (`master`) forks [Canvas](https://github.com/CraftCanvasMC/Canvas) at `abd7a65b` (**Canvas 26.1.2**) and selectively ports verified bug fixes, region-threading guards, and performance optimizations from upstream forks and newer Minecraft lines.
 
 > Server admin quick summary: [QUICK_FEATURE.md](QUICK_FEATURE.md) · **Total curated patches:** 22
@@ -13,7 +15,7 @@ This branch (`master`) forks [Canvas](https://github.com/CraftCanvasMC/Canvas) a
 | Canvas `ver/26.3` | [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.3) | [BACKPORTS-26.3.md](BACKPORTS-26.3.md) |
 | Canvas `dev/26.4` | [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/dev/26.4) | [BACKPORTS-26.4.md](BACKPORTS-26.4.md) |
 | MagnoliaLLC/Canvas audit | [`MagnoliaLLC/Canvas`](https://github.com/MagnoliaLLC/Canvas) `ver/26.3..magnolia/main` (M#001–M#224) | [BACKPORTS-MAGNOLIA.md](BACKPORTS-MAGNOLIA.md) |
-| Region-threading audit | in-tree scan of `src/minecraft/java` + `src/main/java` | [REDSTONE-THREAD-AUDIT.md](REDSTONE-THREAD-AUDIT.md) |
+| Region-threading audit | in-tree scan of `canvas-server/src/minecraft/java` + `canvas-server/src/main/java` | [REDSTONE-THREAD-AUDIT.md](REDSTONE-THREAD-AUDIT.md) |
 
 ## Overview
 

@@ -1,10 +1,13 @@
-# Canvas 26.2 Deferred Backport: Vanilla Command Execution Rewrite
+# Canvas 26.2 Completed Backport: Vanilla Command Execution Rewrite
 
-Tracks the backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (`AbstractCommandExecution` / ACE API) and its follow-up fixes onto ZenCanvas 26.1.2.
+[Docs home](README.md) · [Backports](BACKPORTS.md) · [Quick feature](QUICK_FEATURE.md) · [Leaf](BACKPORTS-LEAF.md) · [DivineMC](BACKPORTS-DIVINEMC.md) · [Lophine](BACKPORTS-LOPHINE.md) · [26.2](BACKPORTS-26.2.md) · [26.2 commands](BACKPORTS-26.2-COMMANDS.md) · [26.2 regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md) · [26.3](BACKPORTS-26.3.md) · [26.4](BACKPORTS-26.4.md) · [Magnolia](BACKPORTS-MAGNOLIA.md) · [Redstone audit](REDSTONE-THREAD-AUDIT.md)
 
-- **Parent backport log:** [`BACKPORTS-26.2.md`](./BACKPORTS-26.2.md#adopted-via-follow-up-prs-11) (deferred from the 26.2 stream for ~4,000-line scope)
+Tracks the completed backport of the Canvas `ver/26.2` Vanilla command-execution rewrite (`AbstractCommandExecution` / ACE API) and its follow-up fixes onto ZenCanvas 26.1.2.
+
+- **Parent backport log:** [`BACKPORTS-26.2.md`](./BACKPORTS-26.2.md#adopted-via-follow-up-prs-11) (completed; originally deferred from the 26.2 stream for ~4,000-line scope)
 - **Upstream source:** `CraftCanvasMC/Canvas` `ver/26.2` (PR [#264](https://github.com/CraftCanvasMC/Canvas/pull/264) + follow-ups)
 - **Branch:** `canvas-26.2/vanilla-command-execution`
+- **Status:** COMPLETE (10/10 commits)
 
 ---
 

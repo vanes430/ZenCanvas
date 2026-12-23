@@ -1,9 +1,11 @@
 # Why Choose ZenCanvas Over Stock Canvas 26.1.2 / Folia?
 
-> **Target:** Minecraft **26.1.2** · **Baseline:** Canvas `ver/26.1.2` (`abd7a65b`) · **Curated patches:** 22  
+[Docs home](README.md) · [Backports](BACKPORTS.md) · [Quick feature](QUICK_FEATURE.md) · [Leaf](BACKPORTS-LEAF.md) · [DivineMC](BACKPORTS-DIVINEMC.md) · [Lophine](BACKPORTS-LOPHINE.md) · [26.2](BACKPORTS-26.2.md) · [26.2 commands](BACKPORTS-26.2-COMMANDS.md) · [26.2 regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md) · [26.3](BACKPORTS-26.3.md) · [26.4](BACKPORTS-26.4.md) · [Magnolia](BACKPORTS-MAGNOLIA.md) · [Redstone audit](REDSTONE-THREAD-AUDIT.md)
+
+> **Target:** Minecraft **26.1.2** · **Baseline:** Canvas `ver/26.1.2` (`abd7a65b`) · **Curated third-party patches:** 22 (Leaf 9 + DivineMC 6 + Lophine 7)  
 > **Drop-in compatible** with your existing 26.1.2 worlds, configs, and Folia plugins — no Minecraft version upgrade required.
 
-**ZenCanvas** builds on top of **Canvas 26.1.2** (Folia) and selectively ports verified gameplay fixes, crash/dupe fixes, and performance optimizations from **Winds-Studio/Leaf**, **Paper**, and **BX-Team/DivineMC** — keeping every change atomic, region-thread-safe, and cleanly documented.
+**ZenCanvas** builds on top of **Canvas 26.1.2** (Folia) and selectively ports verified gameplay fixes, crash/dupe fixes, and performance optimizations from **Winds-Studio/Leaf**, **Paper**, **BX-Team/DivineMC**, and **LophineLabs/Lophine**, plus backports from upstream Canvas branches (`ver/26.2`, `ver/26.3`, `dev/26.4`) and the **MagnoliaLLC/Canvas** fork — keeping every change atomic, region-thread-safe, and cleanly documented.
 
 ---
 
