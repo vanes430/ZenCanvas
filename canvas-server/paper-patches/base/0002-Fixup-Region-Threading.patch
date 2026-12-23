@@ -808,7 +808,7 @@ index f147590110205f9896c4dea2e88c4169bd20fabf..1c94a6eb624a5f366803a93e94d1ad85
      }
  }
 diff --git a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
-index 0eeef1e8ab14f25db5089e4d389ef7e49eed6d0f..38c2b58f77d4b50eda7d7d2e64a3eeb60a558277 100644
+index 0eeef1e8ab14f25db5089e4d389ef7e49eed6d0f..df855ca8ef1e5be9ad4d446d5db12b6b831d918f 100644
 --- a/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 +++ b/src/main/java/org/bukkit/craftbukkit/CraftWorld.java
 @@ -865,7 +865,6 @@ public class CraftWorld extends CraftRegionAccessor implements World {
@@ -906,7 +906,7 @@ index 3b2220d895a6231372595ccf0c249e1bb2b042f0..397c1c23356b53598975b3464327c426
  
      @Override
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
-index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db0729da6b94 100644
+index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..b8d5bdfbc957915639c5a76d2349d2d732995893 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftEntity.java
 @@ -1131,8 +1131,8 @@ public abstract class CraftEntity implements org.bukkit.entity.Entity {
@@ -924,6 +924,7 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
                  ret.complete(Boolean.FALSE);
              }
          };
+-        if (org.bukkit.Bukkit.isOwnedByCurrentRegion(this)) {
 +        // Canvas start - region threading
 +
 +        // leaving the region swaps the world or removes the entity at once, while the caller may still be using it
@@ -947,7 +948,6 @@ index d43b1a6e6a8ac2a21b0a048e838115b0403170dd..690b69936cd1d9e490b8c08959e6db07
 +            );
 +        // Canvas end - region threading
 +
--        if (org.bukkit.Bukkit.isOwnedByCurrentRegion(this)) {
 +        if (synchronous) { // Canvas - region threading
 +            // Canvas start - region threading
 +            // refused before the state is touched, as it belongs to the teleport still placing the entity
@@ -1035,7 +1035,7 @@ index 03fea774f874b21e87a1281eb07a6b52ed2c31cd..40b822fcb11965e74a68139f638b5199
          return true;
      }
 diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
-index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f11242a76b0d 100644
+index 9cf9605d32116a2c89772a3664a1aaf1745676a1..344c877bee8939d6bb897d8bda553e88a06d3277 100644
 --- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 +++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
 @@ -236,7 +236,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
@@ -1130,7 +1130,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
  
          return true;
      }
-@@ -1968,16 +1987,24 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -1968,16 +1991,24 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
      }
  
      private boolean removeInvertedVisibility(@Nullable Plugin plugin, org.bukkit.entity.Entity entity) {
@@ -1162,7 +1162,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
          return true;
      }
  
-@@ -2561,6 +2588,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -2561,6 +2592,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
          if (!(scoreboard instanceof CraftScoreboard craftScoreboard)) {
              throw new IllegalArgumentException("Cannot set player scoreboard to an unregistered Scoreboard");
          }
@@ -1170,7 +1170,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
  
          this.server.getScoreboardManager().setPlayerBoard(this, craftScoreboard);
      }
-@@ -3320,6 +3348,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -3320,6 +3352,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public org.bukkit.entity.Entity releaseLeftShoulderEntity() {
@@ -1178,7 +1178,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
          if (!getHandle().getShoulderEntityLeft().isEmpty()) {
              Entity entity = getHandle().releaseLeftShoulderEntity();
              if (entity != null) {
-@@ -3332,6 +3361,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -3332,6 +3365,7 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public org.bukkit.entity.Entity releaseRightShoulderEntity() {
@@ -1186,7 +1186,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
          if (!getHandle().getShoulderEntityRight().isEmpty()) {
              Entity entity = getHandle().releaseRightShoulderEntity();
              if (entity != null) {
-@@ -3344,13 +3374,23 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -3344,13 +3378,23 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public org.bukkit.entity.Entity getShoulderEntityLeft() {
@@ -1211,7 +1211,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
              }
          }
  
-@@ -3359,7 +3399,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -3359,7 +3403,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public void setShoulderEntityLeft(org.bukkit.entity.Entity entity) {
@@ -1221,7 +1221,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
              Preconditions.checkArgument(((CraftEntity) entity).getHandle().getType().canSerialize(), "Cannot set entity of type %s as a shoulder entity", entity.getType().getKey());
          }
          this.getHandle().setShoulderEntityLeft(entity == null ? new CompoundTag() : ((CraftEntity) entity).save());
-@@ -3370,13 +3412,23 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -3370,13 +3416,23 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public org.bukkit.entity.Entity getShoulderEntityRight() {
@@ -1246,7 +1246,7 @@ index 9cf9605d32116a2c89772a3664a1aaf1745676a1..dffe8373dfba0b078a4b36e624b8f112
              }
          }
  
-@@ -3385,7 +3437,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
+@@ -3385,7 +3441,9 @@ public class CraftPlayer extends CraftHumanEntity implements Player, PluginMessa
  
      @Override
      public void setShoulderEntityRight(org.bukkit.entity.Entity entity) {
