@@ -249,7 +249,7 @@
      }
      // Folia end - region threading - connection fixes
  
-@@ -570,18 +_,65 @@
+@@ -570,18 +_,70 @@
  
                  ca.spottedleaf.concurrentutil.collection.MultiThreadedQueue<WrappedConsumer> queue =
                      (ca.spottedleaf.concurrentutil.collection.MultiThreadedQueue<WrappedConsumer>)this.pendingActions;
@@ -294,6 +294,11 @@
 +
 +                            // not in event loop, and is a send or flush action
 +                            batch.add(holder);
++                            // Canvas start - a listener may change the pipeline (e.g. setupCompression); flush it alone
++                            if (holder instanceof PacketSendAction sendAction && sendAction.listener != null) {
++                                break;
++                            }
++                            // Canvas end - a listener may change the pipeline
 +                            continue;
 +                        }
 +
