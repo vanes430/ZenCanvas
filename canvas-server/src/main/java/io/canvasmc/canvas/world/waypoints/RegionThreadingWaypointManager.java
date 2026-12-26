@@ -226,6 +226,8 @@ public class RegionThreadingWaypointManager extends ServerWaypointManager {
     private void createConnection(ServerPlayer player, WaypointTransmitter waypoint) {
         if (player == waypoint) return;
         TickThread.ensureTickThread(player, "Cannot create waypoint connection off owning thread of player");
+        // may have left this world between scheduling and running
+        if (!players.contains(player)) return;
 
         final Object2ObjectMap<WaypointTransmitter, WaypointTransmitter.Connection> map = player.canvas$activeWaypoints;
 

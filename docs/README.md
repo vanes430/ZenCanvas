@@ -25,8 +25,8 @@ It is a drop-in replacement for stock Canvas 26.1.2: same worlds, configs, and F
 | [BACKPORTS-26.2-COMMANDS.md](BACKPORTS-26.2-COMMANDS.md) | Canvas 26.2 Vanilla command execution rewrite (completed, 10/10 commits) |
 | [BACKPORTS-26.2-REGIONIZED-DATA.md](BACKPORTS-26.2-REGIONIZED-DATA.md) | Canvas 26.2 `CanvasRegionizedWorldData` refactor (completed, 1/1 commit) |
 | [BACKPORTS-26.3.md](BACKPORTS-26.3.md) | Canvas `ver/26.3` triage (54 ported fixes, 13 perf, 3 deferred, 33 skipped) |
-| [BACKPORTS-26.4.md](BACKPORTS-26.4.md) | Canvas `dev/26.4` triage (4 fixes, 3 perf, 1 deferred, 59 skipped) |
-| [BACKPORTS-MAGNOLIA.md](BACKPORTS-MAGNOLIA.md) | MagnoliaLLC/Canvas audit, M#001–M#224 with per-commit status |
+| [BACKPORTS-26.4.md](BACKPORTS-26.4.md) | Canvas `dev/26.4` triage (5 fixes, 3 perf, 1 deferred, 59 skipped) |
+| [BACKPORTS-MAGNOLIA.md](BACKPORTS-MAGNOLIA.md) | MagnoliaLLC/Canvas audit, M#001–M#224 plus the December 2026 refresh (M#225–M#231) with per-commit status |
 | [REDSTONE-THREAD-AUDIT.md](REDSTONE-THREAD-AUDIT.md) | Manual region-threading audit findings (AC/T/R/F/E/B/K/M IDs) and fix order |
 
 ## Status vocabulary

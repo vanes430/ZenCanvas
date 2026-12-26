@@ -14,7 +14,7 @@ This branch (`master`) forks [Canvas](https://github.com/CraftCanvasMC/Canvas) a
 | Canvas `ver/26.2` | [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.2) | [BACKPORTS-26.2.md](BACKPORTS-26.2.md) (+ [commands](BACKPORTS-26.2-COMMANDS.md), [regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md)) |
 | Canvas `ver/26.3` | [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/ver/26.3) | [BACKPORTS-26.3.md](BACKPORTS-26.3.md) |
 | Canvas `dev/26.4` | [`CraftCanvasMC/Canvas`](https://github.com/CraftCanvasMC/Canvas/tree/dev/26.4) | [BACKPORTS-26.4.md](BACKPORTS-26.4.md) |
-| MagnoliaLLC/Canvas audit | [`MagnoliaLLC/Canvas`](https://github.com/MagnoliaLLC/Canvas) `ver/26.3..magnolia/main` (M#001–M#224) | [BACKPORTS-MAGNOLIA.md](BACKPORTS-MAGNOLIA.md) |
+| MagnoliaLLC/Canvas audit | [`MagnoliaLLC/Canvas`](https://github.com/MagnoliaLLC/Canvas) `main` (M#001–M#224 + December 2026 refresh M#225–M#231) | [BACKPORTS-MAGNOLIA.md](BACKPORTS-MAGNOLIA.md) |
 | Region-threading audit | in-tree scan of `canvas-server/src/minecraft/java` + `canvas-server/src/main/java` | [REDSTONE-THREAD-AUDIT.md](REDSTONE-THREAD-AUDIT.md) |
 
 ## Overview

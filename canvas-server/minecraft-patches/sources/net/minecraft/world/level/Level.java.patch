@@ -221,7 +221,13 @@
  
      public void addDestroyBlockEffect(final BlockPos pos, final BlockState blockState) {
      }
-@@ -1591,32 +_,58 @@
+@@ -1586,37 +_,52 @@
+         final io.papermc.paper.threadedregions.RegionizedWorldData regionizedWorldData = this.getCurrentWorldData(); // Folia - regionised ticking
+         regionizedWorldData.setTickingBlockEntities(true); // Folia - regionised ticking
+         regionizedWorldData.pushPendingTickingBlockEntities(); // Folia - regionised ticking
+-        List<TickingBlockEntity> blockEntityTickers = regionizedWorldData.getBlockEntityTickers(); // Folia - regionised ticking
++        final io.canvasmc.canvas.world.block.BlockEntityTickers blockEntityTickers = regionizedWorldData.getBlockEntityTickers(); // Canvas - optimize BE iteration // Folia - regionised ticking
+ 
          // Paper - Fix MC-117075 use removeAll - remove iterator in favour of indexed for loop, ensuring compile error if something uses iter incorrectly
          boolean tickBlockEntities = regionizedWorldData.regionData.tickHandle.getTickManager().doesRunGameElements(); // Canvas - region threading
  
@@ -234,19 +240,17 @@
 -        // Paper end - Fix MC-117075 use removeAll
 +        // Canvas start - optimize BE iteration
 +        int tickedEntities = 0;
-+        int size = blockEntityTickers.size();
-+        int writeIdx = 0;
-+
-+        for (int readIdx = 0; readIdx < size; readIdx++) {
-+            TickingBlockEntity ticker = blockEntityTickers.get(readIdx);
++        for (int i = blockEntityTickers.nextAwake(0); i != -1; i = blockEntityTickers.nextAwake(i + 1)) {
++            final TickingBlockEntity ticker = blockEntityTickers.get(i);
 +
              if (ticker.isRemoved()) {
 -                toRemove.add(ticker); // Paper - Fix MC-117075 use removeAll
 -            } else if (tickBlockEntities && this.shouldTickBlocksAt(ticker.getPos())) {
++                blockEntityTickers.remove(i);
 +                continue;
 +            }
 +
-+            if (tickBlockEntities && ticker.getPos() != null) { // block entity sleeping
++            if (tickBlockEntities && blockEntityTickers.canTick(i)) {
                  ticker.tick();
 -                // Paper start - rewrite chunk system
                  if ((++tickedEntities & 7) == 0) {
@@ -254,22 +258,11 @@
 +                    this.moonrise$midTickTasks();
                  }
 -                // Paper end - rewrite chunk system
--            }
--        }
+             }
+         }
 -
 -        blockEntityTickers.removeAll(toRemove); // Paper - Fix MC-117075 use removeAll // Folia - regionised ticking
-+            }
-+
-+            if (writeIdx != readIdx) {
-+                blockEntityTickers.set(writeIdx, ticker);
-+            }
-+            writeIdx++;
-+        }
-+
-+        if (writeIdx < size) {
-+            blockEntityTickers.subList(writeIdx, size).clear();
-+        }
-+
++        blockEntityTickers.compact();
 +        // Canvas end - optimize BE iteration
          regionizedWorldData.setTickingBlockEntities(false); // Folia - regionised ticking
      }

@@ -1,11 +1,12 @@
 --- a/net/minecraft/world/level/block/entity/BlockEntity.java
 +++ b/net/minecraft/world/level/block/entity/BlockEntity.java
-@@ -52,6 +_,8 @@
+@@ -52,6 +_,9 @@
      protected boolean remove;
      private BlockState blockState;
      private DataComponentMap components = DataComponentMap.EMPTY;
 +    public boolean real = true; // Paper - mark block entities that aren't actually in the level
 +    public boolean canvas$isValid; // Canvas - optimize block entities
++    public net.minecraft.world.level.chunk.LevelChunk.@Nullable RebindableTickingBlockEntityWrapper canvas$tickWrapper; // Canvas - optimize BE iteration
  
      // Folia start - region ticking
      public void updateTicks(final long fromTickOffset, final long fromRedstoneTimeOffset) {
@@ -34,6 +35,33 @@
      }
  
      protected static void setChanged(final Level level, final BlockPos worldPosition, final BlockState blockState) {
+@@ -255,12 +_,26 @@
+ 
+     public void setRemoved() {
+         this.remove = true;
++        // Canvas start - optimize BE iteration
++        if (this.canvas$tickWrapper != null) {
++            this.canvas$tickWrapper.canvas$wake();
++        }
++        // Canvas end - optimize BE iteration
+     }
+ 
+     public void clearRemoved() {
+         this.remove = false;
+     }
+ 
++    // Canvas start - optimize hoppers
++    /**
++     * Ticks without the block state while the tick would not use it, returns false if it needs the full tick
++     */
++    public boolean canvas$tickWithoutState(final Level level) {
++        return false;
++    }
++    // Canvas end - optimize hoppers
++
+     public void preRemoveSideEffects(final BlockPos pos, final BlockState state) {
+         if (this instanceof Container container && this.level != null) {
+             Containers.dropContents(this.level, pos, container);
 @@ -299,6 +_,7 @@
      public void setBlockState(final BlockState blockState) {
          this.validateBlockState(blockState);
