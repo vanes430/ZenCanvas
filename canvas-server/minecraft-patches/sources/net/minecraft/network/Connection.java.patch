@@ -156,7 +156,17 @@
          }
      }
  
-@@ -518,11 +_,82 @@
+@@ -511,6 +_,9 @@
+         }
+         } catch (final Exception e) {
+             LOGGER.error("NetworkException: {}", player, e);
++            if (listener != null) {
++                this.canvas$listenerBarrier = false; // Canvas - release ordering barrier if the synchronous write path failed
++            }
+             Component reason = Component.translatable("disconnect.genericReason", "Internal Exception: " + e.getMessage());
+             this.send(new ClientboundDisconnectPacket(reason), PacketSendListener.thenRun(() -> this.disconnect(reason)));
+             packet.onPacketDispatchFinish(player, null);
+@@ -518,11 +_,96 @@
          // Paper end - Optimize network
      }
  
@@ -221,6 +231,7 @@
 +
 +    // Canvas start - optimize packet sending
 +    private final io.canvasmc.canvas.util.PostedWrites canvas$postedWrites = new io.canvasmc.canvas.util.PostedWrites();
++    private volatile boolean canvas$listenerBarrier; // Canvas - listener-bearing packets (e.g. SetCompression) are ordering barriers
 +
 +    private void canvas$post(final Runnable write, final boolean lazy) {
 +        if (lazy && this.channel.eventLoop() instanceof io.netty.util.concurrent.SingleThreadEventExecutor eventLoop) {
@@ -228,6 +239,19 @@
 +            return;
 +        }
 +        this.canvas$postedWrites.post(this.channel.eventLoop(), write);
++    }
++    private void canvas$sendBarrierAction(final PacketSendAction action) {
++        final ChannelFutureListener original = action.listener;
++        final ChannelFutureListener wrapped = future -> {
++            try {
++                original.operationComplete(future);
++            } finally {
++                this.canvas$listenerBarrier = false;
++                this.processQueue();
++            }
++        };
++        this.sentPackets++;
++        this.doSendPacket(action.packet, wrapped, true);
 +    }
 +    // Canvas end - optimize packet sending
 +
@@ -245,11 +269,11 @@
  
      private boolean canWritePackets() {
 -        return canWrite(this.pendingActions.peek());
-+        return !this.canvas$switchingOutbound && canWrite(this.pendingActions.peek()); // Canvas - region threading
++        return !this.canvas$switchingOutbound && !this.canvas$listenerBarrier && canWrite(this.pendingActions.peek()); // Canvas - region threading
      }
      // Folia end - region threading - connection fixes
  
-@@ -570,18 +_,70 @@
+@@ -570,18 +_,77 @@
  
                  ca.spottedleaf.concurrentutil.collection.MultiThreadedQueue<WrappedConsumer> queue =
                      (ca.spottedleaf.concurrentutil.collection.MultiThreadedQueue<WrappedConsumer>)this.pendingActions;
@@ -286,6 +310,18 @@
 +                            break;
 +                        }
 +
++                        // Canvas start - listener-bearing packets (SetCompression/setupCompression) are barriers:
++                        // send and flush them alone, and stop draining the queue until the listener completes.
++                        if (holder instanceof PacketSendAction barrierAction && barrierAction.listener != null) {
++                            if (batch != null) {
++                                this.submitBatch(batch);
++                                batch = null;
++                            }
++                            this.canvas$listenerBarrier = true;
++                            this.canvas$post(() -> this.canvas$sendBarrierAction(barrierAction), false);
++                            return true;
++                        }
++                        // Canvas end - listener-bearing packet barrier
 +                        final boolean inline = inEventLoop && batch == null && this.canvas$postedWrites.isEmpty(); // Canvas - optimize packet sending
 +                        if (!inline && (holder instanceof PacketSendAction || holder instanceof FlushAction)) { // Canvas - optimize packet sending
 +                            if (batch == null) {
@@ -294,11 +330,6 @@
 +
 +                            // not in event loop, and is a send or flush action
 +                            batch.add(holder);
-+                            // Canvas start - a listener may change the pipeline (e.g. setupCompression); flush it alone
-+                            if (holder instanceof PacketSendAction sendAction && sendAction.listener != null) {
-+                                break;
-+                            }
-+                            // Canvas end - a listener may change the pipeline
 +                            continue;
 +                        }
 +
