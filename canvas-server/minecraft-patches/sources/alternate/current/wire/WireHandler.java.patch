@@ -1,5 +1,79 @@
 --- a/alternate/current/wire/WireHandler.java
 +++ b/alternate/current/wire/WireHandler.java
+@@ -282,7 +_,7 @@
+             if (node == null) {
+                 // If there is not yet a node at this position, retrieve and
+                 // update one from the cache.
+-                return getNextNode(pos, state != null ? state : level.getBlockState(pos));
++                return getNextNode(pos, state != null ? state : getBlockStateOrAir(pos));
+             }
+             if (node.invalid) {
+                 return revalidateNode(node);
+@@ -351,7 +_,7 @@
+         }
+ 
+         BlockPos pos = node.pos;
+-        BlockState state = level.getBlockState(pos);
++        BlockState state = getBlockStateOrAir(pos);
+ 
+         boolean wasWire = node.isWire();
+         boolean isWire = state.is(Blocks.REDSTONE_WIRE);
+@@ -377,6 +_,25 @@
+         return node;
+     }
+ 
++    // Canvas start - region threading
++    /**
++     * Read the block state at the given position only when its chunk is owned
++     * by the current tick region. Foreign or unloaded positions degrade to air
++     * so border networks resolve to "owned side only" instead of racing foreign
++     * chunks or sync-loading them. Downstream expansion re-checks ownership at
++     * each hop, so an exact-position check is sufficient here.
++     */
++    private BlockState getBlockStateOrAir(BlockPos pos) {
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, pos)) {
++            return Blocks.AIR.defaultBlockState();
++        }
++
++        BlockState state = level.getBlockStateIfLoaded(pos);
++
++        return state != null ? state : Blocks.AIR.defaultBlockState();
++    }
++    // Canvas end - region threading
++
+     /**
+      * Retrieve the neighbor of a node in the given direction and create a link
+      * between the two nodes if they are not yet linked. This link makes accessing
+@@ -407,6 +_,9 @@
+      * This method should be called whenever a wire receives a block update.
+      */
+     public boolean onWireUpdated(BlockPos pos, BlockState state, Orientation orientation) {
++        // Canvas start - region threading
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(level, pos, "Alternate Current wire update off-region");
++        // Canvas end - region threading
+         Node node = getOrAddNode(pos, state);
+ 
+         if (!node.isWire()) {
+@@ -427,6 +_,9 @@
+      * This method should be called whenever a wire is placed.
+      */
+     public void onWireAdded(BlockPos pos, BlockState state) {
++        // Canvas start - region threading
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(level, pos, "Alternate Current wire add off-region");
++        // Canvas end - region threading
+         Node node = getOrAddNode(pos, state);
+ 
+         if (!node.isWire()) {
+@@ -446,6 +_,9 @@
+      * This method should be called whenever a wire is removed.
+      */
+     public void onWireRemoved(BlockPos pos, BlockState state) {
++        // Canvas start - region threading
++        ca.spottedleaf.moonrise.common.util.TickThread.ensureTickThread(level, pos, "Alternate Current wire remove off-region");
++        // Canvas end - region threading
+         Node node = removeNode(pos);
+         WireNode wire;
+ 
 @@ -689,6 +_,7 @@
       * components.
       */
@@ -8,6 +82,36 @@
          int power = POWER_MIN;
  
          for (int iDir = 0; iDir < Directions.ALL.length; iDir++) {
+@@ -704,9 +_,11 @@
+             if (neighbor.isConductor()) {
+                 power = Math.max(power, getDirectSignalTo(wire, neighbor));
+             }
+-            if (neighbor.isSignalSource()) {
++            // Canvas start - region threading
++            if (neighbor.isSignalSource() && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, neighbor.pos, 25)) {
+                 power = Math.max(power, neighbor.state.getSignal(level, neighbor.pos, Directions.ALL[iDir]));
+             }
++            // Canvas end - region threading
+ 
+             if (power >= POWER_MAX) {
+                 return POWER_MAX;
+@@ -726,13 +_,15 @@
+         for (int iDir = 0; iDir < Directions.ALL.length; iDir++) {
+             Node neighbor = getNeighbor(node, iDir);
+ 
+-            if (neighbor.isSignalSource()) {
++            // Canvas start - region threading
++            if (neighbor.isSignalSource() && ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, neighbor.pos, 25)) {
+                 power = Math.max(power, neighbor.state.getDirectSignal(level, neighbor.pos, Directions.ALL[iDir]));
+ 
+                 if (power >= POWER_MAX) {
+                     return POWER_MAX;
+                 }
+             }
++            // Canvas end - region threading
+         }
+ 
+         return power;
 @@ -852,6 +_,12 @@
                      return;
                  }
