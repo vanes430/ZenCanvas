@@ -1,9 +1,19 @@
 --- a/io/papermc/paper/FeatureHooks.java
 +++ b/io/papermc/paper/FeatureHooks.java
-@@ -194,4 +_,30 @@
+@@ -130,7 +_,7 @@
+                 }
+ 
+                 if (chunk == null) {
+-                    chunk = level.getWorld().getChunkAt(ChunkPos.getX(chunkKey), ChunkPos.getZ(chunkKey));
++                    chunk = level.getWorld().getChunkAt(chunkKey, false); // Canvas - region threading: lazy chunk lookup, tickets may be foreign
+                 }
+ 
+                 ret.computeIfAbsent((org.bukkit.plugin.Plugin) ticket.getIdentifier(), _ -> com.google.common.collect.ImmutableList.builder()).add(chunk);
+@@ -193,5 +_,31 @@
+     public static void setSendViewDistance(ServerPlayer player, int distance) {
          ((ca.spottedleaf.moonrise.patches.chunk_system.player.ChunkSystemServerPlayer)player).moonrise$getViewDistanceHolder().setSendViewDistance(distance); // Paper - rewrite chunk system
      }
- 
++
 +    // Canvas start - fix chunk snapshot light
 +    public static net.minecraft.world.level.chunk.DataLayer copyLightDataLayer(final Level level, final net.minecraft.world.level.chunk.ChunkAccess chunk, final net.minecraft.world.level.LightLayer layer, final int sectionIndex) {
 +        final int sectionY = chunk.getSectionYFromSectionIndex(sectionIndex);
@@ -29,5 +39,5 @@
 +        return nibbles[sectionY - minLightSection].toVanillaNibble(); // already a copy
 +    }
 +    // Canvas end - fix chunk snapshot light
-+
+ 
  }
