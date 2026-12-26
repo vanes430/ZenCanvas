@@ -62,6 +62,15 @@
      };
  
      List<UUID> detect(
+@@ -61,7 +_,7 @@
+         PlayerDetector.EntitySelector SELECT_FROM_LEVEL = new PlayerDetector.EntitySelector() {
+             @Override
+             public List<ServerPlayer> getPlayers(final ServerLevel level, final Predicate<? super Player> selector) {
+-                return level.getPlayers(selector);
++                return level.getLocalPlayers(selector); // Canvas - region threading
+             }
+ 
+             @Override
 @@ -86,14 +_,31 @@
              return new PlayerDetector.EntitySelector() {
                  @Override
