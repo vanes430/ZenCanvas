@@ -18,7 +18,7 @@
                  this.ticketStorage.getTicketDebugString(posKey, true),
                  this.distanceManager.getChunkLevel(posKey, true),
                  fullChunk.<Integer>map(levelChunk -> levelChunk.getBlockTicks().count()).orElse(0),
-@@ -1035,19 +_,160 @@
+@@ -1035,19 +_,163 @@
  
          final ca.spottedleaf.moonrise.common.list.ReferenceList<net.minecraft.world.entity.Entity> trackerEntities = worldData.trackerEntities; // Folia - region threading
          final Entity[] trackerEntitiesRaw = trackerEntities.getRawDataUnchecked();
@@ -26,7 +26,7 @@
 +        this.canvas$checkViewers(worldData, nearbyPlayers); // Canvas - rest unchanged tracked entities
 +        try {
 +        // Canvas start - multithreaded entity tracker
-+        if (trackerEntities.size() >= 2 * canvas$TRACKER_GRAIN) {
++        if ((long) trackerEntities.size() * worldData.getLocalPlayers().size() >= canvas$PARALLEL_CHECKS) { // waking a helper costs more than fewer checks take
 +            this.canvas$tickTrackers(nearbyPlayers, trackerEntitiesRaw, trackerEntities.size());
 +        } else {
 +        // Canvas end - multithreaded entity tracker
@@ -77,7 +77,8 @@
 +    }
 +
 +    // Canvas start - multithreaded entity tracker
-+    private static final int canvas$TRACKER_GRAIN = 64;
++    private static final int canvas$CHECKS_PER_SLICE = 4096;
++    private static final int canvas$PARALLEL_CHECKS = 8 * canvas$CHECKS_PER_SLICE;
 +
 +    private void canvas$tickTrackers(final ca.spottedleaf.moonrise.common.misc.NearbyPlayers nearbyPlayers, final Entity[] trackerEntitiesRaw, final int len) {
 +        final io.canvasmc.canvas.world.entities.TrackerDecisions decisions = io.canvasmc.canvas.world.entities.TrackerDecisions.clear();
@@ -90,7 +91,9 @@
 +                    decisions.add(i, tracker, chunk, players == null ? 0 : players.size());
 +                }
 +            }
-+            final boolean decided = io.canvasmc.canvas.util.TickSlices.run(decisions.size(), canvas$TRACKER_GRAIN, (from, to) -> {
++            final int checks = Math.max(1, decisions.firstSlot(decisions.size()));
++            final int grain = (int) Math.max(1L, (long) decisions.size() * canvas$CHECKS_PER_SLICE / checks);
++            final boolean decided = io.canvasmc.canvas.util.TickSlices.run(decisions.size(), grain, (from, to) -> {
 +                for (int index = from; index < to; ++index) {
 +                    decisions.tracker(index).canvas$decide(decisions, index);
 +                }
