@@ -8,7 +8,6 @@ import ca.spottedleaf.concurrentutil.list.COWArrayList;
 import ca.spottedleaf.concurrentutil.util.LazyRunnable;
 import ca.spottedleaf.concurrentutil.util.Priority;
 import java.time.Duration;
-import java.util.Arrays;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -53,16 +52,23 @@ public final class BalancedChunkSystem extends BalancedPrioritisedThreadPool {
         }
     }
 
-    public Thread[] getAliveThreads() {
-        final WorkerThread[] threads = this.aliveThreads.getArray();
+    private static Thread[] getThreads(final COWArrayList<WorkerThread> workers) {
+        final WorkerThread[] array = workers.getArray();
+        final Thread[] ret = new Thread[array.length];
 
-        return Arrays.copyOf(threads, threads.length, Thread[].class);
+        for (int i = 0; i < array.length; ++i) {
+            ret[i] = array[i].thread;
+        }
+
+        return ret;
+    }
+
+    public Thread[] getAliveThreads() {
+        return getThreads(this.aliveThreads);
     }
 
     public Thread[] getCoreThreads() {
-        final WorkerThread[] threads = this.threads.getArray();
-
-        return Arrays.copyOf(threads, threads.length, Thread[].class);
+        return getThreads(this.threads);
     }
 
     /**
