@@ -304,7 +304,7 @@
 +                    for (;;) {
 +                        // synchronise so that queue clears appear atomic
 +                        synchronized (queue) {
-+                            holder = this.canvas$switchingOutbound ? null : queue.pollIf(Connection::canWrite); // Canvas - region threading
++                            holder = this.canvas$switchingOutbound || this.canvas$listenerBarrier ? null : queue.pollIf(Connection::canWrite); // Canvas - region threading
 +                        }
 +                        if (holder == null) {
 +                            break;
@@ -319,7 +319,7 @@
 +                            }
 +                            this.canvas$listenerBarrier = true;
 +                            this.canvas$post(() -> this.canvas$sendBarrierAction(barrierAction), false);
-+                            return true;
++                            break; // the outer loop re-checks the barrier after the lock is released, in case the listener already ran
 +                        }
 +                        // Canvas end - listener-bearing packet barrier
 +                        final boolean inline = inEventLoop && batch == null && this.canvas$postedWrites.isEmpty(); // Canvas - optimize packet sending
