@@ -342,7 +342,7 @@
                      return result;
                  } else {
                      return null;
-@@ -950,15 +_,80 @@
+@@ -950,15 +_,81 @@
              return this.blockEntity;
          }
          // Folia end - region threading
@@ -419,6 +419,7 @@
 -                if (LevelChunk.this.isTicking(pos)) {
 +                if (canvas$isTicking()) { // Canvas - optimize block entities
                      try {
++                        if (this.blockEntity.canvas$tickWithoutState(LevelChunk.this.level)) return; // Canvas - optimize hoppers
                          BlockState blockState = LevelChunk.this.getBlockState(pos);
 -                        if (this.blockEntity.getType().isValid(blockState)) {
 +                        if (this.blockEntity.canvas$isValid) { // Canvas - optimize block entities
