@@ -1,0 +1,89 @@
+--- a/net/minecraft/world/level/block/RedStoneWireBlock.java
++++ b/net/minecraft/world/level/block/RedStoneWireBlock.java
+@@ -123,6 +_,12 @@
+     }
+ 
+     private BlockState getConnectionState(final BlockGetter level, BlockState state, final BlockPos pos) {
++        // Canvas start - region threading
++        if (level instanceof ServerLevel serverLevel
++            && !ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(serverLevel, pos, 25)) {
++            return state;
++        }
++        // Canvas end - region threading
+         boolean wasDot = isDot(state);
+         state = this.getMissingConnections(level, this.defaultBlockState().setValue(POWER, state.getValue(POWER)), pos);
+         if (wasDot && isDot(state)) {
+@@ -236,10 +_,22 @@
+     }
+ 
+     private RedstoneSide getConnectingSide(final BlockGetter level, final BlockPos pos, final Direction direction) {
++        // Canvas start - region threading
++        if (level instanceof ServerLevel serverLevel
++            && !ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(serverLevel, pos, 25)) {
++            return RedstoneSide.NONE;
++        }
++        // Canvas end - region threading
+         return this.getConnectingSide(level, pos, direction, !level.getBlockState(pos.above()).isRedstoneConductor(level, pos));
+     }
+ 
+     private RedstoneSide getConnectingSide(final BlockGetter level, final BlockPos pos, final Direction direction, final boolean canConnectUp) {
++        // Canvas start - region threading
++        if (level instanceof ServerLevel serverLevel
++            && !ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(serverLevel, pos, 25)) {
++            return RedstoneSide.NONE;
++        }
++        // Canvas end - region threading
+         BlockPos relativePos = pos.relative(direction);
+         BlockState relativeState = level.getBlockState(relativePos);
+         if (canConnectUp) {
+@@ -347,6 +_,11 @@
+     }
+ 
+     private void checkCornerChangeAt(final Level level, final BlockPos pos) {
++        // Canvas start - region threading
++        if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, pos, 25)) {
++            return;
++        }
++        // Canvas end - region threading
+         if (level.getBlockState(pos).is(this)) {
+             level.updateNeighborsAt(pos, this);
+ 
+@@ -379,7 +_,13 @@
+     protected void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston) {
+         if (!movedByPiston) {
+             for (Direction direction : Direction.values()) {
+-                level.updateNeighborsAt(pos.relative(direction), this);
++                BlockPos neighborPos = pos.relative(direction);
++                // Canvas start - region threading
++                if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, neighborPos, 25)) {
++                    continue;
++                }
++                // Canvas end - region threading
++                level.updateNeighborsAt(neighborPos, this);
+             }
+ 
+             // Paper start - optimize redstone - replace call to updatePowerStrength
+@@ -400,6 +_,11 @@
+ 
+         for (Direction direction : Direction.Plane.HORIZONTAL) {
+             BlockPos target = pos.relative(direction);
++            // Canvas start - region threading
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, target, 25)) {
++                continue;
++            }
++            // Canvas end - region threading
+             if (level.getBlockState(target).isRedstoneConductor(level, target)) {
+                 this.checkCornerChangeAt(level, target.above());
+             } else {
+@@ -591,6 +_,11 @@
+ 
+         for (Direction direction : Direction.Plane.HORIZONTAL) {
+             BlockPos relativePos = pos.relative(direction);
++            // Canvas start - region threading
++            if (!ca.spottedleaf.moonrise.common.util.TickThread.isTickThreadFor(level, relativePos, 25)) {
++                continue;
++            }
++            // Canvas end - region threading
+             if (oldState.getValue(PROPERTY_BY_DIRECTION.get(direction)).isConnected() != newState.getValue(PROPERTY_BY_DIRECTION.get(direction)).isConnected()
+                 && level.getBlockState(relativePos).isRedstoneConductor(level, relativePos)) {
+                 level.updateNeighborsAtExceptFromFacing(
