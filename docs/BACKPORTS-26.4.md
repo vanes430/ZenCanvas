@@ -2,7 +2,7 @@
 
 [Docs home](README.md) · [Backports](BACKPORTS.md) · [Quick feature](QUICK_FEATURE.md) · [Leaf](BACKPORTS-LEAF.md) · [DivineMC](BACKPORTS-DIVINEMC.md) · [Lophine](BACKPORTS-LOPHINE.md) · [26.2](BACKPORTS-26.2.md) · [26.2 commands](BACKPORTS-26.2-COMMANDS.md) · [26.2 regionized data](BACKPORTS-26.2-REGIONIZED-DATA.md) · [26.3](BACKPORTS-26.3.md) · [26.4](BACKPORTS-26.4.md) · [Magnolia](BACKPORTS-MAGNOLIA.md) · [Redstone audit](REDSTONE-THREAD-AUDIT.md)
 
-> **Source:** `CraftCanvasMC/Canvas` (`upstream/ver/26.3..upstream/dev/26.4`, 67 commits, diff-verified)  
+> **Source:** `CraftCanvasMC/Canvas` (`upstream/ver/26.3..upstream/dev/26.4`, 67 commits + December 2026 refresh `46ea08cd`, diff-verified)  
 > **Target:** ZenCanvas `26.1.2` (branch `canvas-26.4/backport-stream`, PR #24, Closes #23)  
 > **Note:** Planning/PR references (branch `canvas-26.4/backport-stream`, PR #24, Closes #23) are merged/historical.
 
@@ -10,15 +10,15 @@
 
 | Category | Count |
 |---|---:|
-| Fixes | 4 |
+| Fixes | 5 |
 | Performance | 3 |
 | Deferred | 1 |
 | Skipped | 59 |
-| **Total** | **67** |
+| **Total** | **68** |
 
 ---
 
-## Fixes (4)
+## Fixes (5)
 
 | Upstream | Commit | Status | Summary |
 |---|---|---|---|
@@ -26,6 +26,7 @@
 | [`c30a714f`](https://github.com/CraftCanvasMC/Canvas/commit/c30a714f) | `included` | `DONE` | Bundled in `ServerExplosion` (`ServerExplosion.java.patch`): add `endCrystal.isRemoved() \|\| endCrystal.isInvulnerableToBase(damageSource)` and `CraftEventFactory.handleNonLivingEntityDamageEvent(...)` checks inside the `chainEndCrystalExplosions` scheduled callback |
 | [`5829b968`](https://github.com/CraftCanvasMC/Canvas/commit/5829b968) | `included` | `DONE` | Fix sword `BLOCKS_ATTACKS` component leak by overriding `SwordItem#inventoryTick` to remove `DataComponents.BLOCKS_ATTACKS` when the owner is no longer temporarily blocking with that item |
 | [`6022b64a`](https://github.com/CraftCanvasMC/Canvas/commit/6022b64a) | `included` | `DONE` | Fix `fastOrbs` merging cadence in `ExperienceOrb` by moving the `this.tickCount % 2 == 0` check into `tick()` instead of inside `scanForMerges()` (which was still gated by `tickCount % 20 == 1`) |
+| [`46ea08cd`](https://github.com/CraftCanvasMC/Canvas/commit/46ea08cdc5a40322c8ea6e822c586d1af3d2ce17) | `included` | `DONE` | Fix stale locator-bar waypoints after leaving a world (#395): `RegionThreadingWaypointManager#createConnection` skips players that are no longer tracked by the manager (`players` no longer contains the player). December 2026 refresh; also recorded as U#2 in [BACKPORTS-MAGNOLIA.md](BACKPORTS-MAGNOLIA.md) |
 
 ---
 

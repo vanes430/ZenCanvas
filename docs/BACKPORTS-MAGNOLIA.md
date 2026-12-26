@@ -7,6 +7,8 @@
 > - **224 custom MagnoliaLLC commits** (`5d727285..24839617`, M#001–M#224, authored by RootBeer + `1ccdff76` Extended View Distance).
 >
 > Every single commit below was classified by inspecting its actual `git show <hash> --stat` and `git show <hash>` diff, cross-checked against ZenCanvas 26.1.2 (`origin/master`).
+>
+> **December 2026 refresh:** MagnoliaLLC/Canvas later rewrote `main` (old hashes from this audit, including `24839617`, no longer exist in the upstream repository). The historical M#001–M#224 audit below is kept verbatim; the new commits after the audited tail are tracked in [December 2026 Refresh](#december-2026-refresh-main--1d8933ec-m225m231) at the bottom.
 
 ## All 224 Custom MagnoliaLLC Commits (M#001–M#224)
 
@@ -240,3 +242,21 @@
 ## Upstream Canvas `dev/26.4` Base Commits (`bcb266b4..b8fb1e95`, 67 commits)
 
 The first 67 commits in `upstream/ver/26.3..magnolia/main` (authored by Dueris & Toffikk) are the upstream Canvas MC `26.4-rc-1` port and Paper upstream updates (all **SKIP / ALREADY-PRESENT** as 26.4-only port work, except 4 small upstream Canvas commits worth noting: `6022b64a` Fixup orb merging, `31f55e0b` Remove duplicate `isPushable` call in `EntitySelector`, `43e2e9a5` Optimize nearest POI search, `b8fb1e95` Reuse acquire POI trigger).
+
+## December 2026 Refresh (`main` @ `1d8933ec`, M#225–M#231)
+
+MagnoliaLLC/Canvas rewrote `main` after the audit above: `ver/26.3..main` is now **230 commits** (`0cb80d2c` Paper bump, `46ea08cd` stale-waypoint fix, `ebe6de42` 26.4 Update, `d8400615` Fix #394, then 226 custom commits ending at `1d8933ec`). The rows above stay as the historical audit of the previous stream (PR #22); the new commits after the previously audited tail (`0bc803c6`, old M#223) are recorded below, continuing the numbering at M#225.
+
+| # | Hash | Category | Summary & Diff-Verified Reason |
+|---|---|---|---|
+| U#1 | `0cb80d2c` | SKIP / ALREADY-PRESENT | Paper upstream bump on `main` (`Update Upstream (Paper)`, Toffikk) — no bundled Canvas fix |
+| U#2 | `46ea08cd` | FIX (`DONE`) | Stale locator-bar waypoints after leaving a world (#395, Lương Tuấn Anh): waypoint updates queued on the player still ran after `removePlayer()` cleared their connections; `createConnection()` now returns early when `players` no longer contains the player. ZenCanvas 26.1.2 class is `RegionThreadingWaypointManager`; also recorded in [BACKPORTS-26.4.md](BACKPORTS-26.4.md) |
+| U#3 | `ebe6de42` | SKIP / N/A | `26.4 Update (#390)` (Dueris) — wholesale 26.4 port (Paper bump, Amethyst profiler, 26.4 patch/AT rebase); 26.4-only surface, not applicable to 26.1.2 |
+| U#4 | `d8400615` | SKIP / N/A | `Fix #394` (Dueris) — `CanvasVersionFetcher` reads CPU name through `io.canvasmc.amethyst.environment.HostProbe.cpuModel()`; Amethyst and the 26.4.1 version-check bug do not exist in 26.1.2 (uses OSHI `SystemInfo`) |
+| M#225 | `b34cfbe5` | FIX (`DONE`) | `BalancedChunkSystem#getAliveThreads` / `getCoreThreads` copied `WorkerThread[]` into `Thread[]` and threw `ArrayStoreException` while the pool had a worker; both now map each worker to its `thread` (ZenCanvas file lives at `canvas-server/src/main/java/io/canvasmc/canvas/world/chunk/BalancedChunkSystem.java`) |
+| M#226 | `88657ec6` | PERFORMANCE (`DONE`) | Park block-entity tickers that cannot tick: new `BlockEntityTickers` ordered list with an awake bitset per region, skipping sleeping tickers and tickers in chunks that don't tick blocks until woken on removal, rebind or chunk `BLOCK_TICKING`. Adapted to 26.1.2's Lithium-style `SleepingBlockEntity` and `canvas$fullStatus` (`canvas$setFullStatus`) |
+| M#227 | `9a35aa22` | PERFORMANCE (`DONE`) | Count down a hopper's cooldown before reading its block: `BlockEntity#canvas$tickWithoutState` default + `HopperBlockEntity` override lets `BoundTickingBlockEntity#tick` skip the block-state read/validation while `cooldownTime > 1` |
+| M#228 | `cb7fe6c8` | PERFORMANCE (`DONE`) | Remember the sections a ticking region owns: `TickThreadRunner#canvas$ownsSection` caches up to 64 owned sections for the tick (`canvas$forgetOwnedSections` on region set/unset) and `TickThread#isTickThreadFor` uses the fast path for single-chunk and range checks |
+| M#229 | `5d2c2cc8` | PERFORMANCE (`DONE`) | Test block collisions without moving the shape: `CollisionUtil#voxelShapeIntersectNoEmpty` takes a shape offset (dx/dy/dz), `collideWithHardCollisions` only moves the shape when collecting, and `BambooStalkBlock` caches its 256 moved collision shapes |
+| M#230 | `666c6250` | PERFORMANCE (`DONE`) | Wake tracker helpers only where they save time: join helpers from 32,768 entity/player pairs, size slices to ~4,096 checks (`canvas$CHECKS_PER_SLICE` / `canvas$PARALLEL_CHECKS`); small regions stay on the region thread |
+| M#231 | `1d8933ec` | PERFORMANCE (`DEFERRED`) | `Compress chunk saves with libdeflate`: `LibdeflateOutputStream` + `RegionFileVersion.VERSION_DEFLATE` rely on Paper 26.4's `io.papermc.crumple:crumple:1.0.0` (`Crumple`/`CrumpleCompressor`/`CrumpleBuffers`), a dependency not present in 26.1.2; needs a new external/native dependency and stays deferred |
